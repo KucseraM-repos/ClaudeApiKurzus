@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Text.Json;
+using Anthropic.Models.Messages;
 
 namespace ClaudeApiKurzus.Tools;
 
@@ -19,6 +21,37 @@ public sealed class DateTimeTools(TimeProvider timeProvider, TimeZoneInfo timeZo
         TimeProvider.System,
         TimeZoneInfo.FindSystemTimeZoneById("Europe/Budapest"),
         CultureInfo.GetCultureInfo("hu-HU"));
+
+    /// <summary>
+    /// A <see cref="GetCurrentDateTime"/> eszköz sémája a modell számára. A név és a paraméternév a wire-formátumé
+    /// (snake_case), a leírás a modellnek szóló utasítás: mit csinál, mikor használja, mit ad vissza.
+    /// </summary>
+    public static Tool GetCurrentDateTimeSchema { get; } = new()
+    {
+        Name = "get_current_datetime",
+        Description =
+            "Visszaadja az aktuális dátumot és időt budapesti helyi idő szerint (Europe/Budapest, a nyári időszámítással együtt), a megadott formátumban. " +
+            "Akkor használd, ha a válaszhoz tudni kell a mai dátumot, a pontos időt vagy a hét napját, például relatív időpontok („holnap”, „jövő csütörtök”) értelmezéséhez. " +
+            "A mai dátumot magadtól nem ismered, ezért ilyenkor mindig ezt az eszközt hívd, ne becsülj. " +
+            "Az eredmény egy formázott szöveg, például „2026-11-20 14:30:25”; a hét napjának és a hónapnak a neve magyarul jelenik meg.",
+        InputSchema = new()
+        {
+            Properties = new Dictionary<string, JsonElement>
+            {
+                ["date_format"] = JsonSerializer.SerializeToElement(new
+                {
+                    type = "string",
+                    description =
+                        ".NET egyéni dátumformátum, nem Python strftime: a % jel nem használható. " +
+                        "Példák: yyyy-MM-dd HH:mm:ss (alapértelmezett), HH:mm (óra és perc), dddd (a hét napja), " +
+                        "yyyy-MM-ddTHH:mm:sszzz (ISO 8601 az időzóna-eltolással).",
+                    @default = DefaultDateFormat,
+                }),
+            },
+            // Nincs kötelező paraméter: formátum nélkül az alapértelmezettet használjuk.
+            Required = [],
+        },
+    };
 
     /// <summary>
     /// Visszaadja az aktuális helyi dátumot és időt a kért formátumban.
