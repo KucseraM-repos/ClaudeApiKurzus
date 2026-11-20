@@ -1,0 +1,160 @@
+[
+  {
+    "name": "v1-szabad-szoveg",
+    "average_score": 4.333333333333333,
+    "average_syntax_score": 0,
+    "average_model_score": 8.666666666666666,
+    "results": [
+      {
+        "output": "## Megoldás\n\nA metódus az AWS SDK for .NET (`AWSSDK.S3` csomag) `ListObjectsV2` műveletével listázza az objektumokat. Mivel egy kérésben legfeljebb 1000 kulcs érkezik vissza, a `ContinuationToken` segítségével végigiterál az összes lapon. A `Prefix` paraméter miatt a szűrés nagy része már a szerveren megtörténik, a kliens oldali ellenőrzés pedig a `.gz` kiterjesztést nézi.\n\n```csharp\nusing System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\nusing Amazon.S3;\nusing Amazon.S3.Model;\n\npublic static class S3LogFinder\n{\n    public static async Task<List<string>> GetGzLogKeysAsync(string bucketName, IAmazonS3 s3Client)\n    {\n        if (string.IsNullOrWhiteSpace(bucketName))\n            throw new ArgumentException(\"A bucket neve nem lehet üres.\", nameof(bucketName));\n        if (s3Client == null)\n            throw new ArgumentNullException(nameof(s3Client));\n\n        const string prefix = \"logs/\";\n        const string extension = \".gz\";\n\n        var result = new List<string>();\n\n        var request = new ListObjectsV2Request\n        {\n            BucketName = bucketName,\n            Prefix = prefix\n        };\n\n        ListObjectsV2Response response;\n        do\n        {\n            response = await s3Client.ListObjectsV2Async(request);\n\n            foreach (S3Object obj in response.S3Objects)\n            {\n                if (obj.Key.StartsWith(prefix, StringComparison.Ordinal) &&\n                    obj.Key.EndsWith(extension, StringComparison.OrdinalIgnoreCase))\n                {\n                    result.Add(obj.Key);\n                }\n            }\n\n            request.ContinuationToken = response.NextContinuationToken;\n        }\n        while (response.IsTruncated);\n\n        return result;\n    }\n}\n```\n\n### Használat\n\n```csharp\nIAmazonS3 s3Client = new AmazonS3Client(Amazon.RegionEndpoint.EUCentral1);\n\nList<string> gzLogs = await S3LogFinder.GetGzLogKeysAsync(\"my-bucket\", s3Client);\n\nforeach (string key in gzLogs)\n{\n    Console.WriteLine(key);\n}\n```\n\n### Megjegyzések\n\n- **Visszatérési érték:** a metódus a teljes kulcsokat adja vissza (pl. `logs/2024/01/app.log.gz`). Ha csak a fájlnevet szeretnéd, használd a `Path.GetFileName(key)` függvényt, vagy az S3 kulcsok `/` karakterére való bontást.\n- **Kisbetű-nagybetű:** a `.gz` ellenőrzés nem érzékeny a kis- és nagybetűkre (`.GZ` is elfogadott). Ha szigorúan csak a kisbetűs kiterjesztést akarod, a `StringComparison.Ordinal` értéket használd.\n- **Lapozás:** a `do…while` ciklus kezeli a több oldalra szóródó eredményeket, így nagy bucketeknél sem marad ki objektum.\n- **Szinkron változat:** ha nem használsz `async`/`await`-et, a `ListObjectsV2` szinkron verziója is használható, a logika ugyanaz.",
+        "test_case": {
+          "task": "Írj egy C# metódust, amely egy AWS S3 bucketben lévő objektumok kulcsai (fájlnevei) közül visszaadja azokat, amelyek a \"logs/\" előtagúak és \".gz\" kiterjesztésűek. A metódus paraméterként kapja meg a bucket nevét és egy IAmazonS3 példányt, és egy List<string> típusú eredményt ad vissza.",
+          "format": "csharp"
+        },
+        "grade": {
+          "strengths": [
+            "A ListObjectsV2 lapozását ContinuationToken és IsTruncated ellenőrzéssel helyesen kezeli, így nagy bucketeknél sem marad ki objektum.",
+            "A Prefix paraméter szerveroldali szűrést használ, a kliensoldali ellenőrzés pedig csak a .gz kiterjesztést vizsgálja, ami hatékony.",
+            "A bemeneti paraméterek (bucket neve, IAmazonS3 példány) validálása és a használati példa egyaránt megfelelő."
+          ],
+          "weaknesses": [
+            "Az EndsWith OrdinalIgnoreCase miatt a '.GZ' kiterjesztésű kulcsok is bekerülnek, ami eltér a feladat szó szerinti '.gz' előírásától; alapértelmezésben a szigorúbb Ordinal összehasonlítás lenne a pontosabb.",
+            "A metódus Task<List<string>> típust ad vissza, míg a feladat egyszerűen List<string> visszatérést kért; az aszinkron forma nincs kikötve, és ez a szignatúra eltérést okoz.",
+            "A kulcsok teljes elérési útját adja vissza, miközben a feladat 'fájlnevekről' beszél; ezt a megjegyzések említik, de a kód maga nem ad fájlneves változatot."
+          ],
+          "reasoning": "A megoldás lényegében teljesíti a feladatot: a megfelelő bucketből, a 'logs/' előtaggal listázza az objektumokat, lapozást is kezel, és a .gz kiterjesztésű kulcsokat adja vissza List<string> formában. Szakmailag helyes az AWS SDK használata. Kisebb eltérések vannak: a kis- és nagybetűt nem érzékeny kiterjesztés-ellenőrzés nem felel meg szigorúan a '.gz' előírásnak, az aszinkron Task-visszatérés pedig nem kért. Ezek javíthatók, de a működés helyes.",
+          "score": 8
+        },
+        "syntax_score": 0,
+        "score": 4,
+        "truncated": false
+      },
+      {
+        "output": "Az alábbi JSON-objektum egy AWS IAM szabályzatot ír le, amely engedélyezi az `s3:GetObject` és `s3:PutObject` műveleteket a `arn:aws:s3:::pelda-bucket/*` erőforráson, más műveletet pedig nem:\n\n```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"s3:GetObject\",\n        \"s3:PutObject\"\n      ],\n      \"Resource\": \"arn:aws:s3:::pelda-bucket/*\"\n    }\n  ]\n}\n```\n\nA szabályzat működése:\n- **Version**: a szabályzatnyelv verziója, értéke `2012-10-17`.\n- **Effect**: `Allow`, vagyis a megadott műveletek engedélyezettek.\n- **Action**: a két engedélyezett művelet listája.\n- **Resource**: a `pelda-bucket` nevű bucket összes objektuma (a `/*` jelöli az objektumokat a bucketen belül).\n\nMivel nincs más `Allow` utasítás, az IAM alapértelmezés szerint minden más műveletet megtilt.",
+        "test_case": {
+          "task": "Írj egy JSON-objektumot, amely egy AWS IAM szabályzatot (policy) ír le. A szabályzat engedélyezze a \"s3:GetObject\" és \"s3:PutObject\" műveleteket a \"arn:aws:s3:::pelda-bucket/*\" erőforráson, és más műveletet ne engedjen. A dokumentum tartalmazza a \"Version\" mezőt \"2012-10-17\" értékkel.",
+          "format": "json"
+        },
+        "grade": {
+          "strengths": [
+            "A Version mező pontosan 2012-10-17 értékkel szerepel, ahogy a feladat kéri.",
+            "Az Allow hatás és a két művelet (s3:GetObject, s3:PutObject) helyesen van megadva a megfelelő erőforrás ARN-nel.",
+            "A magyarázat világosan leírja, hogy az IAM alapértelmezés szerint megtiltja a nem engedélyezett műveleteket."
+          ],
+          "weaknesses": [
+            "A válasz kódblokkba van ágyazva magyarázattal, de a feladat tiszta JSON-objektumot kért; ez formai eltérés, bár a tartalom helyes.",
+            "A szabályzat nem tartalmaz Sid azonosítót, ami opcionális, így ez nem hiba, csak a olvashatóságot segítené."
+          ],
+          "reasoning": "A JSON szerkezete érvényes AWS IAM policy, minden kötelező elem megvan: Version, Statement, Effect Allow, a két kért Action és a pontos Resource. Nincs más Allow utasítás, így a többi művelet implicit tiltott. A feladat minden feltétele teljesül, szakmailag helyes a megoldás; csak a körítő szöveg és a kódblokk jelenléte tér el a kért tiszta JSON-kimenettől.",
+          "score": 9
+        },
+        "syntax_score": 0,
+        "score": 4.5,
+        "truncated": false
+      },
+      {
+        "output": "## Reguláris kifejezés\n\n```regex\n^arn:aws:lambda:[a-z]{2}(-[a-z]+)+-\\d+:\\d{12}:function:[A-Za-z0-9_-]{1,64}$\n```\n\n## Magyarázat\n\n| Rész | Jelentés |\n|---|---|\n| `^` | A string elejéhez kötött illesztés |\n| `arn:aws:lambda:` | Rögzített előtag |\n| `[a-z]{2}` | A régió első része, két kisbetű (pl. `eu`, `us`, `ap`) |\n| `(-[a-z]+)+` | Egy vagy több kisbetűs szegmens (pl. `-central`, `-east`, `-gov`, `-west`) |\n| `-\\d+` | Kötőjel és számjegyek a régió végén (pl. `-1`, `-2`) |\n| `:\\d{12}:` | Pontosan 12 számjegyű számlaazonosító |\n| `function:` | Rögzített szöveg |\n| `[A-Za-z0-9_-]{1,64}` | A függvénynév: betűk, számok, aláhúzás és kötőjel, 1–64 karakter |\n| `$` | A string végéhez kötött illesztés |\n\n## Példa használat (Python)\n\n```python\nimport re\n\nARN_RE = re.compile(\n    r\"^arn:aws:lambda:[a-z]{2}(-[a-z]+)+-\\d+:\\d{12}:function:[A-Za-z0-9_-]{1,64}$\"\n)\n\ntests = [\n    \"arn:aws:lambda:eu-central-1:123456789012:function:my-function\",   # érvényes\n    \"arn:aws:lambda:us-east-1:123456789012:function:my_func_2\",        # érvényes\n    \"arn:aws:lambda:us-gov-west-1:123456789012:function:a\",            # érvényes\n    \"arn:aws:lambda:us-east-1:12345678901:function:my-function\",       # hibás: 11 jegyű számla\n    \"arn:aws:lambda:us-east-1:123456789012:function:\" + \"a\" * 65,      # hibás: 65 karakteres név\n    \"arn:aws:lambda:us-east-1:123456789012:function:my.function\",      # hibás: pont nem megengedett\n]\n\nfor t in tests:\n    print(bool(ARN_RE.match(t)), t)\n```\n\n## Megjegyzések\n\n- A `^` és `$` horgonyok azért fontosak, hogy a teljes string essen a mintára, ne csak a része.\n- Ha a függvénynév egy verziót vagy aliast is tartalmazhat (pl. `:function:my-func:prod`), a minta bővíthető: `(:[A-Za-z0-9_$]+)?` a végére, a név után. Az eredeti feladat szerint ez nem szükséges.",
+        "test_case": {
+          "task": "Írj egy reguláris kifejezést, amely egy AWS Lambda függvény ARN-jét ellenőrzi. Az ARN formátuma: arn:aws:lambda:<régió>:<12 jegyű számlaazonosító>:function:<függvénynév>, ahol a régió például eu-central-1 vagy us-east-1 alakú, a függvénynév pedig betűket, számokat, kötőjeleket és aláhúzásokat tartalmazhat, és legfeljebb 64 karakter hosszú.",
+          "format": "regex"
+        },
+        "grade": {
+          "strengths": [
+            "A regex helyesen illeszti a feladatban megadott ARN-szerkezetet: rögzített előtag, régió, 12 jegyű számlaazonosító, `function:` és a függvénynév.",
+            "A függvénynév karakterkészlete (betűk, számok, aláhúzás, kötőjel) és a 1–64 karakteres hossz pontosan megfelel a követelménynek.",
+            "A `^` és `$` horgonyok miatt a teljes string kell hogy illeszkedjen, a példák pedig jól mutatják az érvényes és hibás eseteket."
+          ],
+          "weaknesses": [
+            "A `\\d` Python 3 str-mintában minden Unicode-számjegyet elfogad, nem csak 0–9-et; a `[0-9]` használata pontosabb lenne a számlaazonosítóhoz és a régióvégi számhoz.",
+            "A régiókódot `[a-z]{2}` korlátozza, így a jövőbeli vagy nem szabványos régiónevek kizárhatók; ez a feladat szerint elfogadható, de nincs jelezve a korlátozás.",
+            "Az ARN-partíció (pl. aws-cn, aws-us-gov) nincs kezelve, bár a feladat csak az `arn:aws:` előtagot említi, így ez nem hiba."
+          ],
+          "reasoning": "A megoldás minden explicit feltételt teljesíti: a régió formátuma (pl. eu-central-1, us-gov-west-1) helyesen illeszkedik, a 12 jegyű számlaazonosító pontos, a függvénynév karakterkészlete és 1–64 hossza helyes, és a teljes stringre vonatkozik. A mintapéldák is helyesek. Kisebb pontatlanság a `\\d` használata Unicode-számjegyek miatt, ami szakmailag javítandó, de nem sérti a feladatot. Összességében használható, pontos megoldás.",
+          "score": 9
+        },
+        "syntax_score": 0,
+        "score": 4.5,
+        "truncated": false
+      }
+    ]
+  },
+  {
+    "name": "v2-csak-megoldas",
+    "average_score": 9.5,
+    "average_syntax_score": 10,
+    "average_model_score": 9,
+    "results": [
+      {
+        "output": "public async Task<List<string>> GetGzLogKeysAsync(string bucketName, IAmazonS3 s3Client){var result = new List<string>();string? continuationToken = null;do{var request = new ListObjectsV2Request{BucketName = bucketName,Prefix = \"logs/\",ContinuationToken = continuationToken};var response = await s3Client.ListObjectsV2Async(request);foreach (var obj in response.S3Objects){if (obj.Key.EndsWith(\".gz\", StringComparison.OrdinalIgnoreCase)){result.Add(obj.Key);}}continuationToken = response.IsTruncated ? response.NextContinuationToken : null;} while (continuationToken != null);return result;}",
+        "test_case": {
+          "task": "Írj egy C# metódust, amely egy AWS S3 bucketben lévő objektumok kulcsai (fájlnevei) közül visszaadja azokat, amelyek a \"logs/\" előtagúak és \".gz\" kiterjesztésűek. A metódus paraméterként kapja meg a bucket nevét és egy IAmazonS3 példányt, és egy List<string> típusú eredményt ad vissza.",
+          "format": "csharp"
+        },
+        "grade": {
+          "strengths": [
+            "A ListObjectsV2 hívás Prefix = \"logs/\" paraméterrel már szerver oldalon szűri a \"logs/\" előtagot, így a kód nem tölt le felesleges kulcsokat.",
+            "A ContinuationToken és az IsTruncated ellenőrzés helyesen kezeli a lapozást, így a bucket összes megfelelő objektuma megtalálható, nem csak az első 1000.",
+            "A metódus aszinkron, a megadott szignatúrát (bucketName, IAmazonS3, List<string>) betartja, és csak a kulcsokat adja vissza."
+          ],
+          "weaknesses": [
+            "A kiterjesztés-ellenőrzés OrdinalIgnoreCase miatt a \".GZ\" nagybetűs kiterjesztés is átmegy, ami eltérhet a feladat szigorúbb \".gz\" előírásától; ezt érdemes dokumentálni vagy egyértelműen szabályozni.",
+            "Nincs CancellationToken paraméter, így a hosszú lapozó művelet nem szakítható meg, ami nagy bucketeknél hasznos lenne.",
+            "A kód egyetlen sorba van tömörítve, behúzás és sortörés nélkül, ami olvashatatlanná és karbantarthatatlanná teszi."
+          ],
+          "reasoning": "A megoldás funkcionálisan helyes: a \"logs/\" előtag szerver oldali szűréssel, a \".gz\" kiterjesztés kliens oldali ellenőrzéssel biztosított, és a lapozás a ContinuationToken-nel teljes. A feladat minden feltétele teljesül. Kisebb hiányosságok: a nagybetű-érzéketlen kiterjesztés-ellenőrzés eltér a szó szerinti előírástól, hiányzik a CancellationToken, és a kód formázása rossz. Ezek nem befolyásolják a helyes működést, ezért a pontszám magas, de nem tökéletes.",
+          "score": 9
+        },
+        "syntax_score": 10,
+        "score": 9.5,
+        "truncated": false
+      },
+      {
+        "output": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\", \"s3:PutObject\"], \"Resource\": \"arn:aws:s3:::pelda-bucket/*\"}]}",
+        "test_case": {
+          "task": "Írj egy JSON-objektumot, amely egy AWS IAM szabályzatot (policy) ír le. A szabályzat engedélyezze a \"s3:GetObject\" és \"s3:PutObject\" műveleteket a \"arn:aws:s3:::pelda-bucket/*\" erőforráson, és más műveletet ne engedjen. A dokumentum tartalmazza a \"Version\" mezőt \"2012-10-17\" értékkel.",
+          "format": "json"
+        },
+        "grade": {
+          "strengths": [
+            "A Version mező pontosan 2012-10-17 értékkel szerepel, ahogy a feladat előírja.",
+            "Az Allow hatás és az Action lista pontosan a két kért műveletet (s3:GetObject, s3:PutObject) tartalmazza.",
+            "A Resource mező pontosan a kért arn:aws:s3:::pelda-bucket/* erőforrás, és a JSON szintaktikailag érvényes IAM szabályzat."
+          ],
+          "weaknesses": [
+            "A szabályzat nem tartalmaz explicit Deny elemet, de a feladat szempontjából ez elfogadható, mivel az IAM alapértelmezetten megtagad mindent, ami nincs engedélyezve.",
+            "A Statement tömb egyetlen elemet tartalmaz, ami egyszerű, de a Sid mező hiánya miatt a szabály nehezebben azonosítható nagyobb szabályzatokban."
+          ],
+          "reasoning": "A megoldás teljesíti a feladat minden feltételét: a Version mező helyes, a két művelet engedélyezett a megadott erőforráson, és más művelet nincs engedélyezve. Az IAM szabályzat szerkezete szakmailag helyes, a JSON érvényes. A fennmaradó észrevételek csak stilisztikai jellegűek, nem sértik a feladat követelményeit.",
+          "score": 10
+        },
+        "syntax_score": 10,
+        "score": 10,
+        "truncated": false
+      },
+      {
+        "output": "^arn:aws:lambda:[a-z]{2}(?:-[a-z]+)+-\\d:\\d{12}:function:[A-Za-z0-9_-]{1,64}\\z",
+        "test_case": {
+          "task": "Írj egy reguláris kifejezést, amely egy AWS Lambda függvény ARN-jét ellenőrzi. Az ARN formátuma: arn:aws:lambda:<régió>:<12 jegyű számlaazonosító>:function:<függvénynév>, ahol a régió például eu-central-1 vagy us-east-1 alakú, a függvénynév pedig betűket, számokat, kötőjeleket és aláhúzásokat tartalmazhat, és legfeljebb 64 karakter hosszú.",
+          "format": "regex"
+        },
+        "grade": {
+          "strengths": [
+            "A regex lefedi a feladat fő szerkezetét: az arn:aws:lambda prefixet, a 12 jegyű számlaazonosítót és a function: literált.",
+            "A függvénynév [A-Za-z0-9_-]{1,64} mintája pontosan megfelel a betűk, számok, kötőjelek és aláhúzások, valamint a 64 karakteres maximum követelményének, a \\z horgony pedig megakadályozza a többlet karaktereket.",
+            "A régió minta (?:-[a-z]+)+ és -\\d része helyesen illeszkedik az eu-central-1 és us-east-1 típusú régiókra."
+          ],
+          "weaknesses": [
+            "A \\d osztály egyes regex motorokban (pl. Python Unicode módban) nem csak ASCII számjegyeket illeszt, ezért [0-9] használata lett volna pontosabb a számlaazonosítóhoz és a régió számrészéhez.",
+            "A régió mintája a [a-z]{2} előtaggal és a kötelező kötőjeles szegmensekkel túlságosan specifikus lehet, nem dokumentált feltételezéseket rögzít, és nem tesztelt a valós régiónevek teljes körére.",
+            "A megoldáshoz nincs magyarázat vagy tesztpélda, így a szerző döntései (pl. csak aws partíció, horgonyzás) nem ellenőrizhetők egyszerűen."
+          ],
+          "reasoning": "A regex a feladat legfontosabb feltételeit helyesen kezeli: a formátum rögzített részei, a 12 jegyű számlaazonosító, a függvénynév karakterkészlete és 64 karakteres korlátja, valamint a teljes illeszkedés a \\A/^ és \\z horgonyokkal. A régió mintája az elvárt példákra működik, de általánosabb és pontosabb is lehetne. A \\d használata kisebb szakmai pontatlanság, és a dokumentálatlan feltételezések miatt egy kisebb hiányosság. Összességében használható, kisebb javítandó pontokkal.",
+          "score": 8
+        },
+        "syntax_score": 10,
+        "score": 9,
+        "truncated": false
+      }
+    ]
+  }
+]

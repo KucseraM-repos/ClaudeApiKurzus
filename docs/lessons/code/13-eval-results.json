@@ -1,0 +1,63 @@
+[
+  {
+    "output": "Az alábbi metódus a `ListObjectsV2` API-t használja, és lapozza a találatokat, mert egy hívás legfeljebb 1000 objektumot ad vissza.\n\n```csharp\nusing System;\nusing System.Collections.Generic;\nusing System.Threading;\nusing System.Threading.Tasks;\nusing Amazon.S3;\nusing Amazon.S3.Model;\n\npublic static class S3LogFileFinder\n{\n    /// <summary>\n    /// Visszaadja a bucketben lévő, \"logs/\" előtagú és \".gz\" kiterjesztésű objektumok kulcsait.\n    /// </summary>\n    /// <param name=\"bucketName\">Az S3 bucket neve.</param>\n    /// <param name=\"s3Client\">Az IAmazonS3 példány.</param>\n    /// <param name=\"cancellationToken\">Opcionális megszakítási token.</param>\n    /// <returns>A megfelelő objektumok kulcsainak listája.</returns>\n    public static async Task<List<string>> GetGzLogKeysAsync(\n        string bucketName,\n        IAmazonS3 s3Client,\n        CancellationToken cancellationToken = default)\n    {\n        if (string.IsNullOrWhiteSpace(bucketName))\n            throw new ArgumentException(\"A bucket neve nem lehet üres.\", nameof(bucketName));\n        if (s3Client is null)\n            throw new ArgumentNullException(nameof(s3Client));\n\n        const string prefix = \"logs/\";\n        const string extension = \".gz\";\n\n        var result = new List<string>();\n        var request = new ListObjectsV2Request\n        {\n            BucketName = bucketName,\n            Prefix = prefix\n        };\n\n        ListObjectsV2Response response;\n        do\n        {\n            response = await s3Client.ListObjectsV2Async(request, cancellationToken);\n\n            foreach (S3Object obj in response.S3Objects)\n            {\n                if (obj.Key.EndsWith(extension, StringComparison.Ordinal))\n                {\n                    result.Add(obj.Key);\n                }\n            }\n\n            request.ContinuationToken = response.NextContinuationToken;\n        }\n        while (response.IsTruncated);\n\n        return result;\n    }\n}\n```\n\n**Használat:**\n\n```csharp\nIAmazonS3 s3Client = new AmazonS3Client(Amazon.RegionEndpoint.EUCentral1);\nList<string> gzKeys = await S3LogFileFinder.GetGzLogKeysAsync(\"my-bucket\", s3Client);\n\nforeach (var key in gzKeys)\n{\n    Console.WriteLine(key);\n}\n```\n\n**Megjegyzések:**\n\n- **Lapozás:** Az S3 egy hívásban legfeljebb 1000 kulcsot ad vissza. A `do…while` ciklus a `NextContinuationToken` segítségével végigjárja az összes oldalt.\n- **Szűrés:** Az előtagot (`logs/`) már a kérésben megadjuk, így az S3 szerver oldalon szűr, ami hatékonyabb. A kiterjesztést a kliens oldalon ellenőrizzük.\n- **Kulcsok formátuma:** Az eredmény a teljes kulcsot tartalmazza, pl. `logs/2024/01/app.gz`. Ha csak a fájlnevet szeretnéd, használd a `Path.GetFileName(obj.Key)` metódust, vagy a `obj.Key.Substring(prefix.Length)` értéket, ha az előtag utáni részre van szükséged.\n- **Kis- és nagybetűk:** A `StringComparison.Ordinal` miatt a `.GZ` kiterjesztés nem egyezik. Ha ezt is el kell fogadni, cseréld `StringComparison.OrdinalIgnoreCase`-re.",
+    "test_case": {
+      "task": "Írj egy C# metódust, amely egy AWS S3 bucketben lévő objektumok kulcsai (fájlnevei) közül visszaadja azokat, amelyek a \"logs/\" előtagúak és \".gz\" kiterjesztésűek. A metódus paraméterként kapja meg a bucket nevét és egy IAmazonS3 példányt, és egy List<string> típusú eredményt ad vissza."
+    },
+    "grade": {
+      "strengths": [
+        "A ListObjectsV2 lapozását helyesen kezeli a NextContinuationToken és az IsTruncated használatával, így a 1000 kulcsos korlát nem okoz hiányt.",
+        "Az előtagot szerver oldalon szűri, a kiterjesztést pedig ordinális összehasonlítással ellenőrzi, ami kultúrafüggetlen és hatékony.",
+        "A metódus aláírása és a bemeneti paraméterek ellenőrzése (üres bucket név, null kliens) megfelel a feladat kéréseinek."
+      ],
+      "weaknesses": [
+        "A feladat \"kulcsai (fájlnevei)\" megfogalmazása kétértelmű; a megoldás a teljes kulcsot adja vissza, a fájlnév változat csak megjegyzésben szerepel.",
+        "A ListObjectsV2Request objektumot a ciklusban módosítja, ami működik, de a kód tisztább lenne, ha a kérés másolata vagy külön változó lenne használva.",
+        "A kiterjesztés-ellenőrzés nem zárja ki, hogy a kulcs csak \".gz\" legyen a \"logs/\" után, ez azonban a feladat szempontjából elfogadható."
+      ],
+      "reasoning": "A megoldás szakmailag helyes, a lapozást, a szerver oldali prefix szűrést és a kliens oldali kiterjesztés-ellenőrzést megfelelően valósítja meg, és a metódus a kért szignatúrát követi. A fő kérdés a visszaadott érték formátuma (teljes kulcs vagy fájlnév), amelyet a megoldás dokumentál, így ez csak kisebb értelmezési eltérés. Összességében a feladat feltételei teljesülnek.",
+      "score": 9
+    },
+    "truncated": false
+  },
+  {
+    "output": "Itt a kért IAM szabályzat JSON-formában:\n\n```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"s3:GetObject\",\n        \"s3:PutObject\"\n      ],\n      \"Resource\": \"arn:aws:s3:::pelda-bucket/*\"\n    }\n  ]\n}\n```\n\nA szabályzat csak az `Allow` hatást tartalmazza a két megadott művelethez (`s3:GetObject`, `s3:PutObject`) a `pelda-bucket` bucket összes objektumán. Mivel az IAM alapértelmezetten megtagad minden olyan műveletet, amelyet nem engedélyez explicit módon a szabályzat, más műveletek nem lesznek engedélyezve.",
+    "test_case": {
+      "task": "Írj egy JSON-objektumot, amely egy AWS IAM szabályzatot (policy) ír le. A szabályzat engedélyezze a \"s3:GetObject\" és \"s3:PutObject\" műveleteket a \"arn:aws:s3:::pelda-bucket/*\" erőforráson, és más műveletet ne engedjen. A dokumentum tartalmazza a \"Version\" mezőt \"2012-10-17\" értékkel."
+    },
+    "grade": {
+      "strengths": [
+        "A Version mező pontosan 2012-10-17 értékkel szerepel, ahogy a feladat kéri.",
+        "Az Allow hatás csak a megadott két műveletet (s3:GetObject, s3:PutObject) engedélyezi, és a Resource pontosan arn:aws:s3:::pelda-bucket/* a kért erőforrás.",
+        "A szakmai magyarázat helyesen utal arra, hogy az IAM alapértelmezetten megtagadja a nem explicit engedélyezett műveleteket."
+      ],
+      "weaknesses": [
+        "A válasz a JSON-on kívül magyarázó szöveget és markdown kódblokkot is tartalmaz, míg a feladat egyetlen JSON-objektumot kért; ezt a formátumot a pontozás nem vizsgálja, de a feladat szövege szerint ez eltérés."
+      ],
+      "reasoning": "A szabályzat szerkezetileg és tartalmilag helyes: a Version mező a kért értékkel szerepel, az Allow hatás a két megadott műveletet engedélyezi a megadott erőforráson, és nincs más engedélyezés. Az IAM implicit megtagadási logikájának említése is szakmailag pontos. A feladat minden tartalmi feltétele teljesül.",
+      "score": 9
+    },
+    "truncated": false
+  },
+  {
+    "output": "## Reguláris kifejezés\n\n```regex\n^arn:aws:lambda:[a-z]{2}(?:-[a-z]+)+-[0-9]+:[0-9]{12}:function:[A-Za-z0-9_-]{1,64}$\n```\n\n## Magyarázat\n\n| Rész | Jelentés |\n|---|---|\n| `^` / `$` | A teljes string elejéhez és végéhez kötött egyezés |\n| `arn:aws:lambda:` | Rögzített előtag |\n| `[a-z]{2}` | A régió első része (pl. `eu`, `us`, `ap`) |\n| `(?:-[a-z]+)+` | Egy vagy több betűs szegmens (pl. `-central`, `-east`, `-gov`) |\n| `-[0-9]+` | A régió záró száma (pl. `-1`, `-2`) |\n| `[0-9]{12}` | Pontosan 12 jegyű számlaazonosító |\n| `:function:` | Rögzített szakasz, ami a Lambda függvényre utal |\n| `[A-Za-z0-9_-]{1,64}` | A függvénynév: betűk, számok, aláhúzás és kötőjel, 1–64 karakter |\n\nPéldák:\n\n- `arn:aws:lambda:eu-central-1:123456789012:function:my-function` → **illeszkedik**\n- `arn:aws:lambda:us-east-1:123456789012:function:feldolgozo_v2` → **illeszkedik**\n- `arn:aws:lambda:us-gov-west-1:123456789012:function:adat-export` → **illeszkedik**\n- `arn:aws:lambda:eu-central-1:12345678901:function:fn` → **nem illeszkedik** (11 jegyű számlaazonosító)\n- `arn:aws:lambda:eu-central-1:123456789012:function:` → **nem illeszkedik** (üres függvénynév)\n- `arn:aws:lambda:eu-central-1:123456789012:function:a-very-long-name-...` (65+ karakter) → **nem illeszkedik**\n\n## Python példa\n\n```python\nimport re\n\nARN_RE = re.compile(\n    r\"^arn:aws:lambda:[a-z]{2}(?:-[a-z]+)+-[0-9]+:[0-9]{12}:function:[A-Za-z0-9_-]{1,64}$\"\n)\n\ndef is_valid_lambda_arn(arn: str) -> bool:\n    return ARN_RE.fullmatch(arn) is not None\n\nprint(is_valid_lambda_arn(\"arn:aws:lambda:eu-central-1:123456789012:function:my-function\"))  # True\nprint(is_valid_lambda_arn(\"arn:aws:lambda:eu-central-1:12345678901:function:my-function\"))   # False\n```\n\n## Megjegyzések\n\n- A `[0-9]` használata a `\\d` helyett szándékos: a `\\d` egyes nyelvekben más Unicode-számjegyekre is illeszkedik.\n- A minta a feladatban megadott szabályokat követi. Az valódi AWS ARN-ek ennél bővebbek lehetnek: egy verzió vagy alias is állhat a végén (pl. `:function:my-fn:prod`), és a függvénynév valójában kettőspontot nem tartalmazhat, de a fenti minta ezt az esetet nem fedi le. Ha ilyen ARN-eket is el kell fogadni, a végét ki lehet bővíteni: `(?::[A-Za-z0-9_$-]+)?`.",
+    "test_case": {
+      "task": "Írj egy reguláris kifejezést, amely egy AWS Lambda függvény ARN-jét ellenőrzi. Az ARN formátuma: arn:aws:lambda:<régió>:<12 jegyű számlaazonosító>:function:<függvénynév>, ahol a régió például eu-central-1 vagy us-east-1 alakú, a függvénynév pedig betűket, számokat, kötőjeleket és aláhúzásokat tartalmazhat, és legfeljebb 64 karakter hosszú."
+    },
+    "grade": {
+      "strengths": [
+        "A regex minden megadott szabályt betartja: rögzített ARN-előtag, 12 jegyű számlaazonosító, `:function:` szakasz, és 1–64 karakteres függvénynév betűkkel, számokkal, kötőjellel és aláhúzással.",
+        "A régióminta illeszkedik az eu-central-1, us-east-1 és us-gov-west-1 formátumokra, a `[0-9]` használata pedig elkerüli a Unicode-számjegyek problémáját.",
+        "A magyarázat, a példák és a Python-kód következetesek a mintával, és a `fullmatch` használata helyes."
+      ],
+      "weaknesses": [
+        "A régió ellenőrzése túl általános: bármilyen két betű és bármilyen `-szó` sorozat elfogadott, így nem szűkíti a valódi AWS régiókra.",
+        "A `$` horgony `search` használatakor elfogadja a záró újsort, ezt a Python-példa a `fullmatch` miatt nem érinti, de a minta önmagában nem teljesen szigorú.",
+        "A bővítési javaslat `[A-Za-z0-9_$-]` karakterosztálya eltér a fő mintától, mert a `$` ott is szerepel, a függvénynévben viszont nem."
+      ],
+      "reasoning": "A megoldás a feladat összes előírt feltételét teljesíti, és a szakmai részei helyesek. A regex a régióra, a 12 jegyű számlaazonosítóra és az 1–64 karakteres függvénynévre is megfelelően illeszkedik, a megadott példák pedig a várt eredményt adják. A hiányosságok kisebbek: a régióminta lazább a valódi AWS régióneveknél, a `$` horgony viselkedése pedig `search` esetén óvatosságot igényel, és a bővítési javaslat karakterkészlete nem egyezik a fő mintával.",
+      "score": 9
+    },
+    "truncated": false
+  }
+]

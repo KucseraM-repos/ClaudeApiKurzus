@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eval riport – v1-naiv</title>
+<style>
+  body { font-family: Segoe UI, sans-serif; margin: 24px; color: #1f2328; background: #fff; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #d0d7de; padding: 8px; vertical-align: top; text-align: left; }
+  th { background: #f6f8fa; }
+  pre { white-space: pre-wrap; max-height: 420px; overflow: auto; margin: 0; font-size: 13px; }
+  .score { font-weight: 700; font-size: 20px; text-align: center; }
+  .jo { color: #1a7f37; } .kozepes { color: #9a6700; } .gyenge { color: #cf222e; }
+  .osszesito { font-size: 18px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<h1>Eval riport – v1-naiv</h1>
+<p class="osszesito">Átlagpontszám: <strong>3,0 / 10</strong>, 3 teszteset</p>
+<table>
+<tr><th>Forgatókönyv és bemenetek</th><th>Válasz</th><th>Pont</th><th>Értékelés</th></tr><tr>
+<td><p>Egy 182 cm magas, 74 kg-os f&#233;rfi maratonra k&#233;sz&#252;lő fut&#243; szeretne izomt&#246;meget n&#246;velni, &#233;s veget&#225;ri&#225;nus &#233;trendet k&#246;vet, ez&#233;rt a tesztelt prompt kieg&#233;sz&#237;tő feh&#233;rjeforr&#225;sokkal egy&#252;tt adjon napi &#233;trendet.</p><ul><li><b>height:</b> 182 cm</li><li><b>weight:</b> 74 kg</li><li><b>goal:</b> Maratonra k&#233;sz&#252;lő fut&#243; izomt&#246;meg n&#246;vel&#233;se</li><li><b>restrictions:</b> Veget&#225;ri&#225;nus &#233;trend; kieg&#233;sz&#237;tő feh&#233;rjeforr&#225;sokkal egy&#252;tt adjon napi &#233;trendet</li></ul><b>Szempontok:</b><ul><li>A v&#225;lasz egyetlen, t&#246;m&#246;r egynapos &#233;trendet ad, amely reggelitől vacsor&#225;ig tartalmazza az &#233;tkez&#233;seket.</li><li>Az &#233;trend kiz&#225;r&#243;lag veget&#225;ri&#225;nus &#233;teleket tartalmaz (nincs h&#250;s, hal vagy sz&#225;rnyas), &#233;s kieg&#233;sz&#237;tő feh&#233;rjeforr&#225;sokat is megnevez.</li><li>Az &#233;trend a c&#233;lt szolg&#225;lja: elegendő feh&#233;rj&#233;t &#233;s kal&#243;ri&#225;t biztos&#237;t az izomt&#246;meg n&#246;vel&#233;s&#233;hez, mik&#246;zben a fut&#225;s energiaig&#233;ny&#233;t is figyelembe veszi.</li><li>A v&#225;lasz l&#233;nyegret&#246;rő, nem tartalmaz hosszas magyar&#225;zatot vagy a feladattal nem &#246;sszef&#252;ggő inform&#225;ci&#243;t.</li></ul></td>
+<td><pre># Napi &#233;trendterv: veget&#225;ri&#225;nus, izomt&#246;meg-n&#246;vel&#233;s maratonra k&#233;sz&#252;lő fut&#243;nak
+
+**Kiindul&#225;si adatok:** 182 cm, 74 kg, f&#233;rfi (felt&#233;telezett &#233;letkor: 30 &#233;v), heti t&#246;bb edz&#233;s, k&#246;zt&#252;k hossz&#250; fut&#225;sok.
+
+## Napi c&#233;l&#233;rt&#233;kek
+
+| T&#233;nyező | Becs&#252;lt &#233;rt&#233;k | Megjegyz&#233;s |
+|---|---|---|
+| **Energia** | ~3300–3500 kcal | Enyhe kal&#243;riat&#246;bblet az izom&#233;p&#237;t&#233;shez |
+| **Feh&#233;rje** | ~140 g (1,8–1,9 g/tests&#250;lykg) | Izom&#233;p&#237;t&#233;s &#233;s regener&#225;ci&#243; |
+| **Sz&#233;nhidr&#225;t** | ~420–460 g | Fut&#225;shoz sz&#252;ks&#233;ges energia &#233;s glikog&#233;np&#243;tl&#225;s |
+| **Zs&#237;r** | ~90–100 g | Hormon&#225;lis egyens&#250;ly, a kal&#243;ri&#225;k kieg&#233;sz&#237;t&#233;se |
+| **Folyad&#233;k** | ~3–4 liter | T&#246;bb az edz&#233;snapokon |
+
+## P&#233;lda egy edz&#233;snapra (lacto-ovo veget&#225;ri&#225;nus)
+
+**1. Reggeli (7:00): zabk&#225;sa-t&#225;l**
+- 90 g zabpehely, 300 ml teljes tej
+- 200 g g&#246;r&#246;g joghurt (nat&#250;r)
+- 1 ban&#225;n, 1 evőkan&#225;l mogyor&#243;vaj
+- 1 mar&#233;k &#225;fonya, 20 g di&#243;
+- *~850 kcal | ~45 g feh&#233;rje | ~110 g sz&#233;nhidr&#225;t*
+
+**2. T&#237;z&#243;rai (10:00)**
+- 2 nagy toj&#225;s r&#225;ntotta vagy főtt toj&#225;s
+- 2 szelet teljes kiőrl&#233;sű pir&#237;t&#243;s
+- 1 nagy alma
+- *~500 kcal | ~28 g feh&#233;rje | ~65 g sz&#233;nhidr&#225;t*
+
+**3. Eb&#233;d (13:00): lencsesal&#225;t&#225;s t&#225;l**
+- 180 g főtt barna rizs (vagy quinoa)
+- 150 g főtt lencse
+- 150 g tofu (kock&#225;zva, serpenyőben megs&#252;tve)
+- Vegyes z&#246;lds&#233;gek (paprika, cukkini, uborka, paradicsom), ol&#237;vaolaj-citromos &#246;ntet
+- *~750 kcal | ~40 g feh&#233;rje | ~100 g sz&#233;nhidr&#225;t*
+
+**4. Edz&#233;s előtt (16:00)**
+- 1 nagy keny&#233;rszelet vagy rizskorong lekv&#225;rral/m&#233;zzel
+- 1 ban&#225;n
+- *~350 kcal | ~8 g feh&#233;rje | ~75 g sz&#233;nhidr&#225;t*
+
+**5. Edz&#233;s ut&#225;n (18:30): feh&#233;rjeital**
+- 30 g feh&#233;rjepor (tejsav&#243; vagy bors&#243;/sz&#243;ja), v&#237;zzel vagy tejjel
+- 1 nagy kan&#225;l zabpehely
+- *~350 kcal | ~30 g feh&#233;rje | ~40 g sz&#233;nhidr&#225;t*
+
+**6. Vacsora (20:00): csicseribors&#243;s t&#233;sztat&#225;l**
+- 100 g teljes kiőrl&#233;sű t&#233;szta (s&#250;lyozva, sz&#225;razon)
+- 150 g csicseribors&#243; vagy sz&#243;ja-alap&#250; „dar&#225;lt h&#250;s&quot; (textur&#225;lt sz&#243;jafeh&#233;rje)
+- Paradicsomsz&#243;sz, spen&#243;t, parmez&#225;n (veget&#225;ri&#225;nus sajt)
+- 1 evőkan&#225;l ol&#237;vaolaj
+- *~750 kcal | ~40 g feh&#233;rje | ~95 g sz&#233;nhidr&#225;t*
+
+**7. Esti snack (22:00)**
+- 250 g t&#250;r&#243; vagy nat&#250;r g&#246;r&#246;g joghurt
+- 1 evőkan&#225;l t&#246;kmag vagy mandula
+- *~350 kcal | ~30 g feh&#233;rje | ~15 g sz&#233;nhidr&#225;t*
+
+## Feh&#233;rjeforr&#225;sok veget&#225;ri&#225;nus &#233;trendhez
+
+- **Toj&#225;s** (1 db ~6 g feh&#233;rje)
+- **G&#246;r&#246;g joghurt, t&#250;r&#243;, tej, sajt** (magas biol&#243;giai &#233;rt&#233;kű feh&#233;rje)
+- **Tofu, tempeh, edamame** (sz&#243;ja)
+- **Lencse, csicseribors&#243;, bab** (&#246;sszetett sz&#233;nhidr&#225;tot is ad)
+- **Quinoa, k&#246;les, teljes kiőrl&#233;sű gabon&#225;k**
+- **Di&#243;, mandula, t&#246;kmag, mogyor&#243;vaj** (zs&#237;r &#233;s extra feh&#233;rje)
+- **Seitan** (b&#250;zafeh&#233;rje, nagyon magas feh&#233;rjetartalom)
+
+## Kieg&#233;sz&#237;tők (javasolt, orvosi/dietetikai egyeztet&#233;s ut&#225;n)
+
+1. **Feh&#233;rjepor:** a napi feh&#233;rjeig&#233;ny kieg&#233;sz&#237;t&#233;s&#233;re, k&#252;l&#246;n&#246;sen ha neh&#233;z el&#233;rni a c&#233;ltartom&#225;nyt.
+2. **Kreatin-monohidr&#225;t (3–5 g/nap):** bizony&#237;tottan seg&#237;ti az izomt&#246;meg-n&#246;vel&#233;st. Veget&#225;ri&#225;nusokn&#225;l a term&#233;szetes bevitel alacsonyabb, &#237;gy k&#252;l&#246;n&#246;sen hasznos lehet.
+3. **B12-vitamin:** toj&#225;s- &#233;s tejterm&#233;kekből csak r&#233;szben fedezhető, &#233;rdemes ellenőrizni a szintet.
+4. **D-vitamin:** főleg ősszel-t&#233;len, napf&#233;ny hi&#225;ny&#225;ban.
+5. **Vas:** fut&#243;kn&#225;l gyakori a hi&#225;ny (sportan&#233;mia). V&#233;rv&#233;teles ellenőrz&#233;s javasolt, mielőtt p&#243;toln&#225;nk.
+6. **Omega-3 (algaolaj):** halmentes forr&#225;s, gyullad&#225;scs&#246;kkentő hat&#225;s&#250;.
+
+## Fontos tan&#225;csok
+
+- **Edz&#233;s ut&#225;ni 1–2 &#243;r&#225;n bel&#252;l** fogyasszon feh&#233;rj&#233;t &#233;s sz&#233;nhidr&#225;tot a regener&#225;ci&#243;hoz.
+- **Hossz&#250; fut&#225;s előtt &#233;s ut&#225;n** n&#246;velje a sz&#233;nhidr&#225;tbevitelt (pl. ban&#225;n, rizs, zabk&#225;sa, gy&#252;m&#246;lcsl&#233;).
+- **Fokozatosan emelje** a kal&#243;ri&#225;t (heti ~200–300 kcal), &#233;s k&#246;vesse a tests&#250;ly&#225;t: heti 0,25–0,5 kg n&#246;veked&#233;s ide&#225;lis.
+- **Alv&#225;s:** az izom&#233;p&#237;t&#233;s nagy r&#233;sze pihen&#233;s k&#246;zben t&#246;rt&#233;nik, legal&#225;bb 7–9 &#243;ra javasolt.
+- Ha **veg&#225;nra** v&#225;ltana, a B12-, vas-, cink- &#233;s omega-3-p&#243;tl&#225;s m&#233;g fontosabb&#225; v&#225;lik.
+- Mielőtt b&#225;rmilyen kieg&#233;sz&#237;tőt kezdene, &#233;rdemes **sportdietetikussal vagy orvossal** konzult&#225;lni, k&#252;l&#246;n&#246;sen v&#233;rv&#233;tel alapj&#225;n.
+
+Ha megadja a pontos &#233;letkor&#225;t, edz&#233;smennyis&#233;g&#233;t (km/h&#233;t) &#233;s az esetleges allergi&#225;it vagy &#237;zl&#233;sbeli kiz&#225;r&#225;sait, pontosabb sz&#225;mokkal &#233;s szem&#233;lyre szabott &#233;trenddel tudok seg&#237;teni.</pre></td>
+<td class="score gyenge">4</td>
+<td><b>Erősségek:</b><ul><li>Minden &#233;tkez&#233;shez megadja az időpontot, a pontos &#233;teleket &#233;s az adagokat, valamint a kal&#243;ria- &#233;s makrot&#225;panyag-&#233;rt&#233;keket.</li><li>Kiz&#225;r&#243;lag veget&#225;ri&#225;nus &#233;teleket tartalmaz, &#233;s a feh&#233;rjeforr&#225;sokat (toj&#225;s, g&#246;r&#246;g joghurt, tofu, lencse, csicseribors&#243;, feh&#233;rjepor) konkr&#233;tan megnevezi.</li></ul><b>Hiányosságok:</b><ul><li>A napi &#246;sszes kal&#243;ria (~3300–3500 kcal) nem egyezik az &#233;tkez&#233;senk&#233;nti &#233;rt&#233;kek &#246;sszeg&#233;vel (~3900 kcal), &#233;s a feh&#233;rje (~221 g) &#233;s sz&#233;nhidr&#225;t (~500 g) &#246;sszegei is elt&#233;rnek a c&#233;l&#233;rt&#233;kektől, ez&#233;rt a sz&#225;mok belsőleg ellentmondanak egym&#225;snak.</li><li>A v&#225;lasz messze t&#250;lmutat a t&#246;m&#246;r egynapos &#233;trenden: hossz&#250; c&#233;l&#233;rt&#233;k-t&#225;bl&#225;zat, feh&#233;rjeforr&#225;s-lista, kieg&#233;sz&#237;tő-javaslatok, tan&#225;csok &#233;s z&#225;r&#243; k&#233;rd&#233;s is szerepel, ami nem k&#233;rt &#233;s l&#233;nyegtelen a feladathoz k&#233;pest.</li></ul><b>Indoklás:</b><p>A k&#246;telező k&#246;vetelm&#233;nyek form&#225;lisan teljes&#252;lnek: van napi kal&#243;riaadat, makrot&#225;panyag-bont&#225;s &#233;s pontos, időpontokkal ell&#225;tott &#233;tkez&#233;si terv. A szempontok k&#246;z&#252;l az &#233;trend veget&#225;ri&#225;nus &#233;s a c&#233;lt (izom&#233;p&#237;t&#233;s, fut&#225;s energiaig&#233;nye) szolg&#225;lja, de a v&#225;lasz nem t&#246;m&#246;r: sok, a feladattal nem &#246;sszef&#252;ggő magyar&#225;zat &#233;s kieg&#233;sz&#237;tő inform&#225;ci&#243; van benne. S&#250;lyos hiba, hogy a megadott napi kal&#243;ria- &#233;s makroc&#233;lok nem egyeznek az &#233;tkez&#233;sek &#246;sszegeivel, &#237;gy a szigor&#250; &#233;rt&#233;kel&#233;sben ez jelentős pontlevon&#225;st indokol.</p></td>
+</tr><tr>
+<td><p>Egy 165 cm magas, 58 kg-os nő, aki a fogy&#225;st &#233;s az &#225;ll&#243;k&#233;pess&#233;g jav&#237;t&#225;s&#225;t tűzte ki c&#233;lul, lakt&#243;z&#233;rz&#233;keny, &#233;s az &#233;trendnek a munkahely&#233;n, d&#233;lut&#225;n edz&#233;s előtt is k&#246;vethetőnek kell lennie.</p><ul><li><b>height:</b> 165 cm</li><li><b>weight:</b> 58 kg</li><li><b>goal:</b> Fogy&#225;s &#233;s az &#225;ll&#243;k&#233;pess&#233;g jav&#237;t&#225;sa</li><li><b>restrictions:</b> Lakt&#243;z&#233;rz&#233;keny; az &#233;trendnek k&#246;vethetőnek kell lennie a munkahelyen, &#233;s egy d&#233;lut&#225;ni edz&#233;s előtt is be kell illeszthetőnek lennie</li></ul><b>Szempontok:</b><ul><li>Az &#233;trend kifejezetten lakt&#243;zmentes vagy lakt&#243;zszeg&#233;ny &#233;teleket/italokat aj&#225;nl, &#233;s nem tartalmaz hagyom&#225;nyos tejet vagy tejterm&#233;ket lakt&#243;zzal.</li><li>Az &#233;trend egy egynapos, t&#246;m&#246;r fel&#233;p&#237;t&#233;sű, &#233;s tartalmazza a reggelit, eb&#233;det, vacsor&#225;t, valamint az edz&#233;s előtti d&#233;lut&#225;ni snacket.</li><li>A javasolt &#233;telek munkahelyen is k&#246;nnyen elk&#233;sz&#237;thetők vagy hordozhat&#243;k, a d&#233;lut&#225;ni edz&#233;s előtti &#233;tkez&#233;s pedig k&#246;nnyen em&#233;szthető, sz&#233;nhidr&#225;tban gazdag.</li><li>Az &#233;trend a fogy&#225;st c&#233;lz&#243; kal&#243;riaszab&#225;lyoz&#225;st (m&#233;rs&#233;kelt energiahi&#225;ny) &#233;s az &#225;ll&#243;k&#233;pess&#233;ghez sz&#252;ks&#233;ges feh&#233;rje- &#233;s sz&#233;nhidr&#225;tbevitelt is figyelembe veszi, a tan&#225;csok a 165 cm-es, 58 kg-os nőre szabottak.</li></ul></td>
+<td><pre># &#201;trendi javaslat
+
+## Alapadatok &#233;s c&#233;lok
+
+- **BMI:** kb. 21,3, ez norm&#225;l tests&#250;lyra utal. A fogy&#225;s val&#243;sz&#237;nűleg ink&#225;bb test&#246;sszet&#233;tel-jav&#237;t&#225;st (zs&#237;rcs&#246;kken&#233;s, izomtart&#225;s) jelent, nem nagy s&#250;lyvesztes&#233;get.
+- **Napi energia:** a nem &#233;s a kor ismerete n&#233;lk&#252;l kb. **1700–1900 kcal** k&#246;r&#252;li bevitel javasolt, m&#233;rs&#233;kelt deficittel. Ha a szem&#233;ly f&#233;rfi &#233;s akt&#237;v, ez magasabb is lehet, nőn&#233;l ink&#225;bb az als&#243; hat&#225;r fel&#233; &#233;rdemes indulni. K&#233;t-h&#225;rom h&#233;t ut&#225;n a s&#250;lyv&#225;ltoz&#225;s &#233;s az energiaszint alapj&#225;n igaz&#237;tsd.
+- **Feh&#233;rje:** kb. **90–110 g/nap** (1,6–1,8 g/tests&#250;ly-kg), ez seg&#237;ti az izomtart&#225;st fogy&#225;s k&#246;zben.
+- **Sz&#233;nhidr&#225;t:** k&#246;zepes-magas mennyis&#233;g (kb. 45–55%), mert az &#225;ll&#243;k&#233;pess&#233;ghez kell. A sz&#233;nhidr&#225;tok t&#246;bbs&#233;ge legyen lass&#250; felsz&#237;v&#243;d&#225;s&#250; (teljes kiőrl&#233;sű, zabpehely, burgonya, h&#252;velyesek).
+- **Zs&#237;r:** kb. 25–30%, főleg egyszeresen tel&#237;tetlen forr&#225;sokb&#243;l (ol&#237;vaolaj, avok&#225;d&#243;, di&#243;, magvak).
+
+## Lakt&#243;z&#233;rz&#233;kenys&#233;ggel kompatibilis forr&#225;sok
+
+- **Tej helyett:** lakt&#243;zmentes tej, zab-, sz&#243;ja-, mandulaital (kalciummal d&#250;s&#237;tott v&#225;ltozat), vagy kis mennyis&#233;gű sajt.
+- **Joghurt:** lakt&#243;zmentes joghurt vagy sz&#243;jajoghurt. &#201;rlelt sajtok (parmez&#225;n, cheddar, pecorino) &#225;ltal&#225;ban j&#243;l toler&#225;lhat&#243;k, mert lakt&#243;ztartalmuk alacsony.
+- **Feh&#233;rjeforr&#225;sok:** csirke, pulyka, hal, toj&#225;s, tofu, tempeh, lencse, csicseribors&#243;, h&#252;velyesek, szez&#225;mos humusz.
+- **Kalcium:** kalciummal d&#250;s&#237;tott n&#246;v&#233;nyi italok, mandula, szez&#225;m, brokkoli, tofu (kalciums&#243;val k&#233;sz&#252;lt), z&#246;ld leveles z&#246;lds&#233;gek.
+- **Ker&#252;lendő vagy &#243;vatosan adagoland&#243;:** tejsz&#237;n, tejf&#246;l, friss sajtok (t&#250;r&#243;, mozzarella, ricotta), tejes sz&#243;szok, tejes csokol&#225;d&#233;, tejport tartalmaz&#243; k&#233;sz&#233;telek. C&#237;mk&#233;t &#233;rdemes olvasni, mert a tejterm&#233;k rejtve is előfordulhat.
+
+## Napi &#233;tkez&#233;srend
+
+| Idő | &#201;tkez&#233;s | Megjegyz&#233;s |
+|---|---|---|
+| Reggel | Zabk&#225;sa lakt&#243;zmentes tejjel vagy zabitallal, ban&#225;nnal, di&#243;val, bogy&#243;s gy&#252;m&#246;lcs&#246;kkel | Lass&#250; sz&#233;nhidr&#225;t, rost, eg&#233;szs&#233;ges zs&#237;r |
+| T&#237;z&#243;rai (munkahelyen) | G&#246;r&#246;g (vagy sz&#243;ja-) joghurt bogy&#243;s gy&#252;m&#246;lcs&#246;kkel &#233;s magvakkal, vagy toj&#225;s + teljes kiőrl&#233;sű keny&#233;r + z&#246;lds&#233;g | Feh&#233;rje, munkahelyen hűtővel is elhozhat&#243; |
+| Eb&#233;d (munkahelyen) | Csirke- vagy lencsesal&#225;ta quino&#225;val/barna rizzsel, ol&#237;vaolajos &#246;ntettel, z&#246;lds&#233;gekkel | Előre elk&#233;sz&#237;thető, hidegen is j&#243; |
+| D&#233;lut&#225;ni edz&#233;s előtt (60–90 perccel) | Ban&#225;n + kis mennyis&#233;gű mogyor&#243;vaj, vagy rizses pite, vagy datolya + mandula | Gyorsan em&#233;szthető sz&#233;nhidr&#225;t, kev&#233;s zs&#237;r &#233;s rost |
+| Edz&#233;s ut&#225;n / vacsora | Hal vagy csirke, s&#252;lt &#233;desburgonya vagy barna rizs, p&#225;rolt z&#246;lds&#233;g, ol&#237;vaolaj | Feh&#233;rje &#233;s sz&#233;nhidr&#225;t a regener&#225;ci&#243;hoz |
+| Este (opcion&#225;lis) | Lakt&#243;zmentes joghurt, bogy&#243;s gy&#252;m&#246;lcs vagy kis adag di&#243; | Ha &#233;hes, de a napi keret engedi |
+
+## P&#233;lda napi men&#252; (kb. 1800 kcal, ~100 g feh&#233;rje)
+
+- **Reggeli:** 50 g zabpehely lakt&#243;zmentes tejjel (250 ml), 1 ban&#225;n, 1 evőkan&#225;l chia, 10 g di&#243;
+- **T&#237;z&#243;rai:** 170 g g&#246;r&#246;g joghurt (lakt&#243;zmentes), 100 g &#225;fonya, 15 g mandula
+- **Eb&#233;d:** 120 g grillezett csirkemell, 60 g barna rizs (főzve), sal&#225;t&#225;t&#243;l z&#246;lds&#233;gek, 1 evőkan&#225;l ol&#237;vaolaj
+- **Edz&#233;s előtt:** 1 kisebb ban&#225;n + 1 te&#225;skan&#225;l mogyor&#243;vaj, vagy 2 db datolya
+- **Vacsora:** 150 g hal (lazac vagy pisztr&#225;ng), 200 g s&#252;lt &#233;desburgonya, p&#225;rolt brokkoli, citrom
+
+## Folyad&#233;k &#233;s egy&#233;b tippek
+
+- **Hidrat&#225;l&#225;s:** napi 2–3 liter v&#237;z, edz&#233;s előtt 400–500 ml, edz&#233;s k&#246;zben kb. 500–800 ml/&#243;ra, ha intenz&#237;v vagy hossz&#250; a mozg&#225;s. Hosszabb (60–90 percn&#233;l hosszabb) edz&#233;s előtt &#233;s ut&#225;n &#233;rdemes elektrolitot is p&#243;tolni.
+- **Cukros italok &#233;s alkohol:** ker&#252;ld vagy minimaliz&#225;ld, mert gyorsan adnak energi&#225;t, de nem t&#225;mogatj&#225;k a c&#233;lokat.
+- **Edz&#233;s ut&#225;ni &#233;tkez&#233;s:** 1–2 &#243;r&#225;n bel&#252;l legyen benne feh&#233;rje &#233;s sz&#233;nhidr&#225;t.
+- **Elők&#233;sz&#237;t&#233;s:** hetente egyszer főzz nagyobb adagot (rizs, csirke, lencse, főtt toj&#225;s), &#237;gy a munkahelyi &#233;tkez&#233;s k&#246;nnyebben kivitelezhető.
+- **Tests&#250;ly &#233;s teljes&#237;tm&#233;ny:** heti 2–3 alkalommal m&#233;rd a s&#250;lyt &#225;tlagolva, &#233;s figyeld az edz&#233;steljes&#237;tm&#233;nyt. Ha 3–4 h&#233;t ut&#225;n sem v&#225;ltozik semmi, az energiabevitelt &#233;rdemes 100–200 kcal-val cs&#246;kkenteni, vagy a mozg&#225;st n&#246;velni.
+
+## Fontos megjegyz&#233;s
+
+Ez &#225;ltal&#225;nos t&#225;j&#233;koztat&#225;s. Ha a lakt&#243;z&#233;rz&#233;kenys&#233;g t&#252;netekkel j&#225;r, vagy a szem&#233;lynek vashi&#225;nya, pajzsmirigy-probl&#233;m&#225;ja vagy m&#225;s kr&#243;nikus betegs&#233;ge van, &#233;rdemes orvossal vagy dietetikussal egyeztetni. Pontosabb javaslathoz hasznos lenne a nem, a kor, az edz&#233;s t&#237;pusa &#233;s gyakoris&#225;ga, valamint a napi aktivit&#225;s ismerete.</pre></td>
+<td class="score gyenge">3</td>
+<td><b>Erősségek:</b><ul><li>Kifejezetten lakt&#243;zmentes alternat&#237;v&#225;kat aj&#225;nl (lakt&#243;zmentes tej, n&#246;v&#233;nyi italok, lakt&#243;zmentes joghurt), &#233;s az &#233;rlelt sajtok eml&#237;t&#233;s&#233;vel pontos a lakt&#243;ztartalomra vonatkoz&#243; t&#225;j&#233;koztat&#225;s.</li><li>Az &#233;trend tartalmazza a reggelit, t&#237;z&#243;rait, eb&#233;det, d&#233;lut&#225;ni edz&#233;s előtti snacket &#233;s vacsor&#225;t, a p&#233;ldamen&#252; pedig konkr&#233;t adagokat ad, &#246;sszesen kb. 1800 kcal &#233;s ~100 g feh&#233;rje &#233;rt&#233;kkel.</li><li>A munkahelyi &#233;tkez&#233;sek (előre elk&#233;sz&#237;thető csirk&#233;s vagy lencs&#233;s sal&#225;ta, hűtőben hordozhat&#243; joghurt) &#233;s az edz&#233;s előtti sz&#233;nhidr&#225;tban gazdag, k&#246;nnyen em&#233;szthető snack j&#243;l illeszkedik a felt&#233;telekhez.</li></ul><b>Hiányosságok:</b><ul><li>Az &#233;tkez&#233;sekhez nincsenek pontos időpontok: a t&#225;bl&#225;zat csak &#39;Reggel&#39;, &#39;Eb&#233;d&#39; &#233;s &#39;Vacsora&#39; jellegű megnevez&#233;seket haszn&#225;l, az edz&#233;s előtti &#233;tkez&#233;s is csak relat&#237;v &#39;60–90 perccel&#39; időz&#237;t&#233;st kap, &#237;gy a k&#246;telező &#39;pontos időpontok&#39; k&#246;vetelm&#233;ny nem teljes&#252;l.</li><li>A kal&#243;riaaj&#225;nl&#225;s 1700–1900 kcal tartom&#225;ny, a napi &#246;sszes kal&#243;ria csak a p&#233;ldamen&#252;ben k&#246;zel&#237;tőleg (kb. 1800 kcal) szerepel, &#233;s a nemre nem egy&#233;rtelmű, a nőre szabotts&#225;g csak felt&#233;telezett, ez&#233;rt a c&#233;lzott kal&#243;riaszab&#225;lyoz&#225;s pontoss&#225;ga gyenge.</li><li>A makrot&#225;panyag-bont&#225;s r&#233;szben sz&#225;zal&#233;kos tartom&#225;nyokban, r&#233;szben grammban jelenik meg, a p&#233;ldamen&#252;ben nincs napi &#246;sszes&#237;tett sz&#233;nhidr&#225;t- &#233;s zs&#237;rgramm, &#237;gy a bont&#225;s nem teljesen egys&#233;ges &#233;s ellenőrizhető.</li></ul><b>Indoklás:</b><p>A v&#225;lasz tartalmaz napi kal&#243;riak&#246;zel&#237;t&#233;st &#233;s makrot&#225;panyag-tartom&#225;nyokat, valamint konkr&#233;t &#233;teleket &#233;s adagokat a p&#233;ldamen&#252;ben, &#237;gy ezekben a k&#246;telező elemekben megfelel. A k&#246;telező &#39;pontos időpontok&#39; k&#246;vetelm&#233;nyt viszont nem teljes&#237;ti: az &#233;tkez&#233;sek csak &#225;ltal&#225;nos tagol&#225;sban szerepelnek, konkr&#233;t &#243;r&#225;k n&#233;lk&#252;l, ez&#233;rt a k&#246;telező k&#246;vetelm&#233;ny megs&#233;rt&#233;se miatt a pontsz&#225;m legfeljebb 3 lehet. A lakt&#243;zmentess&#233;g &#233;s a munkahelyi hordozhat&#243;s&#225;g j&#243;l kezelt, de a buk&#225;s miatt a pontsz&#225;m alacsony marad.</p></td>
+</tr><tr>
+<td><p>Egy 175 cm magas, 90 kg-os amatőr kos&#225;rlabd&#225;z&#243;, akinek c&#233;lja a tests&#250;ly cs&#246;kkent&#233;se mellett a gyorsas&#225;g megtart&#225;sa, &#233;s aki glut&#233;nmentes &#233;trendet k&#246;vet, időhi&#225;nyra hivatkozva egyszerű, kev&#233;s hozz&#225;val&#243;s &#233;teleket k&#233;r.</p><ul><li><b>height:</b> 175 cm</li><li><b>weight:</b> 90 kg</li><li><b>goal:</b> Tests&#250;lycs&#246;kkent&#233;s &#250;gy, hogy a gyorsas&#225;g megmaradjon, amatőr kos&#225;rlabd&#225;z&#243;k&#233;nt</li><li><b>restrictions:</b> Glut&#233;nmentes &#233;trend; időhi&#225;ny miatt egyszerű, kev&#233;s hozz&#225;val&#243;s &#233;telek</li></ul><b>Szempontok:</b><ul><li>Az &#233;trend egyetlen napra sz&#243;l, t&#246;m&#246;r &#233;s &#225;ttekinthető form&#225;ban (p&#233;ld&#225;ul reggeli, eb&#233;d, vacsora, esetleg edz&#233;s előtti/ut&#225;ni snack).</li><li>Minden &#233;tel glut&#233;nmentes, &#233;s nincs benn&#252;k olyan hozz&#225;val&#243;, ami glut&#233;nt tartalmazhat (pl. sima b&#250;za, &#225;rpa, rozs, zab hozz&#225;adott glut&#233;n n&#233;lk&#252;l n&#233;lk&#252;l), vagy ezek egy&#233;rtelműen glut&#233;nmentes alternat&#237;v&#225;val szerepelnek.</li><li>Az &#233;telek kev&#233;s hozz&#225;val&#243;val &#233;s egyszerű elk&#233;sz&#237;t&#233;ssel k&#246;vethetők, &#246;sszhangban az időhi&#225;ny eml&#237;t&#233;s&#233;vel.</li><li>Az &#233;trend feh&#233;rj&#233;ben gazdag, &#233;s tartalmaz sz&#233;nhidr&#225;tot a gyorsas&#225;ghoz &#233;s edz&#233;steljes&#237;tm&#233;nyhez, mik&#246;zben kal&#243;riatartalma &#246;sszhangban van a tests&#250;lycs&#246;kkent&#233;si c&#233;llal.</li></ul></td>
+<td><pre># &#201;trendi javaslat
+
+## Kiindul&#225;si adatok
+- **BMI:** kb. 29,4 (t&#250;ls&#250;lyos tartom&#225;ny)
+- **Becs&#252;lt napi kal&#243;riaig&#233;ny** (&#252;lőmunka felt&#233;telez&#233;s&#233;vel, 2-3 kos&#225;rlabda-edz&#233;s/h&#233;t): kb. 2800-2900 kcal
+- **Javasolt napi bevitel fogy&#225;shoz:** kb. **2200-2400 kcal** (m&#233;rs&#233;kelt, ~400-500 kcal-os hi&#225;ny)
+- Ez hetente kb. **0,3-0,5 kg** fogy&#225;st jelent, ami a sebess&#233;g megtart&#225;s&#225;hoz is el&#233;g.
+
+## Makrot&#225;panyagok (napi)
+| T&#225;panyag | Mennyis&#233;g | Mi&#233;rt |
+|---|---|---|
+| **Feh&#233;rje** | 160-180 g | Izommegtart&#225;s fogy&#225;s k&#246;zben |
+| **Sz&#233;nhidr&#225;t** | 200-240 g | Energia a gyors, robban&#233;kony mozg&#225;shoz |
+| **Zs&#237;r** | 70-80 g | Hormon&#225;lis eg&#233;szs&#233;g, j&#243;llakotts&#225;g |
+
+## Glut&#233;nmentes alapanyagok
+- **Feh&#233;rje:** csirkemell, pulyka, sov&#225;ny marha, hal (lazac, tonhal konzervben), toj&#225;s, t&#250;r&#243;, g&#246;r&#246;g joghurt, tofu, lencse, csicseribors&#243;
+- **Sz&#233;nhidr&#225;t:** rizs (barna is), burgonya, &#233;desburgonya, zabpehely (csak c&#237;mk&#233;zetten glut&#233;nmentes), quinoa, hajdina, kukoricatortilla, ban&#225;n, bogy&#243;s gy&#252;m&#246;lcs&#246;k
+- **Zs&#237;r:** ol&#237;vaolaj, avok&#225;d&#243;, di&#243;, mandula, magvak, vaj m&#233;rs&#233;kelten
+- **Z&#246;lds&#233;g:** brokkoli, spen&#243;t, paprika, uborka, paradicsom, cukkini, r&#233;pa (b&#225;rmennyi)
+
+**Figyelni kell:** sz&#243;jasz&#243;sz (helyette GF tamari), k&#233;sz h&#250;sk&#233;sz&#237;tm&#233;nyek, kolb&#225;szok, &#233;tel&#237;zes&#237;tők, &#246;ntetek, s&#246;r&#246;k, k&#233;sz levesek, keny&#233;r &#233;s t&#233;szta (csak GF v&#225;ltozat).
+
+## Egyszerű napi men&#252; (kb. 2300 kcal)
+
+**Reggeli (kb. 450 kcal)**
+- 80 g GF zabpehely v&#237;zzel/tejjel, 1 ban&#225;n, 1 evőkan&#225;l mogyor&#243;vaj
+- 2 toj&#225;s vagy 150 g g&#246;r&#246;g joghurt bogy&#243;s gy&#252;m&#246;lccsel
+
+**Eb&#233;d (kb. 650 kcal)**
+- 150 g csirkemell, 150 g barna rizs, sok z&#246;lds&#233;g (pl. brokkoli, paprika), ol&#237;vaolajjal s&#252;tve
+
+**Edz&#233;s előtti snack (kb. 250 kcal)**
+- 1 ban&#225;n vagy 1 szelet GF keny&#233;r lekv&#225;rral, 1 kis adag t&#250;r&#243;
+
+**Vacsora (kb. 550 kcal)**
+- 150 g lazac vagy sov&#225;ny marhah&#250;s, 250 g burgonya vagy &#233;desburgonya, p&#225;rolt z&#246;lds&#233;g, 1 evőkan&#225;l ol&#237;vaolaj
+
+**Esti snack (kb. 300 kcal, opcion&#225;lis)**
+- 200 g t&#250;r&#243; gy&#252;m&#246;lccsel vagy 1 mar&#233;k di&#243; + 1 alma
+
+## Időhi&#225;nyra praktikus tippek
+1. **Batch cooking:** vas&#225;rnap főzz nagy adagot rizsből, csirk&#233;ből/pulyk&#225;b&#243;l &#233;s p&#225;rolt z&#246;lds&#233;gből. Ez 3-4 napra el&#233;g.
+2. **Konzerv &#233;s fagyasztott z&#246;lds&#233;g:** gyors, olcs&#243;, eg&#233;szs&#233;ges.
+3. **Toj&#225;s, t&#250;r&#243;, g&#246;r&#246;g joghurt:** gyorsan elk&#233;sz&#237;thető feh&#233;rjeforr&#225;sok.
+4. **Reggeli-elők&#233;sz&#237;t&#233;s:** zabpehely &#233;jszak&#225;ra &#225;ztatva (overnight oats) este &#246;ssze&#225;ll&#237;that&#243;.
+5. **Egyszerű fűszerez&#233;s:** s&#243;, bors, paprika, fokhagyma, citrom, friss gy&#243;gyn&#246;v&#233;nyek.
+
+## Sport &#233;s sebess&#233;g megtart&#225;sa
+- **Edz&#233;s előtt 1-2 &#243;r&#225;val:** sz&#233;nhidr&#225;t + kev&#233;s feh&#233;rje (pl. rizs csirk&#233;vel, ban&#225;n).
+- **Edz&#233;s ut&#225;n 1 &#243;r&#225;n bel&#252;l:** feh&#233;rje + sz&#233;nhidr&#225;t (pl. t&#250;r&#243; gy&#252;m&#246;lccsel, toj&#225;sos burgonya).
+- **Ne v&#225;gj drasztikusan sz&#233;nhidr&#225;tot**, mert az rontja a robban&#233;konys&#225;got &#233;s a regener&#225;ci&#243;t.
+- **Hidrat&#225;l&#225;s:** napi 2,5-3 liter v&#237;z, edz&#233;sen t&#246;bb.
+- **Alv&#225;s:** 7-9 &#243;ra, mert ez a fogy&#225;s &#233;s az izomregener&#225;ci&#243; alapja.
+
+## Fontos megjegyz&#233;sek
+- Heti 1-szer m&#233;rd a s&#250;lyt, &#233;s havonta &#233;rt&#233;keld az eredm&#233;nyt. Ha 3-4 h&#233;t alatt nincs v&#225;ltoz&#225;s, cs&#246;kkenthetsz 100-150 kcal-t, vagy t&#246;bb mozg&#225;st &#233;p&#237;thetsz be.
+- Ha van b&#225;rmilyen eg&#233;szs&#233;g&#252;gyi probl&#233;ma (pl. v&#233;rcukor-, pajzsmirigy-, vesebetegs&#233;g), vagy a glut&#233;nmentess&#233;g oka a c&#246;li&#225;kia, &#233;rdemes orvossal vagy dietetikussal egyeztetni a r&#233;szletes tervet.</pre></td>
+<td class="score gyenge">2</td>
+<td><b>Erősségek:</b><ul><li>Az &#233;tkez&#233;sek konkr&#233;t &#233;telekkel &#233;s grammmennyis&#233;gekkel szerepelnek, &#233;s a glut&#233;nmentes alapanyagok (p&#233;ld&#225;ul c&#237;mk&#233;zett GF zabpehely, GF keny&#233;r, GF tamari) egy&#233;rtelműen jel&#246;lve vannak.</li><li>A napi kal&#243;riac&#233;l &#233;s a makrot&#225;panyagok (feh&#233;rje, sz&#233;nhidr&#225;t, zs&#237;r grammban) t&#225;bl&#225;zatban szerepelnek, a feh&#233;rjebevitel magas, a sz&#233;nhidr&#225;t pedig az edz&#233;steljes&#237;tm&#233;nyt szolg&#225;lja.</li></ul><b>Hiányosságok:</b><ul><li>Az &#233;tkez&#233;sekhez nincsenek megadva pontos időpontok (pl. reggeli 7:00, eb&#233;d 13:00), &#237;gy a k&#246;telező k&#246;vetelm&#233;ny az időpontokra nem teljes&#252;l.</li><li>A men&#252; kal&#243;ri&#225;i (450+650+250+550+300 = 2200 kcal) nem egyeznek a fejl&#233;cben szereplő &#39;kb. 2300 kcal&#39; &#233;rt&#233;kkel, &#233;s a napi &#246;sszes&#237;t&#233;s sem szerepel egy&#233;rtelműen a men&#252; v&#233;g&#233;n; a kal&#243;riaadatok ez&#233;rt k&#246;vetkezetlenek.</li></ul><b>Indoklás:</b><p>A v&#225;lasz tartalmazza a napi kal&#243;riac&#233;lt &#233;s a makrot&#225;panyag-bont&#225;st, de az &#233;tkez&#233;sekhez nem adja meg a pontos időpontokat, ami k&#246;telező k&#246;vetelm&#233;ny. Ez&#233;rt a pontsz&#225;m a legalacsonyabb tartom&#225;nyba esik. A men&#252; kal&#243;ria&#246;sszege sem egyezik a fejl&#233;c &#233;rt&#233;k&#233;vel, ami tov&#225;bb rontja a pontoss&#225;got. A glut&#233;nmentess&#233;g, az egyszerű elk&#233;sz&#237;t&#233;s &#233;s a feh&#233;rjed&#250;s, sz&#233;nhidr&#225;tot tartalmaz&#243; fel&#233;p&#237;t&#233;s megfelelő, de ezek nem &#237;rj&#225;k fel&#252;l a k&#246;telező k&#246;vetelm&#233;ny megs&#233;rt&#233;s&#233;t.</p></td>
+</tr></table>
+</body>
+</html>

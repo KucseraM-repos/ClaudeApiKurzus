@@ -1,0 +1,11 @@
+[
+  {
+    "task": "Írj egy C# metódust, amely egy AWS S3 bucketben lévő objektumok kulcsai (fájlnevei) közül visszaadja azokat, amelyek a \"logs/\" előtagúak és \".gz\" kiterjesztésűek. A metódus paraméterként kapja meg a bucket nevét és egy IAmazonS3 példányt, és egy List<string> típusú eredményt ad vissza."
+  },
+  {
+    "task": "Írj egy JSON-objektumot, amely egy AWS IAM szabályzatot (policy) ír le. A szabályzat engedélyezze a \"s3:GetObject\" és \"s3:PutObject\" műveleteket a \"arn:aws:s3:::pelda-bucket/*\" erőforráson, és más műveletet ne engedjen. A dokumentum tartalmazza a \"Version\" mezőt \"2012-10-17\" értékkel."
+  },
+  {
+    "task": "Írj egy reguláris kifejezést, amely egy AWS Lambda függvény ARN-jét ellenőrzi. Az ARN formátuma: arn:aws:lambda:<régió>:<12 jegyű számlaazonosító>:function:<függvénynév>, ahol a régió például eu-central-1 vagy us-east-1 alakú, a függvénynév pedig betűket, számokat, kötőjeleket és aláhúzásokat tartalmazhat, és legfeljebb 64 karakter hosszú."
+  }
+]

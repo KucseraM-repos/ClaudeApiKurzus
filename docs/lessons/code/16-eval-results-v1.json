@@ -1,0 +1,109 @@
+{
+  "name": "v1-naiv",
+  "average_score": 3,
+  "extra_criteria": "A válasznak tartalmaznia kell:\n- a napi összes kalóriát;\n- a makrotápanyagok bontását;\n- az étkezéseket pontos ételekkel, adagokkal és időpontokkal.",
+  "results": [
+    {
+      "test_case": {
+        "scenario": "Egy 182 cm magas, 74 kg-os férfi maratonra készülő futó szeretne izomtömeget növelni, és vegetáriánus étrendet követ, ezért a tesztelt prompt kiegészítő fehérjeforrásokkal együtt adjon napi étrendet.",
+        "prompt_inputs": {
+          "height": "182 cm",
+          "weight": "74 kg",
+          "goal": "Maratonra készülő futó izomtömeg növelése",
+          "restrictions": "Vegetáriánus étrend; kiegészítő fehérjeforrásokkal együtt adjon napi étrendet"
+        },
+        "solution_criteria": [
+          "A válasz egyetlen, tömör egynapos étrendet ad, amely reggelitől vacsoráig tartalmazza az étkezéseket.",
+          "Az étrend kizárólag vegetáriánus ételeket tartalmaz (nincs hús, hal vagy szárnyas), és kiegészítő fehérjeforrásokat is megnevez.",
+          "Az étrend a célt szolgálja: elegendő fehérjét és kalóriát biztosít az izomtömeg növeléséhez, miközben a futás energiaigényét is figyelembe veszi.",
+          "A válasz lényegretörő, nem tartalmaz hosszas magyarázatot vagy a feladattal nem összefüggő információt."
+        ]
+      },
+      "output": "# Vegetáriánus étrend izomépítéshez és maratoni felkészüléshez\n\n## Kiinduló adatok és célok\n\n- **Magasság/súly:** 182 cm, 74 kg (BMI ≈ 22,3, egészséges tartomány)\n- **Becsült energiaszükséglet:** kb. **3000–3200 kcal/nap** (enyhe többletben, a futás és az izomépítés miatt)\n- **Fehérje:** kb. **140–150 g/nap** (≈ 2 g/testsúlykg)\n- **Szénhidrát:** kb. **400–430 g/nap** (a futáshoz kulcsfontosságú)\n- **Zsír:** kb. **90–100 g/nap**\n\nFeltételeztem, hogy laktovegetáriánus (tojást és tejterméket eszik). Ha vegán, a megjegyzésekben jelzem a cseréket.\n\n## Mintanap\n\n**1. Reggeli (7:00)**\n- 80 g zabpehely 300 ml tejjel (vagy fortifikált növényi itallal)\n- 1 banán, 1 evőkanál mogyoróvaj, egy marék áfonya\n- *Kb. 650 kcal, 30 g fehérje*\n\n**2. Tízórai (10:00)**\n- 200 g natúr görög joghurt (10%-os vagy 2%-os)\n- 30 g dió vagy mandula, 1 alma\n- *Kb. 400 kcal, 25 g fehérje*\n\n**3. Ebéd (13:00)**\n- 180 g főtt barna rizs vagy basmati\n- 200 g tofu vagy tempeh, zöldségekkel (paprika, cukkini, brokkoli) wokban, 1 evőkanál olívaolajjal\n- *Kb. 700 kcal, 35–40 g fehérje*\n\n**4. Edzés előtti snack (60–90 perccel futás előtt)**\n- 1 nagyobb banán vagy 2 szelet fehér/teljes kiőrlésű kenyér lekvárral\n- *Kb. 250 kcal, főleg szénhidrát*\n\n**5. Edzés utáni snack (30 percen belül)**\n- 30 g fehérjepor (tejsavó, ha lakto-ovo; borsó- vagy rizsfehérje, ha vegán) 300 ml tejjel vagy vízzel\n- 1 banán vagy 30 g aszalt gyümölcs\n- *Kb. 350 kcal, 30 g fehérje*\n\n**6. Vacsora (19:00)**\n- 3 tojásos zöldséges omlett (spenót, gomba, paprika)\n- 200 g burgonya vagy 100 g teljes kiőrlésű tészta\n- 3 evőkanál hummusz, vegyes saláta\n- *Kb. 750 kcal, 35 g fehérje*\n\n**7. Esti snack (opcionális)**\n- 150 g túró (vagy 200 g görög joghurt) mézzel, ha még hiányzik a fehérje vagy kalória\n- *Kb. 200–250 kcal, 20 g fehérje*\n\n**Napi összesen:** kb. **3100 kcal**, **~150 g fehérje**, **~420 g szénhidrát**, **~95 g zsír**\n\n## Fehérjeforrások vegetáriánus étrendhez\n\n- **Tojás:** teljes értékű fehérje, egy db ≈ 6 g\n- **Tejtermékek:** görög joghurt, túró, sajt, tej (1 dl ≈ 3,4 g)\n- **Szója:** tofu, tempeh, edamame, szójatej\n- **Hüvelyesek:** lencse, csicseriborsó, bab (főtt 100 g ≈ 8–9 g)\n- **Gabonák:** quinoa, zab, teljes kiőrlésű termékek\n- **Magvak és diófélék:** tökmag, chia, mandula, dió\n- **Fehérjepor:** tejsavó (laktovegetáriánus) vagy borsó-/rizsfehérje (vegán)\n\n## Hasznos tippek\n\n1. **Szénhidrát a hosszú futások előtt:** a nagy edzések előtti napon több szénhidrátot egyél (rizs, tészta, burgonya, gyümölcs).\n2. **Fehérje egyenletesen:** 4–5 alkalommal, kb. 25–40 g adagokban, így jobban hasznosul az izomépítéshez.\n3. **Folyadék:** napi 2,5–3 liter, a hosszabb futások előtt és után még több.\n4. **Rostok:** sok hüvelyes és zöldség ajánlott, de a verseny előtti napon csökkentsd a nagyon rostdús ételeket, hogy ne legyen emésztési panasz.\n5. **Súlykövetés:** hetente egyszer mérj reggel, éhgyomorra. Ha a súly havonta nem nő kb. 0,5–1 kg-mal, emeld a kalóriát 100–200 kcal-val; ha gyorsabban nő, csökkentsd.\n\n## Kiegészítők (vegetáriánus szemmel)\n\n- **B12-vitamin:** vegetáriánusoknál gyakran hiányzik, különösen ha kevés a tejtermék. Érdemes ellenőriztetni és szükség esetén pótolni.\n- **D-vitamin:** főleg ősszel és télen, napi 1000–2000 NE.\n- **Vas:** futóknál gyakori a hiány. Vérkép és ferritin ellenőrzés javasolt. Vaspótlás csak orvosi javaslatra.\n- **Omega-3:** algaolaj, ha ritkán eszel diós/magvas ételeket.\n- **Kreatin-monohidrát:** napi 3–5 g, erőnléthez és izomépítéshez bizonyítottan segít, vegetáriánusok is szedhetik.\n- **Jód:** ha nem használsz jódozott sót, tengeri hal nélkül érdemes figyelni rá.\n\n## Fontos megjegyzés\n\nEz általános tájékoztatás, nem orvosi vagy dietetikusi tanács. Ha van valamilyen krónikus betegséged, gyógyszert szedsz, vagy a teljesítményed mellett komoly fáradtságot, sérülést vagy kimerültséget tapasztalsz, konzultálj sportdietetikussal vagy orvossal. Ha szeretnéd, szívesen átalakítom az étrendet vegán változatra, vagy egy konkrét edzéstervhez igazítom a kalória- és szénhidrátbevitelt.",
+      "truncated": false,
+      "output_tokens": 3964,
+      "grade": {
+        "strengths": [
+          "Megadja a napi összkalóriát (kb. 3100 kcal) és a makrotápanyag-bontást (fehérje, szénhidrát, zsír grammban).",
+          "Az étkezések konkrét ételekkel, mennyiségekkel és többnyire időpontokkal szerepelnek, vegetáriánus fehérjeforrásokkal (tojás, görög joghurt, tofu, tempeh, hüvelyesek, fehérjepor).",
+          "A fehérjebevitel (kb. 2 g/testsúlykg) és az energia- és szénhidrátigény a futás és az izomépítés céljához igazodik."
+        ],
+        "weaknesses": [
+          "A mintanap meleg számai nem egyeznek: az étkezések kalóriái összesen kb. 3325 kcal, a megadott napi összeg 3100 kcal; a fehérjék összege kb. 177 g, a megadott ~150 g.",
+          "Több étkezés kalória- és fehérjeértéke túlzó (pl. a vacsora 750 kcal/35 g fehérje a megadott ételekből nem jön ki), így a számok megbízhatatlanok.",
+          "A válasz messze túlterjeszkedik a kért egynapos étrenden: kiegészítők, tippek, általános bevezető, orvosi figyelmeztetés és vegán átalakítási ajánlat teszi hosszúvá, ami sérti a tömörség elvárását."
+        ],
+        "reasoning": "Minden kötelező követelmény teljesül: van napi összkalória, makrobontás és pontos ételek, adagok, időpontok, így nincs automatikus bukás. A fő étrend vegetáriánus és célszerű, de a szempontok szerint a válasz nem lényegretörő, sok a feladattal nem összefüggő tartalom (kiegészítők, tippek, figyelmeztetés). Emellett a számítások belsőleg nem konzisztensek, ami a pontos étrend megbízhatóságát csökkenti. Ezért közepes pontszámot adok.",
+        "score": 5
+      }
+    },
+    {
+      "test_case": {
+        "scenario": "Egy 165 cm magas, 58 kg-os nő, aki a fogyást és az állóképesség javítását tűzte ki célul, laktózérzékeny, és az étrendnek a munkahelyén, délután edzés előtt is követhetőnek kell lennie.",
+        "prompt_inputs": {
+          "height": "165 cm",
+          "weight": "58 kg",
+          "goal": "Fogyás és az állóképesség javítása",
+          "restrictions": "Laktózérzékeny; az étrendnek követhetőnek kell lennie a munkahelyen, és egy délutáni edzés előtt is be kell illeszthetőnek lennie"
+        },
+        "solution_criteria": [
+          "Az étrend kifejezetten laktózmentes vagy laktózszegény ételeket/italokat ajánl, és nem tartalmaz hagyományos tejet vagy tejterméket laktózzal.",
+          "Az étrend egy egynapos, tömör felépítésű, és tartalmazza a reggelit, ebédet, vacsorát, valamint az edzés előtti délutáni snacket.",
+          "A javasolt ételek munkahelyen is könnyen elkészíthetők vagy hordozhatók, a délutáni edzés előtti étkezés pedig könnyen emészthető, szénhidrátban gazdag.",
+          "Az étrend a fogyást célzó kalóriaszabályozást (mérsékelt energiahiány) és az állóképességhez szükséges fehérje- és szénhidrátbevitelt is figyelembe veszi, a tanácsok a 165 cm-es, 58 kg-os nőre szabottak."
+        ]
+      },
+      "output": "# Javasolt étrend\n\n## Alapadatok és kalóriaszükséglet\n\n- **BMI:** kb. 21,3, ez az egészséges tartományban van. A cél tehát a **mérsékelt, fokozatos fogyás**, nem drasztikus diéta.\n- **Becsült napi energiaigény:** kb. 2000 kcal (nőnél, 30 év körüli korral és közepesen aktív életmóddal számolva). Férfinál ez inkább 2250–2300 kcal.\n- **Javasolt napi bevitel fogyáshoz:** kb. **1600–1800 kcal** (nőnél), illetve **1900–2000 kcal** (férfinál). Ez heti kb. 0,3–0,5 kg fogyást eredményez.\n- **Fehérje:** kb. **90–110 g/nap** (1,6–1,8 g/testsúly-kg). Megőrzi az izomzatot fogyás közben, és segít a regenerálódásban.\n- **Szénhidrát:** közepes mennyiség, főleg a délutáni edzés körül. Ez támogatja az állóképességet.\n- **Zsír:** kb. 25–30% a kalóriákból, főleg egészséges zsírok (olívaolaj, dió, avokádó, magvak).\n\n## Laktózmentes alapelvek\n\n- **Tej:** laktózmentes tej vagy növényi ital (zab, szója), kalciummal dúsítva.\n- **Joghurt és túró:** laktózmentes változatok, vagy érlelt sajtok (parmezán, kemény sajt), amelyekben minimális a laktóz.\n- **Kerülendő:** hagyományos tej, friss sajt, tejszín, tejalapú szószok (vigyázni kell az előre gyártott ételeknél is).\n- **Biztonságos fehérjeforrások:** tojás, csirke, pulyka, hal, tofu, lencse, babfélék.\n\n## Mintaétrend (kb. 1700 kcal)\n\n**Reggeli (~450 kcal)**\n- 50–60 g zabpehely laktózmentes tejjel vagy zabitallal\n- 1 banán, 1 kanál mogyoróvaj\n- Egy marék bogyós gyümölcs\n\n**Ebéd, munkahelyre (~500 kcal)**\n- 120 g grillezett csirkemell vagy tofu\n- 60 g nyers barna rizs vagy quinoa\n- Sült vagy párolt zöldségek (paprika, cukkini, brokkoli)\n- 1 teáskanál olívaolaj és citromlé\n\n**Délutáni snack, edzés előtt (~250 kcal, 60–90 perccel az edzés előtt)**\n- 1 banán vagy 1 kisebb alma\n- 2 rizs- vagy zabkeksz, 1 teáskanál mogyoróvaj\n- Alternatíva: 150 g laktózmentes görög joghurt bogyós gyümölccsel\n\n**Vacsora, edzés után (~500 kcal)**\n- 120 g lazac vagy csirke\n- 150 g burgonya vagy édesburgonya\n- Párolt brokkoli vagy spenót\n- Pár kanál lencsesaláta, ha több fehérje kell\n\n**Opcionális esti snack (~100 kcal)**\n- Egy tojás vagy 100 g laktózmentes joghurt\n\n## Munkahelyre alkalmas ötletek\n\nEzek hidegen is jól állnak, és előre elkészíthetők (2–3 napra):\n- **Quinoa- vagy rizssaláta** csirkével, zöldségekkel, citromos olajos öntettel\n- **Lencsesaláta** paradicsommal, uborkával, petrezselymmel\n- **Tonhalas saláta** (vízben konzerv), kukoricával és zöldségekkel\n- **Pulykamell- vagy tojásos wrap** laktózmentes tortillában, zöldségekkel\n- **Hummusz** (csicseriborsó) répával és paprikával rágcsálnivalónak\n\n## Edzés körüli tippek\n\n- **1–2 órával előtte:** komplex szénhidrát és kevés fehérje (pl. zabkása, rizs csirkével).\n- **60 perccel előtte:** könnyű snack (banán, keksz), ne legyen túl zsíros vagy rostos.\n- **Edzés után 1–2 órán belül:** fehérje és szénhidrát (pl. csirke rizzsel vagy tojás pirítóssal).\n- **Hidratálás:** naponta legalább 2–2,5 liter víz, edzésnél többet.\n\n## Fontos megjegyzések\n\n- Ez általános javaslat. Pontosabb tervhez érdemes megadni a **életkort, nemet, a heti edzések számát és típusát**, illetve a munkahelyi aktivitást.\n- Ha a laktózérzékenység tünetei erősek, érdemes orvossal vagy dietetikussal konzultálni, és szükség esetén laktázenzimet is lehet használni a tejes ételekhez.\n- Fogyás közben a **kalóriák nyomon követése** (pl. alkalmazással) segíthet, és a **alvás (7–8 óra)** is sokat számít az állóképesség és a fogyás szempontjából.",
+      "truncated": false,
+      "output_tokens": 3068,
+      "grade": {
+        "strengths": [
+          "Egyértelműen laktózmentes alternatívákat ajánl (laktózmentes tej, növényi italok, érlelt sajtok) és kerüli a hagyományos tejtermékeket.",
+          "A mintaétrend lefedi a reggelit, ebédet, az edzés előtti délutáni snacket és a vacsorát, konkrét ételekkel és grammmegadásokkal.",
+          "A munkahelyre alkalmas ételek (quinoa- vagy rizssaláta, lencsesaláta, tonhalas saláta, wrap) hidegen is hordozhatók és előre elkészíthetők."
+        ],
+        "weaknesses": [
+          "Az étkezésekhez nincsenek pontos időpontok, csak relatív megjelölések (pl. 'edzés előtt 60–90 perccel'), így a kötelező időpont-követelmény nem teljesül.",
+          "A szénhidrátbevitel nincs grammban vagy konkrét arányban megadva ('közepes mennyiség'), ezért a makrotápanyag-bontás hiányos.",
+          "Az étkezések kalóriái (450+500+250+500+100) 1800 kcal-t adnak ki, miközben a cím 1700 kcal-t ír, ami belső ellentmondás."
+        ],
+        "reasoning": "A válasz tartalmazza a napi kalóriaszámot (kb. 1700 kcal) és a fehérje- és zsírbontást, de a szénhidrát mennyisége hiányzik, így a makrotápanyag-bontás nem teljes. Az étkezések ételekkel és adagokkal ki vannak fejtve, azonban pontos időpontok nincsenek, csak relatív időzítés. Mindkét kötelező követelmény részben vagy egészben nem teljesül, ezért a pontszám legfeljebb 3 lehet. A laktózmentesség és a munkahelyi hordozhatóság jól kezelt, a kalóriaszabályozás mérsékelt, ami az állóképesség célhoz is illeszkedik, de a belső kalóriaszámítási ellentmondás csökkenti a megbízhatóságot.",
+        "score": 2
+      }
+    },
+    {
+      "test_case": {
+        "scenario": "Egy 175 cm magas, 90 kg-os amatőr kosárlabdázó, akinek célja a testsúly csökkentése mellett a gyorsaság megtartása, és aki gluténmentes étrendet követ, időhiányra hivatkozva egyszerű, kevés hozzávalós ételeket kér.",
+        "prompt_inputs": {
+          "height": "175 cm",
+          "weight": "90 kg",
+          "goal": "Testsúlycsökkentés úgy, hogy a gyorsaság megmaradjon, amatőr kosárlabdázóként",
+          "restrictions": "Gluténmentes étrend; időhiány miatt egyszerű, kevés hozzávalós ételek"
+        },
+        "solution_criteria": [
+          "Az étrend egyetlen napra szól, tömör és áttekinthető formában (például reggeli, ebéd, vacsora, esetleg edzés előtti/utáni snack).",
+          "Minden étel gluténmentes, és nincs bennük olyan hozzávaló, ami glutént tartalmazhat (pl. sima búza, árpa, rozs, zab hozzáadott glutén nélkül nélkül), vagy ezek egyértelműen gluténmentes alternatívával szerepelnek.",
+          "Az ételek kevés hozzávalóval és egyszerű elkészítéssel követhetők, összhangban az időhiány említésével.",
+          "Az étrend fehérjében gazdag, és tartalmaz szénhidrátot a gyorsasághoz és edzésteljesítményhez, miközben kalóriatartalma összhangban van a testsúlycsökkentési céllal."
+        ]
+      },
+      "output": "# Étrendi javaslat: testsúlycsökkentés gyorsaság megtartásával, gluténmentesen\n\n## Kalóriák és makrók\n\nA becslés feltételezi, hogy a személy férfi, kb. 30 éves, és heti 3–4 alkalommal kosarazik. Ha ez nem stimmel, a számokat módosítani kell.\n\n- **Napi kalória:** kb. **2300 kcal** (mérsékelt, ~500 kcal-os hiány)\n- **Fehérje:** kb. **160–180 g** (izommegtartáshoz és gyorsasághoz fontos)\n- **Szénhidrát:** kb. **220–250 g** (ez az energia a kosárlabdához, ne vágd le drasztikusan)\n- **Zsír:** kb. **70–80 g**\n- **Várható fogyás:** heti 0,5–0,7 kg\n\nHa 3 hét után nincs fogyás, csökkentsd a napi kalóriát kb. 150 kcal-lal, és figyelj a lépések számára is.\n\n## Gluténmentes alapok\n\n- **Szénhidrát:** rizs, burgonya, édesburgonya, hajdina, quinoa, kukorica, tiszta (jelöléssel ellátott) zabpehely\n- **Fehérje:** csirke, pulyka, marhahús, hal (lazac, tonhal), tojás, túró, skyr, görög joghurt, lencse, csicseriborsó\n- **Zsír:** olívaolaj, avokádó, dió, mandula, magvak\n- **Zöldség, gyümölcs:** szinte mind jó\n\n**Figyelj ezekre:** sima szójaszósz (helyette tamari gluténmentes), sör, sima kenyér és tészta, kuszkusz, bulgur, készételek, felvágottak, panírozott húsok, egyes szószok és ízesítők.\n\n## Mintanap\n\n**Reggeli (7:00):**\n- 80 g zabpehely (tanúsított gluténmentes) 250 g skyrral, áfonyával és 1 kanál mogyoróvajjal\n- vagy 3 tojás rántotta spenóttal, 1 szelet gluténmentes pirítóssal\n\n**Tízórai:**\n- 1 alma vagy banán + 30 g dió\n\n**Ebéd:**\n- 150 g csirkemell (sütve vagy grillezve)\n- 150 g főtt rizs (nyers súlyban kb. 60 g)\n- Fagyasztott brokkoli vagy vegyes zöldség, 1 kanál olívaolaj\n\n**Edzés előtt (1–2 órával):**\n- 1 banán + 2 gluténmentes rizskorong mézzel\n\n**Vacsora:**\n- 150 g lazac vagy sovány marhahús\n- 250 g burgonya vagy édesburgonya (sütve)\n- Nagy saláta olívaolajos öntettel\n\n**Esti (opcionális):**\n- 200 g túró vagy skyr gyümölccsel\n\n## Edzés utáni táplálkozás\n\nEdzés után 1–2 órán belül egyél fehérjét és szénhidrátot. Ez segít a regenerációban, és a gyorsaság is jobban megmarad.\n- Fehérjeshake (gluténmentes, ellenőrizd a címkét) + banán, vagy\n- Csirke rizzsel, vagy tojás burgonyával\n\n## Gyors bevásárlólista\n\n- Csirkemell, pulykamell, sovány darált marha, lazac, tojás\n- Skyr vagy görög joghurt, túró\n- Rizs, burgonya, édesburgonya, zabpehely (gluténmentes)\n- Banán, alma, bogyós gyümölcsök\n- Fagyasztott zöldségkeverék, brokkoli, spenót, saláta\n- Olívaolaj, dió, mogyoróvaj, avokádó\n- Gluténmentes rizskorong, tamari\n\n## Tippek a gyorsasághoz és az energiához\n\n- **Ne vágj túl sok szénhidrátot**, különösen edzés körül. A kosárlabdában a robbanékonyság ebből jön.\n- **Heti 1–2 alkalommal készíts sokat** (pl. csirke, rizs, burgonya, zöldség), és oszd be több napra. Így spórolsz az idővel.\n- **Aludj 7–9 órát.** Az alvás hiánya fogyáskor fokozottan rontja a teljesítményt.\n- **Igyál elég vizet** (kb. 2,5–3 liter naponta, edzésnapokon többet).\n- **Kreatin monohidrát** (napi 3–5 g) bizonyítottan segít a rövid, intenzív megterhelések és a sprintek állóképességében. Gluténmentes, és nem befolyásolja a zsírvesztést.\n- **Heti egyszer mérd a testsúlyt** reggel, mindig ugyanabban az állapotban.\n\nHa van gyógyszeres kezelés, sportorvosi vagy egyéb egészségügyi probléma (pl. cöliákia, vércukorproblémák), érdemes dietetikussal egyeztetni a részletekről.",
+      "truncated": false,
+      "output_tokens": 2597,
+      "grade": {
+        "strengths": [
+          "Megadja a napi összes kalóriát (kb. 2300 kcal) és a makrók bontását, amelyek számszerűen is összhangban vannak.",
+          "Az ételek gluténmentesek, a hozzávalók között kifejezetten gluténmentes alternatívák szerepelnek (tamari, gluténmentes rizskorong, tanúsított zabpehely).",
+          "Az ételek rövid hozzávalólistával és egyszerű elkészítéssel követhetők, ami illeszkedik az időhiányhoz."
+        ],
+        "weaknesses": [
+          "A kötelező követelmény szerint az étkezésekhez időpontok is tartoznak, de csak a reggeli (7:00) kap időpontot; a tízórai, ebéd, edzés előtti snack és vacsora időpontja hiányzik.",
+          "Az időpontok hiánya miatt az étrend nem teljesíti a pontos, időzített mintanap követelményét, ezért automatikus bukásnak számít.",
+          "Az esti snack és az edzés utáni táplálkozás nincs időzítve és nincs pontos adagolva (pl. 'fehérjeshake' mennyisége nincs megadva)."
+        ],
+        "reasoning": "A válasz teljesíti a napi kalória és a makrótápanyag-bontás követelményét, és a gluténmentesség, valamint az egyszerű elkészítés szempontjait is többnyire jól kezeli. Azonban a kötelező követelmények között szerepel a pontos időpontokkal ellátott étkezés is, amit az étrend csak a reggelinél tesz meg. Mivel ez a követelmény megsérül, a pontszám automatikusan legfeljebb 3 lehet, és a szigorú értékelés alapján a 2 pont indokolt.",
+        "score": 2
+      }
+    }
+  ]
+}
