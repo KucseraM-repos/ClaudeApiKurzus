@@ -61,11 +61,77 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
             ?? throw new InvalidOperationException($"A válasz nem deszerializálható erre: {typeof(T).Name}");
     }
 
+    /// <summary>
+    /// Eszközökkel hívja a modellt, és a válasz minden blokkját (gondolkodás, szöveg, eszközkérés)
+    /// asszisztensüzenetként a listához fűzi. A teljes <see cref="Message"/>-et adja vissza, mert a hívónak
+    /// a <see cref="Message.StopReason"/> és a <see cref="ToolUseBlock"/>-ok is kellenek.
+    /// </summary>
+    public async Task<Message> CreateAsync(
+        List<MessageParam> messages,
+        IReadOnlyList<Tool>? tools = null,
+        string? system = null,
+        int maxTokens = 16000)
+    {
+        MessageCreateParams parameters = new()
+        {
+            Model = model,
+            MaxTokens = maxTokens,
+            Messages = messages,
+        };
+
+        if (tools is { Count: > 0 })
+            parameters = parameters with { Tools = tools.Select(t => (ToolUnion)t).ToList() };
+        if (system is not null)
+            parameters = parameters with { System = system };
+
+        Message message = await client.Messages.Create(parameters);
+        Interlocked.Add(ref _inputTokens, message.Usage.InputTokens);
+        Interlocked.Add(ref _outputTokens, message.Usage.OutputTokens);
+
+        AddAssistantMessage(messages, message);
+        return message;
+    }
+
     public static void AddUserMessage(List<MessageParam> messages, string text) =>
         messages.Add(new UserMessageParam { Content = text });
 
+    /// <summary>Többblokkos felhasználói üzenet, például eszközeredmények (25. lecke).</summary>
+    public static void AddUserMessage(List<MessageParam> messages, List<ContentBlockParam> blocks) =>
+        messages.Add(new UserMessageParam { Content = blocks });
+
     public static void AddAssistantMessage(List<MessageParam> messages, string text) =>
         messages.Add(new AssistantMessageParam { Content = text });
+
+    /// <summary>A modell teljes válaszát fűzi az előzményhez, minden blokkjával együtt.</summary>
+    public static void AddAssistantMessage(List<MessageParam> messages, Message response) =>
+        messages.Add(new AssistantMessageParam { Content = ToParams(response.Content) });
+
+    /// <summary>
+    /// A válasz blokkjait kérésoldali blokkokká alakítja. A Python SDK-ban a <c>response.content</c> egy az egyben
+    /// visszaküldhető, a C# SDK-ban nincs <c>.ToParam()</c>, ezért típusonként kell újraépíteni.
+    /// </summary>
+    /// <exception cref="NotSupportedException">Ismeretlen blokktípusnál; csendben elhagyni rosszabb lenne.</exception>
+    public static List<ContentBlockParam> ToParams(IReadOnlyList<ContentBlock> content)
+    {
+        List<ContentBlockParam> blocks = [];
+
+        foreach (ContentBlock block in content)
+        {
+            if (block.TryPickText(out TextBlock? text))
+                blocks.Add(new TextBlockParam { Text = text.Text });
+            // A gondolkodást az aláírással együtt vissza kell adni, különben eszközhasználat közben az API elutasítja.
+            else if (block.TryPickThinking(out ThinkingBlock? thinking))
+                blocks.Add(new ThinkingBlockParam { Thinking = thinking.Thinking, Signature = thinking.Signature });
+            else if (block.TryPickRedactedThinking(out RedactedThinkingBlock? redacted))
+                blocks.Add(new RedactedThinkingBlockParam { Data = redacted.Data });
+            else if (block.TryPickToolUse(out ToolUseBlock? toolUse))
+                blocks.Add(new ToolUseBlockParam { ID = toolUse.ID, Name = toolUse.Name, Input = toolUse.Input });
+            else
+                throw new NotSupportedException($"Nem kezelt válaszblokk: {block.Json}");
+        }
+
+        return blocks;
+    }
 
     /// <summary>Olyan objektumsémát készít, amelyben minden mező kötelező, és más mező nem lehet.</summary>
     public static OutputConfig CreateObjectOutputConfig(IReadOnlyDictionary<string, object> properties) => new()

@@ -81,8 +81,8 @@ A 4. fejezettől (22. lecke) az eszközfüggvények a `Tools/` mappában vannak,
 | 21 | Project overview | ✅ | [21](lessons/21-project-overview.md) |
 | 22 | Tool functions | ✅ | [22](lessons/22-tool-functions.md) |
 | 23 | Tool schemas | ✅ | [23](lessons/23-tool-schemas.md) |
-| 24 | Handling message blocks | ⏳ | |
-| 25 | Sending tool results | | |
+| 24 | Handling message blocks | ✅ | [24](lessons/24-handling-message-blocks.md) |
+| 25 | Sending tool results | ⏳ | |
 | 26 | Multi-turn conversations with tools | | |
 | 27 | Implementing multiple turns | | |
 | 28 | Using multiple tools | | |
