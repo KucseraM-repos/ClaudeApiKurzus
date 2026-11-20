@@ -1,0 +1,109 @@
+{
+  "name": "v6-pelda",
+  "average_score": 7.666666666666667,
+  "extra_criteria": "A válasznak tartalmaznia kell:\n- a napi összes kalóriát;\n- a makrotápanyagok bontását;\n- az étkezéseket pontos ételekkel, adagokkal és időpontokkal.",
+  "results": [
+    {
+      "test_case": {
+        "scenario": "Egy 182 cm magas, 74 kg-os férfi maratonra készülő futó szeretne izomtömeget növelni, és vegetáriánus étrendet követ, ezért a tesztelt prompt kiegészítő fehérjeforrásokkal együtt adjon napi étrendet.",
+        "prompt_inputs": {
+          "height": "182 cm",
+          "weight": "74 kg",
+          "goal": "Maratonra készülő futó izomtömeg növelése",
+          "restrictions": "Vegetáriánus étrend; kiegészítő fehérjeforrásokkal együtt adjon napi étrendet"
+        },
+        "solution_criteria": [
+          "A válasz egyetlen, tömör egynapos étrendet ad, amely reggelitől vacsoráig tartalmazza az étkezéseket.",
+          "Az étrend kizárólag vegetáriánus ételeket tartalmaz (nincs hús, hal vagy szárnyas), és kiegészítő fehérjeforrásokat is megnevez.",
+          "Az étrend a célt szolgálja: elegendő fehérjét és kalóriát biztosít az izomtömeg növeléséhez, miközben a futás energiaigényét is figyelembe veszi.",
+          "A válasz lényegretörő, nem tartalmaz hosszas magyarázatot vagy a feladattal nem összefüggő információt."
+        ]
+      },
+      "output": "# Egynapos étrend: izomtömeg-növelés maratonfutóknak (vegetáriánus)\n\n**Feltételezések:** férfi, 30 éves, nagyon aktív (heti 5–6 futás). Ezek alapján a fenntartó energiaigény kb. 2950 kcal, a célérték a mérsékelt többletet (kb. +200 kcal) figyelembe véve ~3150 kcal. Ha a nem, kor vagy aktivitás más, a mennyiségeket igazítani kell. Vegetáriánus étrend: tojás és tejtermékek megengedettek, hús és hal nincs.\n\n## Napi összesítés\n\n| Mutató | Cél | Becsült érték |\n|---|---|---|\n| **Energia** | ~3150 kcal | **~3135 kcal** |\n| **Fehérje** | ~150 g (2,0 g/testsúly-kg) | **~157 g** |\n| **Zsír** | ~85 g | **~85 g** |\n| **Szénhidrát** | ~465 g | **~466 g** |\n\n## Étkezések\n\n### 1. Reggeli – 07:00 (otthon)\n- Zabpehely: **100 g**\n- Teljes tej (3,5%): **300 g**\n- Banán: **120 g**\n- Mogyoróvaj (cukor nélkül): **20 g**\n- Méz: **10 g**\n\n**Kb. 827 kcal | P 32,8 g | Zs 27,2 g | Szh 120,3 g**\n\n### 2. Tízórai – 10:00 (munkahely)\n- Teljes kiőrlésű kenyér: **100 g**\n- Banán: **150 g**\n- Mogyoróvaj (cukor nélkül): **15 g**\n\n**Kb. 472 kcal | P 18,4 g | Zs 11,5 g | Szh 78,2 g**\n\n### 3. Ebéd – 12:30 (munkahely vagy otthon)\n- Főtt lencse: **250 g**\n- Főtt barna rizs: **150 g**\n- Friss spenót: **100 g**\n- Extra szűz olívaolaj: **10 g** (a salátán)\n\n**Kb. 569 kcal | P 29,3 g | Zs 12,8 g | Szh 89,1 g**\n\n### 4. Edzés előtti snack – 15:30 (munkahely vagy út közben)\n- Teljes kiőrlésű kenyér: **60 g**\n- Mogyoróvaj (cukor nélkül): **15 g**\n- Banán: **100 g**\n\n**Kb. 327 kcal | P 12,7 g | Zs 9,9 g | Szh 50,4 g**\n\n### 5. Edzés utáni étkezés – 18:00 (edzés után)\n- Görög joghurt (0%): **200 g**\n- Zabpehely: **40 g** (a joghurtba keverve)\n- Alma: **150 g**\n\n**Kb. 352 kcal | P 27,3 g | Zs 3,9 g | Szh 54,4 g**\n\n### 6. Vacsora – 20:30 (otthon)\n- Tofu (kemény): **150 g** (olívaolajon megpirítva)\n- Főtt fehér rizs: **200 g**\n- Brokkoli: **200 g**\n- Extra szűz olívaolaj: **5 g**\n\n**Kb. 588 kcal | P 37,0 g | Zs 19,5 g | Szh 73,8 g**\n\n---\n\n*Az értékek becslések, a kerekítések és a rosttartalom miatt a makrók energiaértéke kismértékben eltérhet a fenti kalóriaösszegtől.*",
+      "truncated": false,
+      "output_tokens": 10221,
+      "grade": {
+        "strengths": [
+          "Minden kötelező elem megvan: napi összes kalória (~3135 kcal), makrotápanyag-bontás és étkezésenként pontos ételek, adagok és időpontok.",
+          "Az étrend következetesen vegetáriánus, és kiegészítő fehérjeforrásokat (tofu, lencse, görög joghurt, tej) is megnevez.",
+          "A napi összesítés és az étkezésenkénti makrók összege nagyjából egyezik, a fehérje célértéke (2,0 g/testsúly-kg) indokolt, az energiaigény a futás mennyiségéhez igazodik."
+        ],
+        "weaknesses": [
+          "A makrók energiaértéke (157 g fehérje ×4 + 85 g zsír ×9 + 466 g szénhidrát ×4 ≈ 3257 kcal) nem egyezik a megadott 3135 kcal-lal; az eltérést a kerekítés és a rost nem magyarázza meg, mert a rost kevesebb, nem több energiát jelentene.",
+          "A nem, kor és aktivitás nincs a felhasználótól kérve, a válasz önkényesen feltételez férfit, 30 évest és heti 5–6 futást, és az energiaigényt ezekre építi.",
+          "Az indoklás és a bevezető feltételezések némileg bővebbek a tömör, csak az étrendre fókuszáló elvárásnál, bár nem irreleváns tartalom."
+        ],
+        "reasoning": "Mindhárom kötelező követelmény teljesül (kalória, makrók, pontos ételek adagokkal és időpontokkal), így nincs automatikus bukás. A vegetáriánus megkötés és a kiegészítő fehérjeforrások is megvannak, az étrend a fehérjecélt és a futók energiaigényét is figyelembe veszi. A fő hiba a makrók és a kalóriaösszeg belső ellentmondása (~120 kcal eltérés), valamint az önkényes demográfiai feltételezések, amelyeket a felhasználó nem adott meg. Ezek miatt a válasz jó, de nem hibátlan.",
+        "score": 7
+      }
+    },
+    {
+      "test_case": {
+        "scenario": "Egy 165 cm magas, 58 kg-os nő, aki a fogyást és az állóképesség javítását tűzte ki célul, laktózérzékeny, és az étrendnek a munkahelyén, délután edzés előtt is követhetőnek kell lennie.",
+        "prompt_inputs": {
+          "height": "165 cm",
+          "weight": "58 kg",
+          "goal": "Fogyás és az állóképesség javítása",
+          "restrictions": "Laktózérzékeny; az étrendnek követhetőnek kell lennie a munkahelyen, és egy délutáni edzés előtt is be kell illeszthetőnek lennie"
+        },
+        "solution_criteria": [
+          "Az étrend kifejezetten laktózmentes vagy laktózszegény ételeket/italokat ajánl, és nem tartalmaz hagyományos tejet vagy tejterméket laktózzal.",
+          "Az étrend egy egynapos, tömör felépítésű, és tartalmazza a reggelit, ebédet, vacsorát, valamint az edzés előtti délutáni snacket.",
+          "A javasolt ételek munkahelyen is könnyen elkészíthetők vagy hordozhatók, a délutáni edzés előtti étkezés pedig könnyen emészthető, szénhidrátban gazdag.",
+          "Az étrend a fogyást célzó kalóriaszabályozást (mérsékelt energiahiány) és az állóképességhez szükséges fehérje- és szénhidrátbevitelt is figyelembe veszi, a tanácsok a 165 cm-es, 58 kg-os nőre szabottak."
+        ]
+      },
+      "output": "# Egynapos étrend: fogyás és állóképesség javítására\n\n**Feltételezés:** nő, 30 év, mérsékelten aktív (irodai munka + délutáni edzés). Ezek alapján a napi energiaigény kb. 2000 kcal, a mérsékelt hiány (kb. 350 kcal) miatt a célérték 1650 kcal.\n\n## Napi összesítés\n\n| Mutató | Cél | Becsült érték |\n|---|---|---|\n| **Energia** | 1650 kcal | **~1655 kcal** |\n| **Fehérje** | ~100 g (1,7 g/testsúly-kg) | **~107 g** |\n| **Zsír** | ~40 g | **~38 g** |\n| **Szénhidrát** | ~215 g | **~217 g** |\n\n## Étkezések\n\n### 1. Reggeli – 07:00 (otthon)\n- Zabpehely: **50 g**\n- Cukrozatlan, laktózmentes szójaital: **200 g**\n- Banán: **100 g**\n- Mogyoróvaj (cukor nélkül): **10 g**\n\n**Kb. 408 kcal | P 18,7 g | Zs 12,4 g | Szh 59,2 g**\n\n### 2. Tízórai – 10:00 (munkahely)\n- Teljes kiőrlésű kenyér: **70 g** (2 szelet)\n- Főtt csirkemell (szeletelve, hűtve): **40 g**\n- Paprika (piros vagy zöld): **100 g**\n- Alma: **150 g**\n\n**Kb. 348 kcal | P 22,8 g | Zs 4,3 g | Szh 56 g**\n\n### 3. Ebéd – 12:30 (munkahely)\n- Főtt lencse: **120 g**\n- Tonhal vízben, lecsurgatva: **80 g**\n- Paradicsom: **100 g**\n- Extra szűz olívaolaj: **10 g** (a salátán)\n\n**Kb. 338 kcal | P 29,9 g | Zs 11,4 g | Szh 23,9 g**\n\n### 4. Edzés előtti snack – 15:30 (munkahely vagy út közben)\n- Banán: **100 g**\n- Tiszta rizsből készült rizs-pehely: **30 g**\n\n**Kb. 203 kcal | P 3,5 g | Zs 1,2 g | Szh 47 g**\n\n### 5. Vacsora – 19:30 (edzés után, otthon)\n- Főtt csirkemell: **80 g**\n- Főtt burgonya: **150 g**\n- Brokkoli: **150 g**\n- Extra szűz olívaolaj: **5 g** (a zöldségen)\n\n**Kb. 358 kcal | P 31,9 g | Zs 8,7 g | Szh 30,5 g**",
+      "truncated": false,
+      "output_tokens": 3567,
+      "grade": {
+        "strengths": [
+          "Minden kötelező követelményt teljesít: megadja a napi összes kalóriát (~1655 kcal), a makrotápanyag-bontást és az étkezéseket pontos ételekkel, adagokkal és időpontokkal.",
+          "Laktózmentes megoldást kínál (laktózmentes szójaital, nincs tej vagy tejtermék), az ételválasztás pedig a laktózérzékenységhez illeszkedik.",
+          "Az edzés előtti 15:30-as snack (banán és rizs-pehely) könnyen emészthető, szénhidrátban gazdag, a kalóriaszámítások pedig nagyrészt ellenőrizhetően helyesek."
+        ],
+        "weaknesses": [
+          "A nemet (nő) és a 30 éves kort a bemenet nem adta meg; a válasz ezeket saját feltételezésként rögzíti, és a kalóriacél ezekre épül, ami a 165 cm-es, 58 kg-os személyre szabottságot bizonytalanabbá teszi.",
+          "A vacsora (főtt csirkemell, burgonya, brokkoli) és a lencse előkészítése nem kifejezetten munkahelyi, így a munkahelyi követhetőség csak részben érvényesül.",
+          "Nincs jelezve, hogy a kenyér, a rizs-pehely vagy a mogyoróvaj esetében érdemes ellenőrizni a címkét a rejtett laktóz miatt, ami a laktózérzékeny felhasználó számára fontos lenne."
+        ],
+        "reasoning": "A válasz kötelező elemeit (összes kalória, makrók, pontos ételek, adagok, időpontok) hiánytalanul teljesíti, így nem esik automatikus bukás alá. A szempontok nagy része is teljesül: egynapos, tömör felépítésű, tartalmazza a reggelit, ebédet, vacsorát és a délutáni snacket, laktózmentes ételekkel. A kalóriaszámítások az ellenőrzés alapján hihetőek. Hiányosság, hogy a nemre és korra vonatkozó feltételezés nincs a bemenetben, a munkahelyi követhetőség a vacsoránál és a lencsénél csak részben valósul meg, és a laktózmentesség ellenőrzésére vonatkozó figyelmeztetés hiányzik. Szigorú értékelésben ezek miatt nem kap maximális pontot.",
+        "score": 8
+      }
+    },
+    {
+      "test_case": {
+        "scenario": "Egy 175 cm magas, 90 kg-os amatőr kosárlabdázó, akinek célja a testsúly csökkentése mellett a gyorsaság megtartása, és aki gluténmentes étrendet követ, időhiányra hivatkozva egyszerű, kevés hozzávalós ételeket kér.",
+        "prompt_inputs": {
+          "height": "175 cm",
+          "weight": "90 kg",
+          "goal": "Testsúlycsökkentés úgy, hogy a gyorsaság megmaradjon, amatőr kosárlabdázóként",
+          "restrictions": "Gluténmentes étrend; időhiány miatt egyszerű, kevés hozzávalós ételek"
+        },
+        "solution_criteria": [
+          "Az étrend egyetlen napra szól, tömör és áttekinthető formában (például reggeli, ebéd, vacsora, esetleg edzés előtti/utáni snack).",
+          "Minden étel gluténmentes, és nincs bennük olyan hozzávaló, ami glutént tartalmazhat (pl. sima búza, árpa, rozs, zab hozzáadott glutén nélkül nélkül), vagy ezek egyértelműen gluténmentes alternatívával szerepelnek.",
+          "Az ételek kevés hozzávalóval és egyszerű elkészítéssel követhetők, összhangban az időhiány említésével.",
+          "Az étrend fehérjében gazdag, és tartalmaz szénhidrátot a gyorsasághoz és edzésteljesítményhez, miközben kalóriatartalma összhangban van a testsúlycsökkentési céllal."
+        ]
+      },
+      "output": "# Egynapos étrend: testsúlycsökkentés gyorsaság megtartásával\n\n**Feltételezések:** férfi, 30 éves, heti 3–4 alkalommal kosárlabdázik (aktív). Ezek alapján a becsült fenntartó energiaigény kb. 2850 kcal, a mérsékelt hiány (kb. 600 kcal) miatt a célérték kb. 2250 kcal, ami heti kb. 0,5 kg fogyást jelent. Ha a nem, kor vagy aktivitás más, a mennyiségeket igazítani kell.\n\n## Napi összesítés\n\n| Mutató | Cél | Becsült érték |\n|---|---|---|\n| **Energia** | ~2250 kcal | **~2245 kcal** |\n| **Fehérje** | ~180 g (2 g/testsúly-kg) | **~180 g** |\n| **Zsír** | ~40 g | **~41 g** |\n| **Szénhidrát** | ~290 g | **~292 g** |\n\n## Étkezések\n\n### 1. Reggeli – 07:00 (otthon)\n- Zabpehely (gluténmentes jelölésű): **60 g**\n- Natúr görög joghurt 2%: **200 g**\n- Banán: **100 g**\n- Mogyoróvaj (cukor nélkül): **8 g**\n\n**Kb. 515 kcal | P 33,3 g | Zs 12,5 g | Szh 72,2 g**\n\n### 2. Tízórai – 10:00 (munkahely)\n- Light túró (0–2% zsír): **150 g**\n- Alma: **150 g**\n- Rizs-szelet (tiszta rizs): **2 db, kb. 18 g**\n\n**Kb. 276 kcal | P 22,9 g | Zs 2,3 g | Szh 40,6 g**\n\n### 3. Ebéd – 12:30 (munkahely, előző este főzve)\n- Főtt csirkemell: **150 g**\n- Főtt fehér rizs: **150 g**\n- Brokkoli: **150 g**\n- Paprika (piros vagy zöld): **100 g**\n- Extra szűz olívaolaj: **5 g**\n\n**Kb. 570 kcal | P 55,7 g | Zs 11,8 g | Szh 58,5 g**\n\n### 4. Edzés előtti snack – 15:30 (munkahely vagy út közben)\n- Banán: **120 g**\n- Rizs-szelet (tiszta rizs): **4 db, kb. 36 g**\n- Pulykamell felvágott (gluténmentes, a címkét ellenőrizd): **40 g**\n\n**Kb. 286 kcal | P 11,0 g | Zs 2,2 g | Szh 57,0 g**\n\n### 5. Vacsora – 19:30 (edzés után, otthon)\n- Főtt vagy sült pulykamell: **170 g**\n- Főtt burgonya (héjában vagy hámozva): **300 g**\n- Paradicsom: **100 g**\n- Extra szűz olívaolaj: **10 g** (a burgonyán és a paradicsomon)\n\n**Kb. 597 kcal | P 57,6 g | Zs 12,2 g | Szh 63,9 g**",
+      "truncated": false,
+      "output_tokens": 8483,
+      "grade": {
+        "strengths": [
+          "Minden kötelező elem megvan: napi kalória (~2245 kcal), makrotápanyag-bontás és étkezések pontos ételekkel, adagokkal és időpontokkal.",
+          "A napi összesítés egyezik az étkezésenkénti értékek összegével, a fehérje (~180 g) magas, a szénhidrát a gyorsasághoz és az edzéshez megfelelő.",
+          "Az ételek rövid hozzávalólistával, egyszerű elkészítéssel követhetők, és a gluténmentesség a legtöbb tételnél egyértelmű."
+        ],
+        "weaknesses": [
+          "A nem, a kor és az aktivitási szint nem szerepelt a bemenetekben, a válasz önkényesen feltételezte őket (férfi, 30 év, heti 3–4 edzés), ezért a kalóriacélérték pontossága kérdéses.",
+          "A pulykamell felvágott gluténtartalma csak 'ellenőrizd a címkét' megjegyzéssel szerepel, a feldolgozott húsnál ez bizonytalanságot hagy.",
+          "Az edzés idejét nem rögzíti a válasz, így az edzés előtti snack és az edzés utáni vacsora időzítése csak feltételezésen alapul."
+        ],
+        "reasoning": "A válasz teljesíti az összes kötelező követelményt: van napi kalória, makrobontás és pontos étkezési lista adagokkal és időpontokkal. Az összegek ellenőrzése során az étkezési kalóriák összege (~2244 kcal) és a makrók összege a megadott értékekkel egyezik. A gluténmentesség nagyrészt egyértelmű, az egyszerű hozzávalók és az időhiány figyelembevétele is megfelel. Hiányosság, hogy a nem, a kor és az aktivitás feltételezés, nem bekért adat, valamint hogy a felvágott gluténmentessége csak ellenőrzési javaslat. Ezek kisebb hibák, ezért a válasz a legtöbb szempontot és minden kötelező elemet teljesíti.",
+        "score": 8
+      }
+    }
+  ]
+}
