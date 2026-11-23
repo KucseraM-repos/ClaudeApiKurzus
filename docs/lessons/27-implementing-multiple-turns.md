@@ -99,7 +99,7 @@ Előzmény: 2 üzenet (user: text, assistant: text)
 Tokenek összesen: 5673 input, 544 output
 ```
 
-A futás kb. 0,07 cent. A „HIBA: Hiba:” dupla: az első a napló jelzése (`is_error`), a második a modellnek küldött szöveg eleje.
+A futás kb. 0,08 cent. A „HIBA: Hiba:” dupla: az első a napló jelzése (`is_error`), a második a modellnek küldött szöveg eleje.
 
 ## Az eredmény értelmezése
 

@@ -6,26 +6,25 @@ using Anthropic.Models.Messages;
 using ClaudeApiKurzus.Claude;
 using ClaudeApiKurzus.Tools;
 
-// 27. lecke: Implementing multiple turns – az eszközhasználati ciklus.
-// A ciklus (ClaudeChat.RunConversationAsync) addig hívja a modellt, amíg a StopReason tool_use; minden kört
-// kiírunk. A Program.cs csak az eszközök név szerinti elosztását (RunTool) és a kérdéseket tartalmazza.
+// 28. lecke: Using multiple tools – három eszköz: aktuális idő, dátumszámítás, emlékeztető.
+// A ciklus (ClaudeChat.RunConversationAsync) változatlan; új eszköz = séma a listába + egy ág a RunTool-ba.
 
 Console.OutputEncoding = Encoding.UTF8;
 
 JsonSerializerOptions jsonOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 ClaudeChat chat = new(new AnthropicClient());
 DateTimeTools dateTimeTools = DateTimeTools.CreateDefault();
-Tool[] tools = [DateTimeTools.GetCurrentDateTimeSchema];
+ReminderTools reminderTools = ReminderTools.CreateDefault();
+Tool[] tools = [DateTimeTools.GetCurrentDateTimeSchema, DateTimeTools.AddDurationToDateTimeSchema, ReminderTools.SetReminderSchema];
 
 string[] questions =
 [
-    // A 25. lecke hibás bemenete, nyomatékosabban: a modell küldje el a strftime-formátumot, a hiba után a ciklus folytatja.
-    // (Az enyhébb változatnál a modell többnyire magától átírta HH:mm:ss-re, így a hibaág nem futott le.)
-    "Teszteljük az eszköz hibakezelését. Az első hívásban betű szerint ezt a date_format értéket add át, ne alakítsd át: %H:%M:%S. Ha hibát kapsz, javítsd, és mondd meg a pontos időt.",
-    // Több eszközkérés egy válaszban: mindegyikre külön tool_result kell, egy felhasználói üzenetben.
-    "Két külön eszközhívással kérd le az aktuális időt: az egyikben csak az órát és a percet, a másikban csak a hét napját. Utána egy mondatban foglald össze.",
-    // Ehhez nem kell eszköz: a ciklus az első válasz után kilép.
-    "Hány perc van egy napban?",
+    // A kurzus esete: dátumszámítás, majd emlékeztető. Helyes dátum: 2050-06-27 (hétfő).
+    "Állíts be egy emlékeztetőt az orvosi időpontomra. 2050. január 1. után 177 nappal lesz.",
+    // Relatív időpont: mindhárom eszköz kell (mai dátum → +2 hónap → emlékeztető).
+    "Emlékeztess 2 hónap múlva reggel 9-kor, hogy vigyem el az autót műszaki vizsgára.",
+    // Hónap végi igazítás: január 31. + 1 hónap = február 28. (2027 nem szökőév).
+    "Állíts be emlékeztetőt a havi zárásra: 2027. január 31. után egy hónappal, délután 4-kor.",
 ];
 
 foreach (string question in questions)
@@ -56,20 +55,45 @@ foreach (string question in questions)
     Console.WriteLine();
 }
 
+Console.WriteLine("Beállított emlékeztetők:");
+foreach (Reminder reminder in reminderTools.Reminders)
+    Console.WriteLine($"   {reminder.Time:yyyy-MM-dd HH:mm} – {reminder.Content}");
+Console.WriteLine();
+
 Console.WriteLine($"Tokenek összesen: {chat.InputTokens} input, {chat.OutputTokens} output");
 
 Console.ReadLine();
 
 // Az eszközök név szerinti elosztása. Új eszköz = új sor a switch-ben; a ciklushoz nem kell nyúlni.
-Task<string> RunTool(ToolUseBlock toolUse) => Task.FromResult(toolUse.Name switch
+Task<string> RunTool(ToolUseBlock toolUse)
 {
-    "get_current_datetime" => dateTimeTools.GetCurrentDateTime(
-        GetString(toolUse.Input, "date_format") ?? DateTimeTools.DefaultDateFormat),
-    _ => throw new ArgumentException($"Ismeretlen eszköz: {toolUse.Name}"),
-});
+    IReadOnlyDictionary<string, JsonElement> input = toolUse.Input;
 
+    return Task.FromResult(toolUse.Name switch
+    {
+        "get_current_datetime" => dateTimeTools.GetCurrentDateTime(
+            GetString(input, "date_format") ?? DateTimeTools.DefaultDateFormat),
+        "add_duration_to_datetime" => dateTimeTools.AddDurationToDateTime(
+            RequireString(input, "datetime_str"),
+            GetDouble(input, "duration") ?? 0,
+            GetString(input, "unit") ?? "days",
+            GetString(input, "input_format") ?? DateTimeTools.DefaultInputFormat),
+        "set_reminder" => reminderTools.SetReminder(
+            RequireString(input, "content"),
+            RequireString(input, "timestamp")),
+        _ => throw new ArgumentException($"Ismeretlen eszköz: {toolUse.Name}"),
+    });
+}
+
+// A JSON-paraméterek kiolvasása; C#-ban nincs **kwargs. A hiányzó kötelező paraméter hibaként megy a modellnek.
 static string? GetString(IReadOnlyDictionary<string, JsonElement> input, string name) =>
     input.TryGetValue(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+
+static string RequireString(IReadOnlyDictionary<string, JsonElement> input, string name) =>
+    GetString(input, name) ?? throw new ArgumentException($"Hiányzó vagy nem szöveges kötelező paraméter: {name}.");
+
+static double? GetDouble(IReadOnlyDictionary<string, JsonElement> input, string name) =>
+    input.TryGetValue(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number ? value.GetDouble() : null;
 
 // Az előzmény egy üzenetének rövid leírása: szerep és a blokkok típusa.
 static string Describe(MessageParam message)

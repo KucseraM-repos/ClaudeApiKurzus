@@ -81,4 +81,94 @@ public sealed class DateTimeTools(TimeProvider timeProvider, TimeZoneInfo timeZo
             throw new ArgumentException($"Érvénytelen date_format: {dateFormat}. {ex.Message}", ex);
         }
     }
+
+    /// <summary>Az <see cref="AddDurationToDateTime"/> bemenetének alapértelmezett formátuma.</summary>
+    public const string DefaultInputFormat = "yyyy-MM-dd";
+
+    /// <summary>Az <see cref="AddDurationToDateTime"/> kimenete: gépileg is olvasható dátum, mögötte a hét napja.</summary>
+    public const string DurationOutputFormat = "yyyy-MM-dd HH:mm:ss, dddd";
+
+    private static readonly string[] Units = ["seconds", "minutes", "hours", "days", "weeks", "months", "years"];
+
+    /// <summary>Az <see cref="AddDurationToDateTime"/> eszköz sémája (28. lecke).</summary>
+    public static Tool AddDurationToDateTimeSchema { get; } = new()
+    {
+        Name = "add_duration_to_datetime",
+        Description =
+            "Egy megadott dátumhoz és időhöz hozzáad egy időtartamot, és visszaadja az eredményt. " +
+            "Mindig ezt használd dátumszámításhoz („103 nap múlva”, „3 hónappal később”, „2 héttel előtte”), ne fejben számolj. " +
+            "A hónapok eltérő hosszát és a szökőéveket kezeli: január 31. + 1 hónap = február utolsó napja. " +
+            "Az eredmény formátuma „yyyy-MM-dd HH:mm:ss, dddd”, például „2050-06-27 00:00:00, hétfő”; a hét napja magyarul jelenik meg.",
+        InputSchema = new()
+        {
+            Properties = new Dictionary<string, JsonElement>
+            {
+                ["datetime_str"] = JsonSerializer.SerializeToElement(new
+                {
+                    type = "string",
+                    description = "A kiinduló dátum és idő, az input_format szerint formázva, például 2050-01-01 vagy 2026-11-23 14:30:00.",
+                }),
+                ["duration"] = JsonSerializer.SerializeToElement(new
+                {
+                    type = "number",
+                    description = "A hozzáadandó időtartam. Negatív érték a múlt felé számol. Hónapnál és évnél egész szám kell.",
+                    @default = 0,
+                }),
+                ["unit"] = JsonSerializer.SerializeToElement(new
+                {
+                    type = "string",
+                    description = "Az időtartam mértékegysége.",
+                    @enum = Units,
+                    @default = "days",
+                }),
+                ["input_format"] = JsonSerializer.SerializeToElement(new
+                {
+                    type = "string",
+                    description =
+                        "A datetime_str .NET egyéni dátumformátuma, nem Python strftime: a % jel nem használható. " +
+                        "Példák: yyyy-MM-dd (alapértelmezett), yyyy-MM-dd HH:mm:ss.",
+                    @default = DefaultInputFormat,
+                }),
+            },
+            Required = ["datetime_str"],
+        },
+    };
+
+    /// <summary>
+    /// Időtartamot ad egy dátumhoz. Falióra szerint számol: a nyári időszámítás váltását nem veszi figyelembe.
+    /// </summary>
+    /// <exception cref="ArgumentException">Hibás bemenetnél; az üzenetet a modell is látja.</exception>
+    public string AddDurationToDateTime(string dateTimeStr, double duration = 0, string unit = "days", string inputFormat = DefaultInputFormat)
+    {
+        if (string.IsNullOrWhiteSpace(inputFormat) || inputFormat.Contains('%'))
+            throw new ArgumentException($"Az input_format ({inputFormat}) nem .NET dátumformátum. Ilyen kell, például: yyyy-MM-dd.");
+
+        if (!DateTime.TryParseExact(dateTimeStr, inputFormat, culture, DateTimeStyles.None, out DateTime date))
+            throw new ArgumentException($"A datetime_str ({dateTimeStr}) nem felel meg az input_format formátumnak ({inputFormat}).");
+
+        if (unit is "months" or "years" && duration != Math.Truncate(duration))
+            throw new ArgumentException($"Hónapnál és évnél a duration csak egész szám lehet (kapott: {duration}). Kisebb egységgel számolj, például napokkal.");
+
+        try
+        {
+            DateTime result = unit switch
+            {
+                "seconds" => date.AddSeconds(duration),
+                "minutes" => date.AddMinutes(duration),
+                "hours" => date.AddHours(duration),
+                "days" => date.AddDays(duration),
+                "weeks" => date.AddDays(duration * 7),
+                // Az AddMonths és az AddYears a hónap végére igazít (jan. 31. + 1 hónap = feb. 28/29.), a szökőnapot is kezeli.
+                "months" => date.AddMonths(checked((int)duration)),
+                "years" => date.AddYears(checked((int)duration)),
+                _ => throw new ArgumentException($"Ismeretlen unit: {unit}. Lehetséges értékek: {string.Join(", ", Units)}."),
+            };
+
+            return result.ToString(DurationOutputFormat, culture);
+        }
+        catch (Exception ex) when (ex is ArgumentOutOfRangeException or OverflowException)
+        {
+            throw new ArgumentException($"Az eredmény kívül esik a kezelhető dátumtartományon (1–9999. év): {dateTimeStr} + {duration} {unit}.", ex);
+        }
+    }
 }

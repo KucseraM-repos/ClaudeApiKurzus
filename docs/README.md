@@ -85,8 +85,8 @@ A 4. fejezettől (22. lecke) az eszközfüggvények a `Tools/` mappában vannak,
 | 25 | Sending tool results | ✅ | [25](lessons/25-sending-tool-results.md) |
 | 26 | Multi-turn conversations with tools | ✅ | [26](lessons/26-multi-turn-conversations-with-tools.md) |
 | 27 | Implementing multiple turns | ✅ | [27](lessons/27-implementing-multiple-turns.md) |
-| 28 | Using multiple tools | ⏳ | |
-| 29 | Fine grained tool calling | | |
+| 28 | Using multiple tools | ✅ | [28](lessons/28-using-multiple-tools.md) |
+| 29 | Fine grained tool calling | ⏳ | |
 | 30 | The text edit tool | | |
 | 31 | The web search tool | | |
 
