@@ -6,60 +6,94 @@ using Anthropic.Models.Messages;
 using ClaudeApiKurzus.Claude;
 using ClaudeApiKurzus.Tools;
 
-// 24. lecke: Handling message blocks – első hívás eszközzel. A válasz több blokkból állhat
-// (gondolkodás, szöveg, eszközkérés), és mindet vissza kell tenni az előzménybe.
-// Az eszközt még nem futtatjuk le: az eredmény visszaküldése a 25. lecke.
+// 25. lecke: Sending tool results – az eszköz lefuttatása és az eredmény visszaküldése tool_result blokkban.
+// Egyetlen kör: kérdés → tool_use → tool_result → válasz. A ciklus (több kör) a 26-27. lecke.
 
 Console.OutputEncoding = Encoding.UTF8;
 
 JsonSerializerOptions jsonOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 ClaudeChat chat = new(new AnthropicClient());
+DateTimeTools dateTimeTools = DateTimeTools.CreateDefault();
+Tool[] tools = [DateTimeTools.GetCurrentDateTimeSchema];
 
 string[] questions =
 [
-    // A kurzus kérdése.
+    // A kurzus esete.
     "Mennyi most a pontos idő? Óra:perc:másodperc formában add meg.",
-    // Összetettebb kérdés: itt valószínűbb a szöveges bevezető és a gondolkodás is.
-    "Hány nap van még hátra az idei évből, és melyik napra esik idén szenteste? Írd le röviden, hogyan számolsz.",
+    // Hibás bemenet: a felhasználó strftime-formátumot kér, az eszköz .NET-formátumot vár.
+    "Kérd le az aktuális időt, és pontosan ezt a formátumot add át az eszköznek: %H:%M:%S",
 ];
 
 foreach (string question in questions)
 {
+    Console.WriteLine($"> {question}");
+
     List<MessageParam> messages = [];
     ClaudeChat.AddUserMessage(messages, question);
 
-    Message response = await chat.CreateAsync(messages, [DateTimeTools.GetCurrentDateTimeSchema]);
+    Message response = await chat.CreateAsync(messages, tools);
+    Console.WriteLine($"1. válasz: StopReason {response.StopReason}");
 
-    Console.WriteLine($"> {question}");
-    Console.WriteLine($"StopReason: {response.StopReason}, tokenek: {response.Usage.InputTokens} input, {response.Usage.OutputTokens} output");
-    Console.WriteLine($"--- A válasz {response.Content.Count} blokkja ---");
+    // A tool_use blokkot típus szerint keressük: előtte lehet gondolkodás vagy szöveg, vagy semmi.
+    List<ToolUseBlock> toolUses = response.Content
+        .Select(b => b.TryPickToolUse(out ToolUseBlock? toolUse) ? toolUse : null)
+        .OfType<ToolUseBlock>()
+        .ToList();
 
-    foreach (ContentBlock block in response.Content)
+    if (toolUses.Count == 0)
     {
-        if (block.TryPickThinking(out ThinkingBlock? thinking))
-            Console.WriteLine($"thinking: {thinking.Thinking.Length} karakter szöveg, aláírás: {thinking.Signature.Length} karakter");
-        else if (block.TryPickText(out TextBlock? text))
-            Console.WriteLine($"text: {text.Text}");
-        else if (block.TryPickToolUse(out ToolUseBlock? toolUse))
-            Console.WriteLine($"tool_use: id={toolUse.ID}, name={toolUse.Name}, input={JsonSerializer.Serialize(toolUse.Input, jsonOptions)}");
-        else
-            Console.WriteLine($"egyéb: {block.Json}");
+        Console.WriteLine($"Nem kért eszközt: {ResponseText(response)}");
+        Console.WriteLine();
+        continue;
     }
 
-    Console.WriteLine("--- Az előzmény (messages) a hívás után ---");
-    foreach (MessageParam message in messages)
+    // Minden tool_use blokkra pontosan egy tool_result kell, ugyanazzal az azonosítóval.
+    List<ContentBlockParam> toolResults = [];
+    foreach (ToolUseBlock toolUse in toolUses)
     {
-        // A szerializált üzenetből olvassuk ki a szerepet és a blokkok típusát: ez menne vissza a következő hívásban.
-        using JsonDocument json = JsonDocument.Parse(JsonSerializer.Serialize(message));
-        JsonElement root = json.RootElement;
-        JsonElement content = root.GetProperty("content");
-        string blocks = content.ValueKind == JsonValueKind.String
-            ? "text (string)"
-            : string.Join(", ", content.EnumerateArray().Select(b => b.GetProperty("type").GetString()));
-        Console.WriteLine($"{root.GetProperty("role").GetString()}: {blocks}");
+        (string content, bool isError) = RunTool(toolUse);
+        toolResults.Add(new ToolResultBlockParam { ToolUseID = toolUse.ID, Content = content, IsError = isError });
+        Console.WriteLine($"   eszköz: {toolUse.Name}({JsonSerializer.Serialize(toolUse.Input, jsonOptions)}) → {(isError ? "HIBA: " : "")}{content}");
     }
+
+    ClaudeChat.AddUserMessage(messages, toolResults);
+
+    // Az eszközsémát a második hívásban is el kell küldeni, mert az előzmény hivatkozik rá.
+    Message final = await chat.CreateAsync(messages, tools);
+    Console.WriteLine($"2. válasz: StopReason {final.StopReason}");
+    Console.WriteLine(ResponseText(final));
+
+    if (final.StopReason == StopReason.ToolUse)
+        Console.WriteLine("(A modell újabb eszközhívást kér; ezt egy ciklus kezelné, ez a 26-27. lecke.)");
 
     Console.WriteLine();
 }
 
+Console.WriteLine($"Tokenek összesen: {chat.InputTokens} input, {chat.OutputTokens} output");
+
 Console.ReadLine();
+
+// Lefuttatja a kért eszközt. A hibát nem dobjuk tovább: is_error = true-val visszaküldjük, hogy a modell javíthasson.
+(string Content, bool IsError) RunTool(ToolUseBlock toolUse)
+{
+    try
+    {
+        string output = toolUse.Name switch
+        {
+            "get_current_datetime" => dateTimeTools.GetCurrentDateTime(
+                toolUse.Input.TryGetValue("date_format", out JsonElement format) && format.ValueKind == JsonValueKind.String
+                    ? format.GetString()!
+                    : DateTimeTools.DefaultDateFormat),
+            _ => throw new ArgumentException($"Ismeretlen eszköz: {toolUse.Name}"),
+        };
+
+        return (output, false);
+    }
+    catch (ArgumentException ex)
+    {
+        return (ex.Message, true);
+    }
+}
+
+static string ResponseText(Message message) =>
+    string.Concat(message.Content.Select(b => b.Value).OfType<TextBlock>().Select(t => t.Text)).Trim();

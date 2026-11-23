@@ -31,7 +31,7 @@ A 4. fejezettől (22. lecke) az eszközfüggvények a `Tools/` mappában vannak,
 
 ## Környezet és ismert eltérések
 
-- **Smart App Control:** a gépemen bekapcsolt Windows Smart App Control időnként letiltja a saját fordítású DLL-t (`FileLoadException`, 0x800711C7). A döntése fordításonként (hash-enként) gyakorlatilag kiszámíthatatlan. A csproj-ban lévő `PathMap` sem véd ellene. Ha előjön: apró forrásmódosítás, majd újrafordítás (a sima Rebuild ugyanazt a hash-t adja). Tartós megoldás a SAC kikapcsolása. Részletek: [03](lessons/03-making-a-request.md), [08](lessons/08-structured-data.md).
+- **Smart App Control:** a gépemen bekapcsolt Windows Smart App Control időnként letiltja a saját fordítású DLL-t (`FileLoadException`, 0x800711C7). A döntése fordításonként (hash-enként) gyakorlatilag kiszámíthatatlan. A csproj-ban lévő `PathMap` sem véd ellene. Ha előjön: apró forrásmódosítás, majd újrafordítás (a sima Rebuild ugyanazt a hash-t adja). Tartós megoldás a SAC kikapcsolása. Részletek: [03](lessons/03-making-a-request.md), [08](lessons/08-structured-data.md). A 25. leckénél már az alkalmazás exe-jét és a NuGet-csomag aláíratlan `Anthropic.dll`-jét is letiltotta, ezen az újrafordítás sem segített. **2026-11-23 óta a SAC ki van kapcsolva** ([25](lessons/25-sending-tool-results.md)).
 - **API-verzió:** a C# SDK 13.x az újabb API-verziót (`2026-10-21`) küldi. Ebben a `temperature` / `top_p` / `top_k` minden modellen 400-as hibát ad, és az újabb modellek az előre kitöltött asszisztensüzenetet (prefill) sem fogadják el. A Python-kurzus ezért rögzíti a régi csomagot. A 13.9.0-s SDK-ban nincs is `Temperature` tulajdonság. A Temperature leckét (6.) ezért prompttal irányított kreativitással csináltam meg. A Structured data leckében (8.) a prefill helyett strukturált kimenetet (`OutputConfig` + JSON séma) használtam.
 - **Magyar nyelv:** a magyar szöveg kb. 2,1 karakter/token, az angol kb. 4. Ugyanaz a tartalom magyarul nagyjából kétszer annyi tokenbe kerül (mérés: [07](lessons/07-response-streaming.md)).
 - **Gondolkodás:** a Haiku 5.5 és az Opus 5.5 alapból adaptív gondolkodással fut, vagyis maguk döntik el, gondolkodnak-e a válasz előtt. A válasz `Content` listájában ezért a szöveg előtt `ThinkingBlock` állhat, így a Python `content[0].text` C#-ban nem biztonságos. A gondolkodás is a `MaxTokens` keretből fogy: a 16. leckében 4000 tokennél a válaszok csonkák lettek, ezért a hosszú szöveget író hívások 16 000-es keretet kapnak ([16](lessons/16-being-clear-and-direct.md)).
@@ -82,8 +82,8 @@ A 4. fejezettől (22. lecke) az eszközfüggvények a `Tools/` mappában vannak,
 | 22 | Tool functions | ✅ | [22](lessons/22-tool-functions.md) |
 | 23 | Tool schemas | ✅ | [23](lessons/23-tool-schemas.md) |
 | 24 | Handling message blocks | ✅ | [24](lessons/24-handling-message-blocks.md) |
-| 25 | Sending tool results | ⏳ | |
-| 26 | Multi-turn conversations with tools | | |
+| 25 | Sending tool results | ✅ | [25](lessons/25-sending-tool-results.md) |
+| 26 | Multi-turn conversations with tools | ⏳ | |
 | 27 | Implementing multiple turns | | |
 | 28 | Using multiple tools | | |
 | 29 | Fine grained tool calling | | |
