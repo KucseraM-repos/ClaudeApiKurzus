@@ -72,7 +72,7 @@ A 4. fejezettől (22. lecke) az eszközfüggvények a `Tools/` mappában vannak,
 | 17 | Being specific | ✅ | [17](lessons/17-being-specific.md) |
 | 18 | Structure with XML tags | ✅ | [18](lessons/18-structure-with-xml-tags.md) |
 | 19 | Providing examples | ✅ | [19](lessons/19-providing-examples.md) |
-| – | Kvíz: Quiz on prompt engineering techniques | ⏳ | |
+| – | Kvíz: Quiz on prompt engineering techniques | ✅ 80% | |
 
 ### 4. Tool use with Claude
 | # | Lecke | Állapot | Jegyzet |
