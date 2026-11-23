@@ -92,6 +92,13 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
         return message;
     }
 
+    /// <summary>
+    /// A válasz szöveges blokkjait sortöréssel összefűzi; a gondolkodást és az eszközkéréseket kihagyja (26. lecke).
+    /// Eszközhasználatnál egy válaszban több szövegblokk is lehet, pl. az eszközkérés előtt és után.
+    /// </summary>
+    public static string TextFromMessage(Message message) =>
+        string.Join("\n", message.Content.Select(b => b.Value).OfType<TextBlock>().Select(t => t.Text)).Trim();
+
     public static void AddUserMessage(List<MessageParam> messages, string text) =>
         messages.Add(new UserMessageParam { Content = text });
 

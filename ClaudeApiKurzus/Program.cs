@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Globalization;
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Anthropic;
@@ -6,65 +7,51 @@ using Anthropic.Models.Messages;
 using ClaudeApiKurzus.Claude;
 using ClaudeApiKurzus.Tools;
 
-// 25. lecke: Sending tool results – az eszköz lefuttatása és az eredmény visszaküldése tool_result blokkban.
-// Egyetlen kör: kérdés → tool_use → tool_result → válasz. A ciklus (több kör) a 26-27. lecke.
+// 26. lecke: Multi-turn conversations with tools – előkészítés a ciklushoz.
+// A kurzus kérdése ("Melyik nap lesz 103 nap múlva?") két eszközt igényelne: az aktuális dátumot és a dátumhoz
+// hozzáadást. Nálunk egyelőre csak az első van, és csak egy kört kezelünk. Megnézzük, mit kezd ezzel a modell,
+// és a számolását C#-ban ellenőrizzük. A ciklus a 27., a második eszköz a 28. lecke.
 
 Console.OutputEncoding = Encoding.UTF8;
 
+const int Days = 103;
+const int Runs = 3;
+
 JsonSerializerOptions jsonOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+CultureInfo hu = CultureInfo.GetCultureInfo("hu-HU");
 ClaudeChat chat = new(new AnthropicClient());
 DateTimeTools dateTimeTools = DateTimeTools.CreateDefault();
 Tool[] tools = [DateTimeTools.GetCurrentDateTimeSchema];
 
-string[] questions =
-[
-    // A kurzus esete.
-    "Mennyi most a pontos idő? Óra:perc:másodperc formában add meg.",
-    // Hibás bemenet: a felhasználó strftime-formátumot kér, az eszköz .NET-formátumot vár.
-    "Kérd le az aktuális időt, és pontosan ezt a formátumot add át az eszköznek: %H:%M:%S",
-];
+// Az ellenőrzéshez ugyanazt az időzónát használjuk, mint az eszköz.
+TimeZoneInfo budapest = TimeZoneInfo.FindSystemTimeZoneById("Europe/Budapest");
+DateOnly today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, budapest).DateTime);
+DateOnly expected = today.AddDays(Days);
+Console.WriteLine($"Ma: {today.ToString("yyyy. MMMM d., dddd", hu)} → a helyes válasz: {expected.ToString("yyyy. MMMM d., dddd", hu)}");
+Console.WriteLine();
 
-foreach (string question in questions)
+string question = $"Melyik nap lesz {Days} nap múlva a mai naptól? Add meg a dátumot és a hét napját.";
+
+for (int run = 1; run <= Runs; run++)
 {
-    Console.WriteLine($"> {question}");
+    Console.WriteLine($"=== {run}. futás: {question}");
 
     List<MessageParam> messages = [];
     ClaudeChat.AddUserMessage(messages, question);
 
+    // Egy kör, mint a 25. leckében: kérés → eszközök → eredmények → válasz.
     Message response = await chat.CreateAsync(messages, tools);
-    Console.WriteLine($"1. válasz: StopReason {response.StopReason}");
+    PrintResponse(1, response);
 
-    // A tool_use blokkot típus szerint keressük: előtte lehet gondolkodás vagy szöveg, vagy semmi.
-    List<ToolUseBlock> toolUses = response.Content
-        .Select(b => b.TryPickToolUse(out ToolUseBlock? toolUse) ? toolUse : null)
-        .OfType<ToolUseBlock>()
-        .ToList();
-
-    if (toolUses.Count == 0)
+    if (response.StopReason == StopReason.ToolUse)
     {
-        Console.WriteLine($"Nem kért eszközt: {ResponseText(response)}");
-        Console.WriteLine();
-        continue;
+        ClaudeChat.AddUserMessage(messages, RunTools(response));
+        Message final = await chat.CreateAsync(messages, tools);
+        PrintResponse(2, final);
+
+        if (final.StopReason == StopReason.ToolUse)
+            Console.WriteLine("   (Újabb eszközkérés jött; ezt a 27. lecke ciklusa kezelné.)");
     }
-
-    // Minden tool_use blokkra pontosan egy tool_result kell, ugyanazzal az azonosítóval.
-    List<ContentBlockParam> toolResults = [];
-    foreach (ToolUseBlock toolUse in toolUses)
-    {
-        (string content, bool isError) = RunTool(toolUse);
-        toolResults.Add(new ToolResultBlockParam { ToolUseID = toolUse.ID, Content = content, IsError = isError });
-        Console.WriteLine($"   eszköz: {toolUse.Name}({JsonSerializer.Serialize(toolUse.Input, jsonOptions)}) → {(isError ? "HIBA: " : "")}{content}");
-    }
-
-    ClaudeChat.AddUserMessage(messages, toolResults);
-
-    // Az eszközsémát a második hívásban is el kell küldeni, mert az előzmény hivatkozik rá.
-    Message final = await chat.CreateAsync(messages, tools);
-    Console.WriteLine($"2. válasz: StopReason {final.StopReason}");
-    Console.WriteLine(ResponseText(final));
-
-    if (final.StopReason == StopReason.ToolUse)
-        Console.WriteLine("(A modell újabb eszközhívást kér; ezt egy ciklus kezelné, ez a 26-27. lecke.)");
 
     Console.WriteLine();
 }
@@ -73,7 +60,33 @@ Console.WriteLine($"Tokenek összesen: {chat.InputTokens} input, {chat.OutputTok
 
 Console.ReadLine();
 
-// Lefuttatja a kért eszközt. A hibát nem dobjuk tovább: is_error = true-val visszaküldjük, hogy a modell javíthasson.
+void PrintResponse(int index, Message message)
+{
+    Console.WriteLine($"{index}. válasz: StopReason {message.StopReason}, {message.Usage.OutputTokens} output token");
+    string text = ClaudeChat.TextFromMessage(message);
+    if (text.Length > 0)
+        Console.WriteLine($"   szöveg: {text.ReplaceLineEndings(" ")}");
+}
+
+// Minden tool_use blokkra egy tool_result. A 27. leckében ez kerül át a ciklusba.
+List<ContentBlockParam> RunTools(Message message)
+{
+    List<ContentBlockParam> results = [];
+
+    foreach (ContentBlock block in message.Content)
+    {
+        if (!block.TryPickToolUse(out ToolUseBlock? toolUse))
+            continue;
+
+        (string content, bool isError) = RunTool(toolUse);
+        results.Add(new ToolResultBlockParam { ToolUseID = toolUse.ID, Content = content, IsError = isError });
+        Console.WriteLine($"   eszköz: {toolUse.Name}({JsonSerializer.Serialize(toolUse.Input, jsonOptions)}) → {(isError ? "HIBA: " : "")}{content}");
+    }
+
+    return results;
+}
+
+// A hibát nem dobjuk tovább: is_error = true-val visszaküldjük, hogy a modell javíthasson (25. lecke).
 (string Content, bool IsError) RunTool(ToolUseBlock toolUse)
 {
     try
@@ -94,6 +107,3 @@ Console.ReadLine();
         return (ex.Message, true);
     }
 }
-
-static string ResponseText(Message message) =>
-    string.Concat(message.Content.Select(b => b.Value).OfType<TextBlock>().Select(t => t.Text)).Trim();

@@ -83,8 +83,8 @@ A 4. fejezettől (22. lecke) az eszközfüggvények a `Tools/` mappában vannak,
 | 23 | Tool schemas | ✅ | [23](lessons/23-tool-schemas.md) |
 | 24 | Handling message blocks | ✅ | [24](lessons/24-handling-message-blocks.md) |
 | 25 | Sending tool results | ✅ | [25](lessons/25-sending-tool-results.md) |
-| 26 | Multi-turn conversations with tools | ⏳ | |
-| 27 | Implementing multiple turns | | |
+| 26 | Multi-turn conversations with tools | ✅ | [26](lessons/26-multi-turn-conversations-with-tools.md) |
+| 27 | Implementing multiple turns | ⏳ | |
 | 28 | Using multiple tools | | |
 | 29 | Fine grained tool calling | | |
 | 30 | The text edit tool | | |
