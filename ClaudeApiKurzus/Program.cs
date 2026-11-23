@@ -1,5 +1,4 @@
-﻿using System.Globalization;
-using System.Text;
+﻿using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Anthropic;
@@ -7,52 +6,53 @@ using Anthropic.Models.Messages;
 using ClaudeApiKurzus.Claude;
 using ClaudeApiKurzus.Tools;
 
-// 26. lecke: Multi-turn conversations with tools – előkészítés a ciklushoz.
-// A kurzus kérdése ("Melyik nap lesz 103 nap múlva?") két eszközt igényelne: az aktuális dátumot és a dátumhoz
-// hozzáadást. Nálunk egyelőre csak az első van, és csak egy kört kezelünk. Megnézzük, mit kezd ezzel a modell,
-// és a számolását C#-ban ellenőrizzük. A ciklus a 27., a második eszköz a 28. lecke.
+// 27. lecke: Implementing multiple turns – az eszközhasználati ciklus.
+// A ciklus (ClaudeChat.RunConversationAsync) addig hívja a modellt, amíg a StopReason tool_use; minden kört
+// kiírunk. A Program.cs csak az eszközök név szerinti elosztását (RunTool) és a kérdéseket tartalmazza.
 
 Console.OutputEncoding = Encoding.UTF8;
 
-const int Days = 103;
-const int Runs = 3;
-
 JsonSerializerOptions jsonOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-CultureInfo hu = CultureInfo.GetCultureInfo("hu-HU");
 ClaudeChat chat = new(new AnthropicClient());
 DateTimeTools dateTimeTools = DateTimeTools.CreateDefault();
 Tool[] tools = [DateTimeTools.GetCurrentDateTimeSchema];
 
-// Az ellenőrzéshez ugyanazt az időzónát használjuk, mint az eszköz.
-TimeZoneInfo budapest = TimeZoneInfo.FindSystemTimeZoneById("Europe/Budapest");
-DateOnly today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, budapest).DateTime);
-DateOnly expected = today.AddDays(Days);
-Console.WriteLine($"Ma: {today.ToString("yyyy. MMMM d., dddd", hu)} → a helyes válasz: {expected.ToString("yyyy. MMMM d., dddd", hu)}");
-Console.WriteLine();
+string[] questions =
+[
+    // A 25. lecke hibás bemenete, nyomatékosabban: a modell küldje el a strftime-formátumot, a hiba után a ciklus folytatja.
+    // (Az enyhébb változatnál a modell többnyire magától átírta HH:mm:ss-re, így a hibaág nem futott le.)
+    "Teszteljük az eszköz hibakezelését. Az első hívásban betű szerint ezt a date_format értéket add át, ne alakítsd át: %H:%M:%S. Ha hibát kapsz, javítsd, és mondd meg a pontos időt.",
+    // Több eszközkérés egy válaszban: mindegyikre külön tool_result kell, egy felhasználói üzenetben.
+    "Két külön eszközhívással kérd le az aktuális időt: az egyikben csak az órát és a percet, a másikban csak a hét napját. Utána egy mondatban foglald össze.",
+    // Ehhez nem kell eszköz: a ciklus az első válasz után kilép.
+    "Hány perc van egy napban?",
+];
 
-string question = $"Melyik nap lesz {Days} nap múlva a mai naptól? Add meg a dátumot és a hét napját.";
-
-for (int run = 1; run <= Runs; run++)
+foreach (string question in questions)
 {
-    Console.WriteLine($"=== {run}. futás: {question}");
+    Console.WriteLine($"> {question}");
 
     List<MessageParam> messages = [];
     ClaudeChat.AddUserMessage(messages, question);
+    int turn = 0;
 
-    // Egy kör, mint a 25. leckében: kérés → eszközök → eredmények → válasz.
-    Message response = await chat.CreateAsync(messages, tools);
-    PrintResponse(1, response);
+    Message final = await chat.RunConversationAsync(
+        messages,
+        tools,
+        RunTool,
+        onResponse: response =>
+        {
+            turn++;
+            int toolUseCount = response.Content.Count(b => b.TryPickToolUse(out _));
+            Console.WriteLine($"{turn}. kör: StopReason {response.StopReason}, {toolUseCount} eszközkérés, {response.Usage.OutputTokens} output token");
+            string text = ClaudeChat.TextFromMessage(response);
+            if (text.Length > 0)
+                Console.WriteLine($"   szöveg: {text.ReplaceLineEndings(" ")}");
+        },
+        onToolResult: (toolUse, content, isError) =>
+            Console.WriteLine($"   eszköz: {toolUse.Name}({JsonSerializer.Serialize(toolUse.Input, jsonOptions)}) → {(isError ? "HIBA: " : "")}{content}"));
 
-    if (response.StopReason == StopReason.ToolUse)
-    {
-        ClaudeChat.AddUserMessage(messages, RunTools(response));
-        Message final = await chat.CreateAsync(messages, tools);
-        PrintResponse(2, final);
-
-        if (final.StopReason == StopReason.ToolUse)
-            Console.WriteLine("   (Újabb eszközkérés jött; ezt a 27. lecke ciklusa kezelné.)");
-    }
-
+    Console.WriteLine($"Előzmény: {messages.Count} üzenet ({string.Join(", ", messages.Select(Describe))})");
     Console.WriteLine();
 }
 
@@ -60,50 +60,31 @@ Console.WriteLine($"Tokenek összesen: {chat.InputTokens} input, {chat.OutputTok
 
 Console.ReadLine();
 
-void PrintResponse(int index, Message message)
+// Az eszközök név szerinti elosztása. Új eszköz = új sor a switch-ben; a ciklushoz nem kell nyúlni.
+Task<string> RunTool(ToolUseBlock toolUse) => Task.FromResult(toolUse.Name switch
 {
-    Console.WriteLine($"{index}. válasz: StopReason {message.StopReason}, {message.Usage.OutputTokens} output token");
-    string text = ClaudeChat.TextFromMessage(message);
-    if (text.Length > 0)
-        Console.WriteLine($"   szöveg: {text.ReplaceLineEndings(" ")}");
-}
+    "get_current_datetime" => dateTimeTools.GetCurrentDateTime(
+        GetString(toolUse.Input, "date_format") ?? DateTimeTools.DefaultDateFormat),
+    _ => throw new ArgumentException($"Ismeretlen eszköz: {toolUse.Name}"),
+});
 
-// Minden tool_use blokkra egy tool_result. A 27. leckében ez kerül át a ciklusba.
-List<ContentBlockParam> RunTools(Message message)
+static string? GetString(IReadOnlyDictionary<string, JsonElement> input, string name) =>
+    input.TryGetValue(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+
+// Az előzmény egy üzenetének rövid leírása: szerep és a blokkok típusa.
+static string Describe(MessageParam message)
 {
-    List<ContentBlockParam> results = [];
-
-    foreach (ContentBlock block in message.Content)
+    string role = message.TryPickUser(out _) ? "user" : "assistant";
+    if (message.Content.TryPickString(out _))
+        return $"{role}: text";
+    message.Content.TryPickContentBlockParams(out IReadOnlyList<ContentBlockParam>? blocks);
+    return $"{role}: {string.Join("+", blocks!.Select(b => b.Value switch
     {
-        if (!block.TryPickToolUse(out ToolUseBlock? toolUse))
-            continue;
-
-        (string content, bool isError) = RunTool(toolUse);
-        results.Add(new ToolResultBlockParam { ToolUseID = toolUse.ID, Content = content, IsError = isError });
-        Console.WriteLine($"   eszköz: {toolUse.Name}({JsonSerializer.Serialize(toolUse.Input, jsonOptions)}) → {(isError ? "HIBA: " : "")}{content}");
-    }
-
-    return results;
-}
-
-// A hibát nem dobjuk tovább: is_error = true-val visszaküldjük, hogy a modell javíthasson (25. lecke).
-(string Content, bool IsError) RunTool(ToolUseBlock toolUse)
-{
-    try
-    {
-        string output = toolUse.Name switch
-        {
-            "get_current_datetime" => dateTimeTools.GetCurrentDateTime(
-                toolUse.Input.TryGetValue("date_format", out JsonElement format) && format.ValueKind == JsonValueKind.String
-                    ? format.GetString()!
-                    : DateTimeTools.DefaultDateFormat),
-            _ => throw new ArgumentException($"Ismeretlen eszköz: {toolUse.Name}"),
-        };
-
-        return (output, false);
-    }
-    catch (ArgumentException ex)
-    {
-        return (ex.Message, true);
-    }
+        TextBlockParam => "text",
+        ThinkingBlockParam => "thinking",
+        RedactedThinkingBlockParam => "redacted_thinking",
+        ToolUseBlockParam => "tool_use",
+        ToolResultBlockParam => "tool_result",
+        _ => "?",
+    }))}";
 }

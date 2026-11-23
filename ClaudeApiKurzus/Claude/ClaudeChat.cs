@@ -93,6 +93,76 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
     }
 
     /// <summary>
+    /// Eszközhasználati ciklus (27. lecke): addig hívja a modellt, amíg az eszközt kér, a kért eszközöket lefuttatja,
+    /// és az eredményeket visszaküldi. A végső (nem eszközkérő) választ adja vissza; a teljes előzmény a
+    /// <paramref name="messages"/> listában marad.
+    /// </summary>
+    /// <param name="runTool">Egy eszközkérés végrehajtása; a kimenetet szövegként adja. A kivétel hibás eredmény lesz.</param>
+    /// <param name="onResponse">Minden modellválasz után meghívódik (naplózás, megjelenítés).</param>
+    /// <param name="maxTurns">Ennyi modellhívás után a ciklus kivétellel leáll, hogy egy beragadt modell ne égessen végtelen tokent.</param>
+    public async Task<Message> RunConversationAsync(
+        List<MessageParam> messages,
+        IReadOnlyList<Tool> tools,
+        Func<ToolUseBlock, Task<string>> runTool,
+        string? system = null,
+        Action<Message>? onResponse = null,
+        Action<ToolUseBlock, string, bool>? onToolResult = null,
+        int maxTurns = 10)
+    {
+        for (int turn = 1; ; turn++)
+        {
+            Message response = await CreateAsync(messages, tools, system);
+            onResponse?.Invoke(response);
+
+            // A leállás oka mondja meg, kell-e eszközt futtatni; a szöveg tartalma nem számít.
+            if (response.StopReason != StopReason.ToolUse)
+                return response;
+
+            if (turn == maxTurns)
+                throw new InvalidOperationException($"A modell {maxTurns} hívás után is eszközt kér; a ciklus leállt.");
+
+            AddUserMessage(messages, await RunToolsAsync(response, runTool, onToolResult));
+        }
+    }
+
+    /// <summary>
+    /// A válasz minden tool_use blokkjára pontosan egy tool_result blokkot készít, ugyanazzal az azonosítóval.
+    /// Az eszköz kivételét nem dobja tovább: <c>is_error = true</c>-val a modellhez kerül, hogy javíthasson.
+    /// </summary>
+    public static async Task<List<ContentBlockParam>> RunToolsAsync(
+        Message message,
+        Func<ToolUseBlock, Task<string>> runTool,
+        Action<ToolUseBlock, string, bool>? onToolResult = null)
+    {
+        List<ContentBlockParam> results = [];
+
+        foreach (ContentBlock block in message.Content)
+        {
+            if (!block.TryPickToolUse(out ToolUseBlock? toolUse))
+                continue;
+
+            string content;
+            bool isError;
+            try
+            {
+                content = await runTool(toolUse);
+                isError = false;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Csak az üzenet megy a modellnek, a stack trace nem: az nem segít neki, és belső részleteket fedne fel.
+                content = $"Hiba: {ex.Message}";
+                isError = true;
+            }
+
+            results.Add(new ToolResultBlockParam { ToolUseID = toolUse.ID, Content = content, IsError = isError });
+            onToolResult?.Invoke(toolUse, content, isError);
+        }
+
+        return results;
+    }
+
+    /// <summary>
     /// A válasz szöveges blokkjait sortöréssel összefűzi; a gondolkodást és az eszközkéréseket kihagyja (26. lecke).
     /// Eszközhasználatnál egy válaszban több szövegblokk is lehet, pl. az eszközkérés előtt és után.
     /// </summary>
