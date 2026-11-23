@@ -68,7 +68,7 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
     /// </summary>
     public async Task<Message> CreateAsync(
         List<MessageParam> messages,
-        IReadOnlyList<Tool>? tools = null,
+        IReadOnlyList<ToolUnion>? tools = null,
         string? system = null,
         int maxTokens = 16000)
     {
@@ -80,7 +80,7 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
         };
 
         if (tools is { Count: > 0 })
-            parameters = parameters with { Tools = tools.Select(t => (ToolUnion)t).ToList() };
+            parameters = parameters with { Tools = tools.ToList() };
         if (system is not null)
             parameters = parameters with { System = system };
 
@@ -102,7 +102,7 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
     /// <param name="maxTurns">Ennyi modellhívás után a ciklus kivétellel leáll, hogy egy beragadt modell ne égessen végtelen tokent.</param>
     public async Task<Message> RunConversationAsync(
         List<MessageParam> messages,
-        IReadOnlyList<Tool> tools,
+        IReadOnlyList<ToolUnion> tools,
         Func<ToolUseBlock, Task<string>> runTool,
         string? system = null,
         Action<Message>? onResponse = null,

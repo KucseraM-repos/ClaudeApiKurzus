@@ -87,8 +87,8 @@ A 4. fejezettől (22. lecke) az eszközfüggvények a `Tools/` mappában vannak,
 | 27 | Implementing multiple turns | ✅ | [27](lessons/27-implementing-multiple-turns.md) |
 | 28 | Using multiple tools | ✅ | [28](lessons/28-using-multiple-tools.md) |
 | 29 | Fine grained tool calling | ✅ | [29](lessons/29-fine-grained-tool-calling.md) |
-| 30 | The text edit tool | ⏳ | |
-| 31 | The web search tool | | |
+| 30 | The text edit tool | ✅ | [30](lessons/30-the-text-edit-tool.md) |
+| 31 | The web search tool | ⏳ | |
 
 ### 5. RAG and Agentic Search
 | # | Lecke | Állapot | Jegyzet |
