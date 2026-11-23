@@ -88,12 +88,13 @@ A 4. fejezettől (22. lecke) az eszközfüggvények a `Tools/` mappában vannak,
 | 28 | Using multiple tools | ✅ | [28](lessons/28-using-multiple-tools.md) |
 | 29 | Fine grained tool calling | ✅ | [29](lessons/29-fine-grained-tool-calling.md) |
 | 30 | The text edit tool | ✅ | [30](lessons/30-the-text-edit-tool.md) |
-| 31 | The web search tool | ⏳ | |
+| 31 | The web search tool | ✅ | [31](lessons/31-the-web-search-tool.md) |
+| – | Kvíz: Quiz on tool use with Claude | ⏳ | |
 
 ### 5. RAG and Agentic Search
 | # | Lecke | Állapot | Jegyzet |
 |---|---|---|---|
-| 32 | Introducing Retrieval Augmented Generation | | |
+| 32 | Introducing Retrieval Augmented Generation | ⏳ | |
 | 33 | Text chunking strategies | | |
 | 34 | Text embeddings | | |
 | 35 | The full RAG flow | | |

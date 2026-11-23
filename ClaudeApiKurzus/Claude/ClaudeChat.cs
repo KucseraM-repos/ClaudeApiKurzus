@@ -115,13 +115,16 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
             onResponse?.Invoke(response);
 
             // A leállás oka mondja meg, kell-e eszközt futtatni; a szöveg tartalma nem számít.
-            if (response.StopReason != StopReason.ToolUse)
+            // A pause_turn (31. lecke): a szerveroldali eszközciklus (pl. webes keresés) elérte a saját korlátját.
+            // Ilyenkor nincs teendőnk, csak újra el kell küldeni az előzményt, és a szerver ott folytatja.
+            if (response.StopReason != StopReason.ToolUse && response.StopReason != StopReason.PauseTurn)
                 return response;
 
             if (turn == maxTurns)
-                throw new InvalidOperationException($"A modell {maxTurns} hívás után is eszközt kér; a ciklus leállt.");
+                throw new InvalidOperationException($"A modell {maxTurns} hívás után sem fejezte be a választ; a ciklus leállt.");
 
-            AddUserMessage(messages, await RunToolsAsync(response, runTool, onToolResult));
+            if (response.StopReason == StopReason.ToolUse)
+                AddUserMessage(messages, await RunToolsAsync(response, runTool, onToolResult));
         }
     }
 
@@ -194,8 +197,9 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
 
         foreach (ContentBlock block in content)
         {
+            // A hivatkozásos szöveget (31. lecke) nyers JSON-ból építjük újra, hogy a citations is visszamenjen.
             if (block.TryPickText(out TextBlock? text))
-                blocks.Add(new TextBlockParam { Text = text.Text });
+                blocks.Add(text.Citations is { Count: > 0 } ? TextBlockParam.FromRawUnchecked(Raw(block)) : new TextBlockParam { Text = text.Text });
             // A gondolkodást az aláírással együtt vissza kell adni, különben eszközhasználat közben az API elutasítja.
             else if (block.TryPickThinking(out ThinkingBlock? thinking))
                 blocks.Add(new ThinkingBlockParam { Thinking = thinking.Thinking, Signature = thinking.Signature });
@@ -203,11 +207,20 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
                 blocks.Add(new RedactedThinkingBlockParam { Data = redacted.Data });
             else if (block.TryPickToolUse(out ToolUseBlock? toolUse))
                 blocks.Add(new ToolUseBlockParam { ID = toolUse.ID, Name = toolUse.Name, Input = toolUse.Input });
+            // Szerveroldali eszköz (webes keresés, 31. lecke): a keresés és a találatok (titkosított tartalommal)
+            // változatlanul mennek vissza, különben a modell a következő körben nem hivatkozhat rájuk.
+            else if (block.TryPickServerToolUse(out _))
+                blocks.Add(ServerToolUseBlockParam.FromRawUnchecked(Raw(block)));
+            else if (block.TryPickWebSearchToolResult(out _))
+                blocks.Add(WebSearchToolResultBlockParam.FromRawUnchecked(Raw(block)));
             else
                 throw new NotSupportedException($"Nem kezelt válaszblokk: {block.Json}");
         }
 
         return blocks;
+
+        static IReadOnlyDictionary<string, JsonElement> Raw(ContentBlock block) =>
+            block.Json.Deserialize<Dictionary<string, JsonElement>>()!;
     }
 
     /// <summary>Olyan objektumsémát készít, amelyben minden mező kötelező, és más mező nem lehet.</summary>
