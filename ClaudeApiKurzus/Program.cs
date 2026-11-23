@@ -1,114 +1,162 @@
-﻿using System.Text;
-using System.Text.Encodings.Web;
+﻿using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Anthropic;
 using Anthropic.Models.Messages;
-using ClaudeApiKurzus.Claude;
-using ClaudeApiKurzus.Tools;
 
-// 28. lecke: Using multiple tools – három eszköz: aktuális idő, dátumszámítás, emlékeztető.
-// A ciklus (ClaudeChat.RunConversationAsync) változatlan; új eszköz = séma a listába + egy ág a RunTool-ba.
+// 29. lecke: Fine grained tool calling – eszközhívás streameléssel, a paraméter-JSON darabjainak időzítése.
+// Ugyanazt a save_article hívást kétféleképp kérjük: alapértelmezésben (az API kulcsonként puffereli és validálja
+// a JSON-t) és eager_input_streaming = true-val (a darabok azonnal jönnek, validálás nélkül). A darabok érkezési
+// idejéből látszik a különbség; a végén a teljes JSON-t szigorúan feldolgozzuk és ellenőrizzük.
 
 Console.OutputEncoding = Encoding.UTF8;
 
-JsonSerializerOptions jsonOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-ClaudeChat chat = new(new AnthropicClient());
-DateTimeTools dateTimeTools = DateTimeTools.CreateDefault();
-ReminderTools reminderTools = ReminderTools.CreateDefault();
-Tool[] tools = [DateTimeTools.GetCurrentDateTimeSchema, DateTimeTools.AddDurationToDateTimeSchema, ReminderTools.SetReminderSchema];
+const string Model = "claude-haiku-5-5";
+const int RunsPerMode = 2;
+// Az ennél közelebb érkező darabokat egy „löketnek” tekintjük.
+const double BurstGapMs = 50;
 
-string[] questions =
-[
-    // A kurzus esete: dátumszámítás, majd emlékeztető. Helyes dátum: 2050-06-27 (hétfő).
-    "Állíts be egy emlékeztetőt az orvosi időpontomra. 2050. január 1. után 177 nappal lesz.",
-    // Relatív időpont: mindhárom eszköz kell (mai dátum → +2 hónap → emlékeztető).
-    "Emlékeztess 2 hónap múlva reggel 9-kor, hogy vigyem el az autót műszaki vizsgára.",
-    // Hónap végi igazítás: január 31. + 1 hónap = február 28. (2027 nem szökőév).
-    "Állíts be emlékeztetőt a havi zárásra: 2027. január 31. után egy hónappal, délután 4-kor.",
-];
+AnthropicClient client = new();
 
-foreach (string question in questions)
+Tool saveArticleSchema = new()
 {
-    Console.WriteLine($"> {question}");
-
-    List<MessageParam> messages = [];
-    ClaudeChat.AddUserMessage(messages, question);
-    int turn = 0;
-
-    Message final = await chat.RunConversationAsync(
-        messages,
-        tools,
-        RunTool,
-        onResponse: response =>
+    Name = "save_article",
+    Description = "Elment egy tudományos cikket: az absztraktot és a metaadatokat (szószám, rövid bírálat).",
+    InputSchema = new()
+    {
+        Properties = new Dictionary<string, JsonElement>
         {
-            turn++;
-            int toolUseCount = response.Content.Count(b => b.TryPickToolUse(out _));
-            Console.WriteLine($"{turn}. kör: StopReason {response.StopReason}, {toolUseCount} eszközkérés, {response.Usage.OutputTokens} output token");
-            string text = ClaudeChat.TextFromMessage(response);
-            if (text.Length > 0)
-                Console.WriteLine($"   szöveg: {text.ReplaceLineEndings(" ")}");
+            ["abstract"] = JsonSerializer.SerializeToElement(new { type = "string", description = "A cikk absztraktja." }),
+            ["meta"] = JsonSerializer.SerializeToElement(new
+            {
+                type = "object",
+                properties = new
+                {
+                    word_count = new { type = "integer", description = "Az absztrakt szavainak száma." },
+                    review = new { type = "string", description = "2-3 mondatos szakmai bírálat a cikkről." },
+                },
+                required = new[] { "word_count", "review" },
+            }),
         },
-        onToolResult: (toolUse, content, isError) =>
-            Console.WriteLine($"   eszköz: {toolUse.Name}({JsonSerializer.Serialize(toolUse.Input, jsonOptions)}) → {(isError ? "HIBA: " : "")}{content}"));
+        Required = ["abstract", "meta"],
+    },
+};
 
-    Console.WriteLine($"Előzmény: {messages.Count} üzenet ({string.Join(", ", messages.Select(Describe))})");
-    Console.WriteLine();
+const string Prompt =
+    "Írj egy kb. 150 szavas absztraktot egy kitalált cikkhez, amely egy kvantum-neurális hálózatot (QuanNet) mutat be, " +
+    "és mentsd el a save_article eszközzel. A meta.word_count az absztrakt szavainak száma, a meta.review egy 2-3 mondatos bírálat.";
+
+long totalInput = 0, totalOutput = 0;
+
+for (int run = 1; run <= RunsPerMode; run++)
+{
+    foreach (bool eager in new[] { false, true })
+    {
+        Console.WriteLine($"=== {run}. futás, eager_input_streaming = {eager.ToString().ToLowerInvariant()} ===");
+        await StreamToolCallAsync(saveArticleSchema with { EagerInputStreaming = eager });
+        Console.WriteLine();
+    }
 }
 
-Console.WriteLine("Beállított emlékeztetők:");
-foreach (Reminder reminder in reminderTools.Reminders)
-    Console.WriteLine($"   {reminder.Time:yyyy-MM-dd HH:mm} – {reminder.Content}");
-Console.WriteLine();
-
-Console.WriteLine($"Tokenek összesen: {chat.InputTokens} input, {chat.OutputTokens} output");
+Console.WriteLine($"Tokenek összesen: {totalInput} input, {totalOutput} output");
 
 Console.ReadLine();
 
-// Az eszközök név szerinti elosztása. Új eszköz = új sor a switch-ben; a ciklushoz nem kell nyúlni.
-Task<string> RunTool(ToolUseBlock toolUse)
+async Task StreamToolCallAsync(Tool tool)
 {
-    IReadOnlyDictionary<string, JsonElement> input = toolUse.Input;
-
-    return Task.FromResult(toolUse.Name switch
+    MessageCreateParams parameters = new()
     {
-        "get_current_datetime" => dateTimeTools.GetCurrentDateTime(
-            GetString(input, "date_format") ?? DateTimeTools.DefaultDateFormat),
-        "add_duration_to_datetime" => dateTimeTools.AddDurationToDateTime(
-            RequireString(input, "datetime_str"),
-            GetDouble(input, "duration") ?? 0,
-            GetString(input, "unit") ?? "days",
-            GetString(input, "input_format") ?? DateTimeTools.DefaultInputFormat),
-        "set_reminder" => reminderTools.SetReminder(
-            RequireString(input, "content"),
-            RequireString(input, "timestamp")),
-        _ => throw new ArgumentException($"Ismeretlen eszköz: {toolUse.Name}"),
-    });
+        Model = Model,
+        MaxTokens = 16000,
+        Messages = [new UserMessageParam { Content = Prompt }],
+        Tools = [tool],
+    };
+
+    Stopwatch clock = Stopwatch.StartNew();
+    double? toolStartMs = null;
+    List<(double Ms, string Json)> chunks = [];
+    StringBuilder json = new();
+    string? stopReason = null;
+
+    // A C# SDK-ban nincs a Python-féle „snapshot”: a partial_json darabokat magunk fűzzük össze.
+    await foreach (RawMessageStreamEvent streamEvent in client.Messages.CreateStreaming(parameters))
+    {
+        if (streamEvent.TryPickStart(out var start))
+            totalInput += start.Message.Usage.InputTokens;
+        else if (streamEvent.TryPickContentBlockStart(out var blockStart) && blockStart.ContentBlock.TryPickToolUse(out _))
+            toolStartMs = clock.Elapsed.TotalMilliseconds;
+        else if (streamEvent.TryPickContentBlockDelta(out var delta) && delta.Delta.TryPickInputJson(out var inputJson))
+        {
+            chunks.Add((clock.Elapsed.TotalMilliseconds, inputJson.PartialJson));
+            json.Append(inputJson.PartialJson);
+        }
+        else if (streamEvent.TryPickDelta(out var messageDelta))
+        {
+            stopReason = messageDelta.Delta.StopReason?.ToString();
+            totalOutput += messageDelta.Usage.OutputTokens;
+        }
+    }
+
+    double totalMs = clock.Elapsed.TotalMilliseconds;
+
+    if (toolStartMs is null || chunks.Count == 0)
+    {
+        Console.WriteLine($"Nem jött eszközhívás (StopReason: {stopReason}).");
+        return;
+    }
+
+    double firstChunkMs = chunks[0].Ms;
+    Console.WriteLine($"tool_use blokk kezdete: {toolStartMs:F0} ms, első JSON-darab: {firstChunkMs:F0} ms (várakozás: {firstChunkMs - toolStartMs:F0} ms), utolsó: {chunks[^1].Ms:F0} ms, a stream vége: {totalMs:F0} ms");
+    Console.WriteLine($"{chunks.Count} darab, {json.Length} karakter, StopReason: {stopReason}");
+
+    // A közel egyszerre érkező darabokat löketekbe vonjuk össze: így látszik a pufferelés.
+    // Az üres kezdő darabot (a tool_use blokk nyitása) kihagyjuk.
+    List<(double Start, double End, int Count, string Text)> bursts = [];
+    foreach ((double ms, string text) in chunks.Where(c => c.Json.Length > 0))
+    {
+        if (bursts.Count > 0 && ms - bursts[^1].End < BurstGapMs)
+            bursts[^1] = (bursts[^1].Start, ms, bursts[^1].Count + 1, bursts[^1].Text + text);
+        else
+            bursts.Add((ms, ms, 1, text));
+    }
+
+    Console.WriteLine($"{bursts.Count} löket ({BurstGapMs:F0} ms-nál nagyobb szünet választja el őket):");
+    foreach (var (startMs, endMs, count, text) in bursts.Take(12))
+        Console.WriteLine($"   {startMs,6:F0}–{endMs,6:F0} ms ({endMs - startMs,5:F0} ms)  {count,3} darab  {text.Length,4} kar  {Preview(text)}");
+    if (bursts.Count > 12)
+        Console.WriteLine($"   … még {bursts.Count - 12} löket");
+
+    // Validálás nélkül (eager) érvénytelen JSON is jöhet: szigorúan dolgozzuk fel, és a sémát is ellenőrizzük.
+    try
+    {
+        using JsonDocument document = JsonDocument.Parse(json.ToString());
+        Console.WriteLine($"JSON: érvényes; séma: {ValidateArticle(document.RootElement)}");
+    }
+    catch (JsonException ex)
+    {
+        Console.WriteLine($"JSON: ÉRVÉNYTELEN ({ex.Message}) – az eszközt nem futtatnánk, a hibát visszaküldenénk a modellnek.");
+    }
 }
 
-// A JSON-paraméterek kiolvasása; C#-ban nincs **kwargs. A hiányzó kötelező paraméter hibaként megy a modellnek.
-static string? GetString(IReadOnlyDictionary<string, JsonElement> input, string name) =>
-    input.TryGetValue(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
-
-static string RequireString(IReadOnlyDictionary<string, JsonElement> input, string name) =>
-    GetString(input, name) ?? throw new ArgumentException($"Hiányzó vagy nem szöveges kötelező paraméter: {name}.");
-
-static double? GetDouble(IReadOnlyDictionary<string, JsonElement> input, string name) =>
-    input.TryGetValue(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number ? value.GetDouble() : null;
-
-// Az előzmény egy üzenetének rövid leírása: szerep és a blokkok típusa.
-static string Describe(MessageParam message)
+// A save_article bemenetének ellenőrzése kódból, a modell által megadott szószámmal együtt.
+static string ValidateArticle(JsonElement root)
 {
-    string role = message.TryPickUser(out _) ? "user" : "assistant";
-    if (message.Content.TryPickString(out _))
-        return $"{role}: text";
-    message.Content.TryPickContentBlockParams(out IReadOnlyList<ContentBlockParam>? blocks);
-    return $"{role}: {string.Join("+", blocks!.Select(b => b.Value switch
-    {
-        TextBlockParam => "text",
-        ThinkingBlockParam => "thinking",
-        RedactedThinkingBlockParam => "redacted_thinking",
-        ToolUseBlockParam => "tool_use",
-        ToolResultBlockParam => "tool_result",
-        _ => "?",
-    }))}";
+    if (!root.TryGetProperty("abstract", out JsonElement abstractElement) || abstractElement.ValueKind != JsonValueKind.String)
+        return "HIBA: hiányzik vagy nem szöveg az abstract";
+    if (!root.TryGetProperty("meta", out JsonElement meta) || meta.ValueKind != JsonValueKind.Object)
+        return "HIBA: hiányzik vagy nem objektum a meta";
+    if (!meta.TryGetProperty("word_count", out JsonElement wordCount) || !wordCount.TryGetInt32(out int claimed))
+        return $"HIBA: a meta.word_count nem egész szám ({(meta.TryGetProperty("word_count", out JsonElement w) ? w.GetRawText() : "hiányzik")})";
+    if (!meta.TryGetProperty("review", out JsonElement review) || review.ValueKind != JsonValueKind.String)
+        return "HIBA: hiányzik vagy nem szöveg a meta.review";
+
+    int actual = Regex.Matches(abstractElement.GetString()!, @"\S+").Count;
+    return $"rendben; word_count: {claimed} (a modell szerint), {actual} (valójában)";
+}
+
+static string Preview(string text)
+{
+    string oneLine = text.ReplaceLineEndings(" ");
+    return oneLine.Length <= 60 ? oneLine : oneLine[..30] + " … " + oneLine[^25..];
 }
