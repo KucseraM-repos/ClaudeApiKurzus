@@ -103,12 +103,12 @@ Az 5. fejezettől (33. lecke) a RAG építőkockái a `Rag/` mappában vannak. A
 | 35 | The full RAG flow | ✅ | [35](lessons/35-the-full-rag-flow.md) |
 | 36 | Implementing the RAG flow | ✅ | [36](lessons/36-implementing-the-rag-flow.md) |
 | 37 | BM25 lexical search | ✅ | [37](lessons/37-bm25-lexical-search.md) |
-| 38 | A Multi-Index RAG pipeline | ⏳ | |
+| 38 | A Multi-Index RAG pipeline | ✅ | [38](lessons/38-a-multi-index-rag-pipeline.md) |
 
 ### 6. Features of Claude
 | # | Lecke | Állapot | Jegyzet |
 |---|---|---|---|
-| 39 | Extended thinking | | |
+| 39 | Extended thinking | ⏳ | |
 | 40 | Image support | | |
 | 41 | PDF support | | |
 | 42 | Citations | | |
