@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Helyi titkok (API-kulcsok): soha ne kerüljenek a repóba
+appsettings.Local.json

@@ -11,7 +11,8 @@
 | Nyelv / futtatás | Jupyter notebook | .NET 10 console app |
 | SDK | `anthropic<1` (régi, rögzített verzió) | `Anthropic` NuGet 13.9.0 (hivatalos C# SDK) |
 | Modell | `claude-haiku-4-5` | `claude-haiku-5-5` (olcsó kísérletezéshez; a `claude-opus-5-5` a „komoly” modell) |
-| API-kulcs | `.env` fájl + `python-dotenv` | `ANTHROPIC_API_KEY` felhasználói környezeti változó (`setx`) |
+| API-kulcs | `.env` fájl + `python-dotenv` | `ANTHROPIC_API_KEY` felhasználói környezeti változó (`setx`); a 34. leckétől a többi kulcs (VoyageAI) a gitignore-olt `appsettings.Local.json`-ban |
+| Embedding (5. fejezet) | `voyageai` csomag, `voyage-3-large` | VoyageAI REST API `HttpClient`-tel, `voyage-4-large` |
 
 A Microsoft.Extensions.AI-s (`IChatClient`) változat később jöhet. Most a natív SDK-t tanulom, mert az mutatja meg pontosan, mi megy át a dróton.
 
@@ -98,8 +99,8 @@ Az 5. fejezettől (33. lecke) a RAG építőkockái a `Rag/` mappában vannak. A
 |---|---|---|---|
 | 32 | Introducing Retrieval Augmented Generation | ✅ | [32](lessons/32-introducing-retrieval-augmented-generation.md) |
 | 33 | Text chunking strategies | ✅ | [33](lessons/33-text-chunking-strategies.md) |
-| 34 | Text embeddings | ⏳ | |
-| 35 | The full RAG flow | | |
+| 34 | Text embeddings | ✅ | [34](lessons/34-text-embeddings.md) |
+| 35 | The full RAG flow | ⏳ | |
 | 36 | Implementing the RAG flow | | |
 | 37 | BM25 lexical search | | |
 | 38 | A Multi-Index RAG pipeline | | |
