@@ -100,8 +100,8 @@ Az 5. fejezettől (33. lecke) a RAG építőkockái a `Rag/` mappában vannak. A
 | 32 | Introducing Retrieval Augmented Generation | ✅ | [32](lessons/32-introducing-retrieval-augmented-generation.md) |
 | 33 | Text chunking strategies | ✅ | [33](lessons/33-text-chunking-strategies.md) |
 | 34 | Text embeddings | ✅ | [34](lessons/34-text-embeddings.md) |
-| 35 | The full RAG flow | ⏳ | |
-| 36 | Implementing the RAG flow | | |
+| 35 | The full RAG flow | ✅ | [35](lessons/35-the-full-rag-flow.md) |
+| 36 | Implementing the RAG flow | ⏳ | |
 | 37 | BM25 lexical search | | |
 | 38 | A Multi-Index RAG pipeline | | |
 

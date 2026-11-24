@@ -19,6 +19,19 @@ public static class VectorMath
         return sum;
     }
 
+    /// <summary>Egységnyi hosszúra skálázott másolat (normalizálás); a Voyage ezt már elvégzi az embeddingeken.</summary>
+    public static float[] Normalize(ReadOnlySpan<float> vector)
+    {
+        double norm = Norm(vector);
+        float[] result = new float[vector.Length];
+        for (int i = 0; i < vector.Length; i++)
+            result[i] = (float)(vector[i] / norm);
+        return result;
+    }
+
+    /// <summary>Koszinusz-távolság: 1 − koszinusz-hasonlóság; 0 = azonos, nagyobb = kevésbé hasonló.</summary>
+    public static double CosineDistance(ReadOnlySpan<float> a, ReadOnlySpan<float> b) => 1 - CosineSimilarity(a, b);
+
     /// <summary>Koszinusz-hasonlóság: 1 = azonos irány (azonos jelentés), 0 = független, −1 = ellentétes.</summary>
     public static double CosineSimilarity(ReadOnlySpan<float> a, ReadOnlySpan<float> b) =>
         Dot(a, b) / (Norm(a) * Norm(b));

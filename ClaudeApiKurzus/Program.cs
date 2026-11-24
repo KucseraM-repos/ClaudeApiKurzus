@@ -3,72 +3,65 @@ using System.Text;
 using ClaudeApiKurzus;
 using ClaudeApiKurzus.Rag;
 
-// 34. lecke: Text embeddings – szöveg → számvektor a VoyageAI-jal.
-// A lecke csak egy embedding előállításáig jut; itt megnézzük, milyen is egy embedding (hossz, értéktartomány,
-// normáltság, determinizmus, kisebb dimenzió), és egy előzetes a 35. leckéhez: melyik szakasz „hasonlít” egy kérdésre.
+// 35. lecke: The full RAG flow – a teljes folyamat egy elképzelt, kétdimenziós embeddinggel.
+// A. A lecke számpéldája újraszámolva (normalizálás, koszinusz-hasonlóság és -távolság).
+// B. Ugyanaz a két „csapdás” mondat a valódi voyage-4-large modellel: becsapja-e a „bug” és az „infection vectors”?
 
 Console.OutputEncoding = Encoding.UTF8;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
-// Az API-kulcs az appsettings.Local.json-ból jön (gitignore), lásd AppSettings.
+// --- A. Az elképzelt modell: [mennyire orvosi, mennyire szoftveres] ---
+float[] medical = [0.97f, 0.34f];
+float[] software = [0.30f, 0.97f];
+float[] query = [0.10f, 0.89f];
+
+Console.WriteLine("A. A lecke kétdimenziós példája");
+foreach ((string name, float[] raw) in new[] { ("Medical", medical), ("Software", software), ("Kérdés", query) })
+    Console.WriteLine($"   {name,-9} {Format(raw)} → normalizálva {Format(VectorMath.Normalize(raw), "0.000")}");
+
+Console.WriteLine($"   {"",-9} {"hasonlóság",11} {"távolság",9}   (a lecke szerint)");
+Console.WriteLine($"   {"Software",-9} {VectorMath.CosineSimilarity(query, software),11:0.000} {VectorMath.CosineDistance(query, software),9:0.000}   0.983");
+Console.WriteLine($"   {"Medical",-9} {VectorMath.CosineSimilarity(query, medical),11:0.000} {VectorMath.CosineDistance(query, medical),9:0.000}   0.398");
+
+// Milyen kérdésvektor adná a lecke 0.398-as értékét? A szög szerint visszafejtve.
+double angleMedical = Math.Atan2(medical[1], medical[0]);
+double angleForLesson = angleMedical + Math.Acos(0.398);
+Console.WriteLine($"   A 0.398-hoz a kérdésnek {angleForLesson * 180 / Math.PI:0.0}°-os irány kellene; a [0.112, 0.993] iránya {Math.Atan2(query[1], query[0]) * 180 / Math.PI:0.0}°.");
+Console.WriteLine();
+
+// --- B. Ugyanez valódi embeddinggel ---
 using VoyageEmbeddingClient voyage = VoyageEmbeddingClient.FromConfiguration(AppSettings.Load(), log: message => Console.WriteLine($"   [{message}]"));
 
-string report = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "report.md")).ReplaceLineEndings("\n");
-List<string> sections = TextChunker.ChunkBySection(report);
-string sample = sections.First(s => s.StartsWith("## Section 2"));
-
-// 1. A lecke generate_embedding függvénye egy szövegdarabon.
-float[] embedding = await voyage.GenerateEmbeddingAsync(sample);
-Console.WriteLine($"1. Embedding ({VoyageEmbeddingClient.DefaultModel}, input_type=query) a „Section 2” szakaszra ({sample.Length} kar):");
-Console.WriteLine($"   dimenzió: {embedding.Length}");
-Console.WriteLine($"   első 8 szám: [{string.Join(", ", embedding.Take(8).Select(x => x.ToString("0.0000")))}, …]");
-Console.WriteLine($"   tartomány: {embedding.Min():0.0000} … {embedding.Max():0.0000}, átlagos |érték|: {embedding.Average(Math.Abs):0.0000}");
-Console.WriteLine($"   hossz (L2-norma): {VectorMath.Norm(embedding):0.000000}");
-Console.WriteLine();
-
-// 2. Ugyanaz kisebb dimenzióval: a Voyage 4 modelljei 256/512/1024/2048 dimenziót tudnak.
-float[] small = await voyage.GenerateEmbeddingAsync(sample, outputDimension: 256);
-Console.WriteLine("2. Ugyanez output_dimension=256-tal:");
-Console.WriteLine($"   dimenzió: {small.Length}, hossz: {VectorMath.Norm(small):0.000000}");
-Console.WriteLine($"   koszinusz a 1024-es vektor első 256 elemével: {VectorMath.CosineSimilarity(embedding.AsSpan(0, 256), small):0.000000}");
-Console.WriteLine();
-
-// 3. Determinizmus: ugyanaz a kérés még egyszer.
-float[] again = await voyage.GenerateEmbeddingAsync(sample);
-int differing = embedding.Zip(again).Count(pair => pair.First != pair.Second);
-Console.WriteLine($"3. Ugyanaz a kérés újra: koszinusz {VectorMath.CosineSimilarity(embedding, again):0.000000}, eltérő elemek: {differing} / {embedding.Length}");
-Console.WriteLine();
-
-// 4. Előzetes a 35. leckéhez: a szakaszok document, a kérdések query típusú embeddingje, koszinusz szerint rendezve.
-float[][] sectionEmbeddings = await voyage.EmbedAsync(sections, inputType: "document");
+string[] chunks =
+[
+    "## Section 1: Medical Research\nThis year saw significant strides in our understanding of XDR-47, a 'bug' we have not seen before.",
+    "## Section 2: Software Engineering\nThis division dedicated significant effort to studying various infection vectors in our distributed systems",
+];
 string[] questions =
 [
+    "I'm curious about the company. In particular, what did the software engineering dept do this year?",
     "How many bugs did engineers fix this year?",
-    "Hány hibát javítottak a mérnökök idén?",
-    "What did the team learn about the rare neurodegenerative syndrome?",
+    "What new bug did the researchers discover?",
 ];
+
+float[][] chunkEmbeddings = await voyage.EmbedAsync(chunks, inputType: "document");
 float[][] questionEmbeddings = await voyage.EmbedAsync(questions, inputType: "query");
 
-Console.WriteLine($"4. Kérdés → a {sections.Count} szakasz közül a 3 leghasonlóbb (koszinusz):");
+Console.WriteLine($"B. Valódi embedding ({VoyageEmbeddingClient.DefaultModel}, {chunkEmbeddings[0].Length} dimenzió)");
+Console.WriteLine($"   {"Kérdés",-62} {"Medical",8} {"Software",9}  győztes");
 for (int q = 0; q < questions.Length; q++)
 {
-    Console.WriteLine($"   > {questions[q]}");
-    var ranked = sections
-        .Select((section, i) => (Title: Title(section), Score: VectorMath.CosineSimilarity(questionEmbeddings[q], sectionEmbeddings[i])))
-        .OrderByDescending(r => r.Score)
-        .ToList();
-    foreach (var (title, score) in ranked.Take(3))
-        Console.WriteLine($"     {score:0.000}  {title}");
-    Console.WriteLine($"     (a legkevésbé hasonló: {ranked[^1].Score:0.000}  {ranked[^1].Title})");
+    double toMedical = VectorMath.CosineSimilarity(questionEmbeddings[q], chunkEmbeddings[0]);
+    double toSoftware = VectorMath.CosineSimilarity(questionEmbeddings[q], chunkEmbeddings[1]);
+    string winner = toSoftware > toMedical ? "Software" : "Medical";
+    Console.WriteLine($"   {Shorten(questions[q], 62),-62} {toMedical,8:0.000} {toSoftware,9:0.000}  {winner} (különbség {Math.Abs(toSoftware - toMedical):0.000})");
 }
+Console.WriteLine($"   A két szakasz egymáshoz: {VectorMath.CosineSimilarity(chunkEmbeddings[0], chunkEmbeddings[1]):0.000}");
 Console.WriteLine();
-
-Console.WriteLine($"Voyage-tokenek összesen: {voyage.TotalTokens} (a {VoyageEmbeddingClient.DefaultModel} első 200 millió tokenje ingyenes)");
+Console.WriteLine($"Voyage-tokenek: {voyage.TotalTokens}");
 
 Console.ReadLine();
 
-static string Title(string section)
-{
-    string firstLine = section.Split('\n')[0].TrimStart('#', ' ').Replace("**", "");
-    return firstLine.Length <= 70 ? firstLine : firstLine[..70] + "…";
-}
+static string Format(float[] vector, string format = "0.00") => $"[{string.Join(", ", vector.Select(x => x.ToString(format)))}]";
+
+static string Shorten(string text, int max) => text.Length <= max ? text : text[..(max - 1)] + "…";
