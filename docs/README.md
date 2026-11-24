@@ -29,6 +29,8 @@ A 3. fejezettől (15. lecke) a ClaudeApiKurzus két részből áll: az újrahasz
 
 A 4. fejezettől (22. lecke) az eszközfüggvények a `Tools/` mappában vannak, a `Program.cs` a 4. fejezet leckéit futtatja; a 3. fejezet evaluátora változatlanul megmaradt.
 
+Az 5. fejezettől (33. lecke) a RAG építőkockái a `Rag/` mappában vannak. A mintadokumentum a kurzus `report.md`-je (a lecke `report.zip` letöltéséből), a projekt a kimeneti mappába másolja.
+
 ## Környezet és ismert eltérések
 
 - **Smart App Control:** a gépemen bekapcsolt Windows Smart App Control időnként letiltja a saját fordítású DLL-t (`FileLoadException`, 0x800711C7). A döntése fordításonként (hash-enként) gyakorlatilag kiszámíthatatlan. A csproj-ban lévő `PathMap` sem véd ellene. Ha előjön: apró forrásmódosítás, majd újrafordítás (a sima Rebuild ugyanazt a hash-t adja). Tartós megoldás a SAC kikapcsolása. Részletek: [03](lessons/03-making-a-request.md), [08](lessons/08-structured-data.md). A 25. leckénél már az alkalmazás exe-jét és a NuGet-csomag aláíratlan `Anthropic.dll`-jét is letiltotta, ezen az újrafordítás sem segített. **2026-11-23 óta a SAC ki van kapcsolva** ([25](lessons/25-sending-tool-results.md)).
@@ -95,8 +97,8 @@ A 4. fejezettől (22. lecke) az eszközfüggvények a `Tools/` mappában vannak,
 | # | Lecke | Állapot | Jegyzet |
 |---|---|---|---|
 | 32 | Introducing Retrieval Augmented Generation | ✅ | [32](lessons/32-introducing-retrieval-augmented-generation.md) |
-| 33 | Text chunking strategies | ⏳ | |
-| 34 | Text embeddings | | |
+| 33 | Text chunking strategies | ✅ | [33](lessons/33-text-chunking-strategies.md) |
+| 34 | Text embeddings | ⏳ | |
 | 35 | The full RAG flow | | |
 | 36 | Implementing the RAG flow | | |
 | 37 | BM25 lexical search | | |

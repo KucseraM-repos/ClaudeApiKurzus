@@ -14,4 +14,9 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Az 5. fejezet (RAG) mintadokumentuma, a kurzus report.zip letöltéséből -->
+    <None Include="report.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
