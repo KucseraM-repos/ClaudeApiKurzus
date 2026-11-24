@@ -1,67 +1,92 @@
 ﻿using System.Globalization;
 using System.Text;
+using Anthropic;
+using Anthropic.Models.Messages;
 using ClaudeApiKurzus;
+using ClaudeApiKurzus.Claude;
 using ClaudeApiKurzus.Rag;
 
-// 35. lecke: The full RAG flow – a teljes folyamat egy elképzelt, kétdimenziós embeddinggel.
-// A. A lecke számpéldája újraszámolva (normalizálás, koszinusz-hasonlóság és -távolság).
-// B. Ugyanaz a két „csapdás” mondat a valódi voyage-4-large modellel: becsapja-e a „bug” és az „infection vectors”?
+// 36. lecke: Implementing the RAG flow – darabolás, embedding, vektortár, keresés.
+// A lecke az 5. lépésnél (keresés) megáll; itt a 6. lépés (prompt + Claude válasza, 35. lecke) is megvan,
+// hogy a teljes folyamat végigfusson. Plusz egy összevetés: a lecke a darabokat is "query" típussal ágyazza be.
 
 Console.OutputEncoding = Encoding.UTF8;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
-// --- A. Az elképzelt modell: [mennyire orvosi, mennyire szoftveres] ---
-float[] medical = [0.97f, 0.34f];
-float[] software = [0.30f, 0.97f];
-float[] query = [0.10f, 0.89f];
+using VoyageEmbeddingClient voyage = VoyageEmbeddingClient.FromConfiguration(AppSettings.Load(), log: message => Console.WriteLine($"   [{message}]"));
+ClaudeChat chat = new(new AnthropicClient());
 
-Console.WriteLine("A. A lecke kétdimenziós példája");
-foreach ((string name, float[] raw) in new[] { ("Medical", medical), ("Software", software), ("Kérdés", query) })
-    Console.WriteLine($"   {name,-9} {Format(raw)} → normalizálva {Format(VectorMath.Normalize(raw), "0.000")}");
+// 1. Darabolás szakaszonként.
+string report = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "report.md")).ReplaceLineEndings("\n");
+List<string> chunks = TextChunker.ChunkBySection(report);
+Console.WriteLine($"1. {chunks.Count} darab; a lecke próbája, chunks[2]: „{Title(chunks[2])}”");
 
-Console.WriteLine($"   {"",-9} {"hasonlóság",11} {"távolság",9}   (a lecke szerint)");
-Console.WriteLine($"   {"Software",-9} {VectorMath.CosineSimilarity(query, software),11:0.000} {VectorMath.CosineDistance(query, software),9:0.000}   0.983");
-Console.WriteLine($"   {"Medical",-9} {VectorMath.CosineSimilarity(query, medical),11:0.000} {VectorMath.CosineDistance(query, medical),9:0.000}   0.398");
+// 2. Embedding az összes darabra egy kérésben, "document" típussal.
+float[][] embeddings = await voyage.EmbedAsync(chunks, inputType: "document");
+Console.WriteLine($"2. {embeddings.Length} embedding, {embeddings[0].Length} dimenzió");
 
-// Milyen kérdésvektor adná a lecke 0.398-as értékét? A szög szerint visszafejtve.
-double angleMedical = Math.Atan2(medical[1], medical[0]);
-double angleForLesson = angleMedical + Math.Acos(0.398);
-Console.WriteLine($"   A 0.398-hoz a kérdésnek {angleForLesson * 180 / Math.PI:0.0}°-os irány kellene; a [0.112, 0.993] iránya {Math.Atan2(query[1], query[0]) * 180 / Math.PI:0.0}°.");
+// 3. Vektortár: az embedding mellé a darab szövege is bekerül.
+VectorIndex<ReportChunk> store = new();
+for (int i = 0; i < chunks.Count; i++)
+    store.AddVector(embeddings[i], new ReportChunk(i, Title(chunks[i]), chunks[i]));
+Console.WriteLine($"3. A vektortárban {store.Count} elem");
+
+// Összevetésnek a lecke változata: a Python generate_embedding alapértelmezett input_type-ja "query", a darabokra is.
+float[][] queryTypeEmbeddings = await voyage.EmbedAsync(chunks, inputType: "query");
+VectorIndex<ReportChunk> lessonStore = new();
+for (int i = 0; i < chunks.Count; i++)
+    lessonStore.AddVector(queryTypeEmbeddings[i], new ReportChunk(i, Title(chunks[i]), chunks[i]));
 Console.WriteLine();
 
-// --- B. Ugyanez valódi embeddinggel ---
-using VoyageEmbeddingClient voyage = VoyageEmbeddingClient.FromConfiguration(AppSettings.Load(), log: message => Console.WriteLine($"   [{message}]"));
-
-string[] chunks =
-[
-    "## Section 1: Medical Research\nThis year saw significant strides in our understanding of XDR-47, a 'bug' we have not seen before.",
-    "## Section 2: Software Engineering\nThis division dedicated significant effort to studying various infection vectors in our distributed systems",
-];
+// 4–5. A kérdések embeddingje és a keresés.
 string[] questions =
 [
-    "I'm curious about the company. In particular, what did the software engineering dept do this year?",
-    "How many bugs did engineers fix this year?",
-    "What new bug did the researchers discover?",
+    "What did the software engineering dept do last year?",   // a lecke kérdése
+    "How many bugs did engineers fix this year?",             // a 35. lecke végső promptjának kérdése
+    "Mi történt az INC-2023-Q4-011 incidenssel?",              // pontos azonosító, magyarul
 ];
-
-float[][] chunkEmbeddings = await voyage.EmbedAsync(chunks, inputType: "document");
 float[][] questionEmbeddings = await voyage.EmbedAsync(questions, inputType: "query");
 
-Console.WriteLine($"B. Valódi embedding ({VoyageEmbeddingClient.DefaultModel}, {chunkEmbeddings[0].Length} dimenzió)");
-Console.WriteLine($"   {"Kérdés",-62} {"Medical",8} {"Software",9}  győztes");
 for (int q = 0; q < questions.Length; q++)
 {
-    double toMedical = VectorMath.CosineSimilarity(questionEmbeddings[q], chunkEmbeddings[0]);
-    double toSoftware = VectorMath.CosineSimilarity(questionEmbeddings[q], chunkEmbeddings[1]);
-    string winner = toSoftware > toMedical ? "Software" : "Medical";
-    Console.WriteLine($"   {Shorten(questions[q], 62),-62} {toMedical,8:0.000} {toSoftware,9:0.000}  {winner} (különbség {Math.Abs(toSoftware - toMedical):0.000})");
+    Console.WriteLine($"> {questions[q]}");
+    List<(ReportChunk Document, double Distance)> results = store.Search(questionEmbeddings[q], 3);
+    List<(ReportChunk Document, double Distance)> lessonResults = lessonStore.Search(questionEmbeddings[q], 3);
+
+    Console.WriteLine("   4–5. A 3 legközelebbi darab (koszinusz-távolság)   | a lecke módján (darabok is query típussal)");
+    for (int r = 0; r < results.Count; r++)
+        Console.WriteLine($"     {results[r].Distance:0.000}  {Shorten(results[r].Document.Title, 42),-42} | {lessonResults[r].Distance:0.000}  {Shorten(lessonResults[r].Document.Title, 42)}");
+
+    // 6. A végső prompt a 35. lecke formájában, a 3 legjobb darabbal.
+    string context = string.Join("\n\n", results.Select(r => r.Document.Content));
+    string prompt = $"""
+        Válaszolj a felhasználó kérdésére a jelentés alábbi részletei alapján, magyarul, legfeljebb 3 mondatban.
+        Ha a részletek nem tartalmazzák a választ, ezt mondd ki, és ne találj ki adatot.
+
+        <user_question>
+        {questions[q]}
+        </user_question>
+
+        <report>
+        {context}
+        </report>
+        """;
+
+    List<MessageParam> messages = [];
+    ClaudeChat.AddUserMessage(messages, prompt);
+    ChatResponse answer = await chat.SendAsync(messages);
+    Console.WriteLine($"   6. Claude: {answer.Text.ReplaceLineEndings(" ")}");
+    Console.WriteLine();
 }
-Console.WriteLine($"   A két szakasz egymáshoz: {VectorMath.CosineSimilarity(chunkEmbeddings[0], chunkEmbeddings[1]):0.000}");
-Console.WriteLine();
-Console.WriteLine($"Voyage-tokenek: {voyage.TotalTokens}");
+
+decimal claudeCost = chat.InputTokens * 0.10m / 1_000_000 + chat.OutputTokens * 0.50m / 1_000_000;
+Console.WriteLine($"Voyage: {voyage.TotalTokens} token (ingyenes keret); Claude: {chat.InputTokens} input / {chat.OutputTokens} output token, {claudeCost * 100:0.00} cent");
 
 Console.ReadLine();
 
-static string Format(float[] vector, string format = "0.00") => $"[{string.Join(", ", vector.Select(x => x.ToString(format)))}]";
+static string Title(string chunk) => chunk.Split('\n')[0].TrimStart('#', ' ').Replace("**", "");
 
 static string Shorten(string text, int max) => text.Length <= max ? text : text[..(max - 1)] + "…";
+
+/// <summary>A vektortár dokumentuma: a darab sorszáma, címe és teljes szövege.</summary>
+record ReportChunk(int Index, string Title, string Content);
