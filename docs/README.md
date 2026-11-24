@@ -102,8 +102,8 @@ Az 5. fejezettől (33. lecke) a RAG építőkockái a `Rag/` mappában vannak. A
 | 34 | Text embeddings | ✅ | [34](lessons/34-text-embeddings.md) |
 | 35 | The full RAG flow | ✅ | [35](lessons/35-the-full-rag-flow.md) |
 | 36 | Implementing the RAG flow | ✅ | [36](lessons/36-implementing-the-rag-flow.md) |
-| 37 | BM25 lexical search | ⏳ | |
-| 38 | A Multi-Index RAG pipeline | | |
+| 37 | BM25 lexical search | ✅ | [37](lessons/37-bm25-lexical-search.md) |
+| 38 | A Multi-Index RAG pipeline | ⏳ | |
 
 ### 6. Features of Claude
 | # | Lecke | Állapot | Jegyzet |
