@@ -108,8 +108,8 @@ Az 5. fejezettől (33. lecke) a RAG építőkockái a `Rag/` mappában vannak. A
 ### 6. Features of Claude
 | # | Lecke | Állapot | Jegyzet |
 |---|---|---|---|
-| 39 | Extended thinking | ⏳ | |
-| 40 | Image support | | |
+| 39 | Extended thinking | ✅ | [39](lessons/39-extended-thinking.md) |
+| 40 | Image support | ⏳ | |
 | 41 | PDF support | | |
 | 42 | Citations | | |
 | 43 | Prompt caching | | |

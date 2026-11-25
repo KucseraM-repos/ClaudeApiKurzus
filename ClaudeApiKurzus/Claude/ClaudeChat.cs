@@ -66,11 +66,19 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
     /// asszisztensüzenetként a listához fűzi. A teljes <see cref="Message"/>-et adja vissza, mert a hívónak
     /// a <see cref="Message.StopReason"/> és a <see cref="ToolUseBlock"/>-ok is kellenek.
     /// </summary>
+    /// <param name="thinking">
+    /// Gondolkodási beállítás (39. lecke): <see cref="ThinkingConfigAdaptive"/> (a Haiku 5.5 alapértelmezése, opcionálisan
+    /// <c>Display = Display.Summarized</c>-dal, hogy a gondolkodás összefoglalója is látszódjon) vagy
+    /// <see cref="ThinkingConfigDisabled"/>. A régi <c>budget_tokens</c> a Haiku 5.5-ön 400-as hibát ad.
+    /// </param>
+    /// <param name="effort">A gondolkodás és a válasz mélysége (low … max); a Haiku 5.5 alapértelmezése a medium.</param>
     public async Task<Message> CreateAsync(
         List<MessageParam> messages,
         IReadOnlyList<ToolUnion>? tools = null,
         string? system = null,
-        int maxTokens = 16000)
+        int maxTokens = 16000,
+        ThinkingConfigParam? thinking = null,
+        Effort? effort = null)
     {
         MessageCreateParams parameters = new()
         {
@@ -83,6 +91,10 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
             parameters = parameters with { Tools = tools.ToList() };
         if (system is not null)
             parameters = parameters with { System = system };
+        if (thinking is not null)
+            parameters = parameters with { Thinking = thinking };
+        if (effort is { } effortValue)
+            parameters = parameters with { OutputConfig = new OutputConfig { Effort = effortValue } };
 
         Message message = await client.Messages.Create(parameters);
         Interlocked.Add(ref _inputTokens, message.Usage.InputTokens);
