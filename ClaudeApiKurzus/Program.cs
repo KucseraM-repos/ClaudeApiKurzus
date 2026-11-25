@@ -1,13 +1,16 @@
 ﻿using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using Anthropic;
 using Anthropic.Models.Messages;
 using ClaudeApiKurzus.Claude;
 
-// 41. lecke: PDF support – PDF-dokumentum küldése Claude-nak.
-// A. A lecke példája: a PDF összefoglalása egy mondatban.
-// B. Mennyibe kerül a PDF? Tokenszámlálás: PDF-blokk vs. ugyanannak a PDF-nek a kinyert szövege (pdftotext).
-// C. Mit lát Claude a PDF-ben? Kérdések szövegre, táblázatra, képre és szerkezetre – PDF-fel és csak szöveggel.
+// 42. lecke: Citations – forrásmegjelölés a dokumentumokból.
+// A. A lecke példája: PDF citations-szel, a válasz [n] jelölőkkel és lábjegyzetekkel (oldalszám + idézett szöveg).
+// B. Ugyanez sima szöveggel: karakterpozíciók, és gépi ellenőrzés, hogy a megadott szakasz tényleg az idézett szöveg-e.
+// C. Magyar kérdés az infobox adataira: milyen nyelvű az idézet, és honnan idéz?
+// D. Olyan kérdés, amire a dokumentumban nincs válasz: van-e idézet?
+// E. Mennyibe kerül a citations bekapcsolása? (tokenszámlálás)
 
 Console.OutputEncoding = Encoding.UTF8;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
@@ -18,45 +21,35 @@ const string Model = "claude-haiku-5-5";
 
 string pdfBase64 = Convert.ToBase64String(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "earth.pdf")));
 string pdfText = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "earth.txt"));
+string normalizedText = Normalize(pdfText);
 
-// --- A. A lecke példája ---
-Console.WriteLine("A. Összefoglalás egy mondatban (a lecke promptja)");
-Console.WriteLine("   " + await AskAsync(PdfBlock(), "Summarize the document in one sentence"));
-Console.WriteLine();
+const string AtmosphereQuestion = "How did Earth's atmosphere and oceans form?";
 
-// --- B. Tokenköltség ---
-Console.WriteLine("B. Tokenköltség (count_tokens: dokumentum + kérdés mínusz csak a kérdés)");
-long questionOnly = await CountAsync([new TextBlockParam { Text = "Summarize the document in one sentence" }]);
-long pdfTokens = await CountAsync([PdfBlock(), new TextBlockParam { Text = "Summarize the document in one sentence" }]) - questionOnly;
-long textTokens = await CountAsync([TextBlock(), new TextBlockParam { Text = "Summarize the document in one sentence" }]) - questionOnly;
-Console.WriteLine($"   PDF (4 oldal, {pdfBase64.Length / 1024} KB base64): {pdfTokens,6} token  ({pdfTokens / 4} token/oldal)");
-Console.WriteLine($"   Kinyert szöveg ({pdfText.Length} karakter):     {textTokens,6} token");
-Console.WriteLine($"   A különbség (az oldalképek ára):          {pdfTokens - textTokens,6} token  ({(pdfTokens - textTokens) / 4} token/oldal)");
-Console.WriteLine();
+// --- A. PDF ---
+Console.WriteLine($"A. PDF + citations: „{AtmosphereQuestion}”");
+await AskAndShowAsync(PdfBlock(citations: true), AtmosphereQuestion);
 
-// --- C. Kérdések ---
-// Minden kérdésre ismert a válasz a PDF-ből; a „Kulcs” alapján a program maga ellenőriz, ahol lehet.
-(string Kind, string Question, string[] Keys)[] questions =
-[
-    ("szöveg", "What percentage of Earth's crust is covered by the ocean?", ["70.8"]),
-    ("táblázat", "According to the infobox, what is Earth's mean radius?", ["6371", "6 371", "6,371"]),
-    ("táblázat", "According to the infobox, what percentage of the atmosphere by volume is argon?", ["0.934"]),
-    ("kép", "Which two astronomical symbols are shown for Earth in the infobox? Describe how each looks.", ["⊕", "♁", "cross"]),
-    ("kép", "What are the dominant colors of the illustration on the last page?", ["red", "orange"]),
-    ("szerkezet", "On which page of the document does the 'Natural history' section begin?", ["4", "four", "fourth"]),
-    ("nincs benne", "What is the population of Earth according to the document?", []),
-];
+// --- B. Sima szöveg ---
+Console.WriteLine($"B. Sima szöveg + citations: „{AtmosphereQuestion}”");
+await AskAndShowAsync(TextBlock(citations: true), AtmosphereQuestion);
 
-const string SystemPrompt = "Answer in one or two short sentences, using only the provided document. If the document does not contain the answer, say so.";
+// --- C. Magyar kérdés ---
+const string HungarianQuestion = "Mekkora a Föld átlagos sugara és a felszíni gravitációja, és mekkora része óceán?";
+Console.WriteLine($"C. PDF + citations, magyar kérdés: „{HungarianQuestion}”");
+await AskAndShowAsync(PdfBlock(citations: true), HungarianQuestion);
 
-Console.WriteLine("C. Kérdések a dokumentumról (PDF-blokk vs. csak a kinyert szöveg)");
-foreach ((string kind, string question, string[] keys) in questions)
+// --- D. Nincs a dokumentumban ---
+const string MissingQuestion = "What is the current human population of Earth?";
+Console.WriteLine($"D. PDF + citations, a dokumentumban nem szereplő adat: „{MissingQuestion}”");
+await AskAndShowAsync(PdfBlock(citations: true), MissingQuestion);
+
+// --- E. Tokenköltség ---
+Console.WriteLine("E. Tokenköltség (count_tokens, a teljes kérés)");
+foreach ((string name, Func<bool, DocumentBlockParam> block) in new (string, Func<bool, DocumentBlockParam>)[] { ("PDF", PdfBlock), ("sima szöveg", TextBlock) })
 {
-    string pdfAnswer = await AskAsync(PdfBlock(), question, SystemPrompt);
-    string textAnswer = await AskAsync(TextBlock(), question, SystemPrompt);
-    Console.WriteLine($"   [{kind}] {question}");
-    Console.WriteLine($"      PDF   {Check(pdfAnswer, keys)} {pdfAnswer}");
-    Console.WriteLine($"      szöveg {Check(textAnswer, keys)} {textAnswer}");
+    long off = await CountAsync(block(false));
+    long on = await CountAsync(block(true));
+    Console.WriteLine($"   {name,-12} citations nélkül {off,6}, citations-szel {on,6}  (+{on - off})");
 }
 Console.WriteLine();
 
@@ -65,26 +58,90 @@ Console.WriteLine($"Összesen: {chat.InputTokens} input / {chat.OutputTokens} ou
 
 Console.ReadLine();
 
-DocumentBlockParam PdfBlock() => new() { Source = new Base64PdfSource { Data = pdfBase64 } };
+DocumentBlockParam PdfBlock(bool citations) => new()
+{
+    Source = new Base64PdfSource { Data = pdfBase64 },
+    Title = "earth.pdf",
+    Citations = new CitationsConfigParam { Enabled = citations },
+};
 
-DocumentBlockParam TextBlock() => new() { Source = new PlainTextSource { Data = pdfText } };
+DocumentBlockParam TextBlock(bool citations) => new()
+{
+    Source = new PlainTextSource { Data = pdfText },
+    Title = "earth_article",
+    Citations = new CitationsConfigParam { Enabled = citations },
+};
 
-async Task<string> AskAsync(DocumentBlockParam document, string prompt, string? system = null)
+// A válasz kiírása „felhasználói felület” módra: a szöveg [n] jelölőkkel, alatta a lábjegyzetek.
+async Task AskAndShowAsync(DocumentBlockParam document, string question)
 {
     List<MessageParam> messages = [];
-    // A lecke sorrendje: előbb a dokumentum, utána a kérdés.
-    ClaudeChat.AddUserMessage(messages, [document, new TextBlockParam { Text = prompt }]);
-    Message response = await chat.CreateAsync(messages, system: system);
-    return ClaudeChat.TextFromMessage(response).ReplaceLineEndings(" ").Trim();
+    ClaudeChat.AddUserMessage(messages, [document, new TextBlockParam { Text = question }]);
+    Message response = await chat.CreateAsync(messages);
+
+    StringBuilder answer = new();
+    List<string> footnotes = [];
+    int textBlocks = 0, verified = 0;
+    foreach (ContentBlock block in response.Content)
+    {
+        if (!block.TryPickText(out TextBlock? text))
+            continue;
+        textBlocks++;
+        answer.Append(text.Text);
+        foreach (TextCitation citation in text.Citations ?? [])
+        {
+            (string where, string cited, bool ok) = Describe(citation);
+            if (ok)
+                verified++;
+            footnotes.Add($"[{footnotes.Count + 1}] {where}, {(ok ? "✓" : "✗")} „{Shorten(cited)}”");
+            answer.Append($"[{footnotes.Count}]");
+        }
+    }
+
+    Console.WriteLine("   " + answer.ToString().ReplaceLineEndings("\n   "));
+    foreach (string footnote in footnotes)
+        Console.WriteLine("      " + footnote);
+    Console.WriteLine($"   {textBlocks} szövegblokk, {footnotes.Count} idézet, ebből {verified} szó szerint megtalálható a dokumentumban");
+    Console.WriteLine();
 }
 
-async Task<long> CountAsync(List<ContentBlockParam> content) =>
+// Hol van az idézet, mi az idézett szöveg, és tényleg benne van-e a dokumentumban?
+(string Where, string Cited, bool Ok) Describe(TextCitation citation)
+{
+    if (citation.TryPickCitationPageLocation(out CitationPageLocation? page))
+    {
+        string pages = page.EndPageNumber - 1 > page.StartPageNumber
+            ? $"{page.StartPageNumber}–{page.EndPageNumber - 1}. oldal"
+            : $"{page.StartPageNumber}. oldal";
+        // A PDF-nél a pdftotext-tel kinyert szövegben keresem (a sortörések és szóközök normalizálva).
+        // Ha egyben nincs meg (a két szövegkinyerés más sorrendben olvashatja a hasábokat), soronként nézem.
+        bool whole = normalizedText.Contains(Normalize(page.CitedText));
+        string[] lines = page.CitedText.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        int found = lines.Count(line => normalizedText.Contains(Normalize(line)));
+        string match = whole ? "egyben" : $"soronként {found}/{lines.Length}";
+        return ($"#{page.DocumentIndex} {page.DocumentTitle}, {pages}, {page.CitedText.Length} kar., {match}", page.CitedText, whole);
+    }
+    if (citation.TryPickCitationCharLocation(out CitationCharLocation? chars))
+    {
+        // Sima szövegnél a karakterpozíció pontosan ellenőrizhető.
+        int start = (int)chars.StartCharIndex, end = (int)chars.EndCharIndex;
+        bool exact = end <= pdfText.Length && pdfText[start..end] == chars.CitedText;
+        return ($"#{chars.DocumentIndex} {chars.DocumentTitle}, {start}–{end}. karakter", chars.CitedText, exact);
+    }
+    return ("ismeretlen idézettípus", citation.ToString() ?? "", false);
+}
+
+async Task<long> CountAsync(DocumentBlockParam document) =>
     (await client.Messages.CountTokens(new MessageCountTokensParams
     {
         Model = Model,
-        Messages = [new UserMessageParam { Content = content }],
+        Messages = [new UserMessageParam { Content = new List<ContentBlockParam> { document, new TextBlockParam { Text = AtmosphereQuestion } } }],
     })).InputTokens;
 
-// ✓: a válasz tartalmazza valamelyik kulcsot; ✗: nem; ·: nincs gépi kulcs, kézzel értékelem.
-static string Check(string answer, string[] keys) =>
-    keys.Length == 0 ? "·" : keys.Any(k => answer.Contains(k, StringComparison.OrdinalIgnoreCase)) ? "✓" : "✗";
+static string Normalize(string text) => Regex.Replace(text, @"\s+", " ").Trim();
+
+static string Shorten(string text)
+{
+    string flat = Normalize(text);
+    return flat.Length <= 110 ? flat : flat[..107] + "...";
+}
