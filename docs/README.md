@@ -32,7 +32,7 @@ A 4. fejezettől (22. lecke) az eszközfüggvények a `Tools/` mappában vannak,
 
 Az 5. fejezettől (33. lecke) a RAG építőkockái a `Rag/` mappában vannak. A mintadokumentum a kurzus `report.md`-je (a lecke `report.zip` letöltéséből), a projekt a kimeneti mappába másolja.
 
-A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`images/`) és a 41. lecke PDF-je (`earth.pdf`, a forrásmegjelöléssel és a `pdftotext`-tel kinyert `earth.txt` szöveggel). A 45. leckétől a `ClaudeChat` kérésre gyorsítótáraz (`cache: true`: töréspont az utolsó eszközön és a rendszerprompton; `cacheMessages: true`: a legutolsó üzeneten is), és külön számolja a gyorsítótárba írt és onnan olvasott tokeneket.
+A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`images/`), a 46. lecke adatai (`streaming.csv`) és a 41. lecke PDF-je (`earth.pdf`, a forrásmegjelöléssel és a `pdftotext`-tel kinyert `earth.txt` szöveggel). A 45. leckétől a `ClaudeChat` kérésre gyorsítótáraz (`cache: true`: töréspont az utolsó eszközön és a rendszerprompton; `cacheMessages: true`: a legutolsó üzeneten is), és külön számolja a gyorsítótárba írt és onnan olvasott tokeneket.
 
 ## Környezet és ismert eltérések
 
@@ -117,7 +117,8 @@ A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`i
 | 43 | Prompt caching | ✅ | [43](lessons/43-prompt-caching.md) |
 | 44 | Rules of prompt caching | ✅ | [44](lessons/44-rules-of-prompt-caching.md) |
 | 45 | Prompt caching in action | ✅ | [45](lessons/45-prompt-caching-in-action.md) |
-| 46 | Code execution and the Files API | ⏳ | |
+| 46 | Code execution and the Files API | ✅ | [46](lessons/46-code-execution-and-the-files-api.md) |
+| – | Kvíz: Quiz on features of Claude | ⏳ | |
 
 ### 7. Model Context Protocol
 | # | Lecke | Állapot | Jegyzet |

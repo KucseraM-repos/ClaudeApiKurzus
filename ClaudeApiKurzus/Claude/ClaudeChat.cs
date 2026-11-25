@@ -313,6 +313,16 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
                 blocks.Add(ServerToolUseBlockParam.FromRawUnchecked(Raw(block)));
             else if (block.TryPickWebSearchToolResult(out _))
                 blocks.Add(WebSearchToolResultBlockParam.FromRawUnchecked(Raw(block)));
+            // Kódfuttatás (46. lecke): a parancsok és a fájlműveletek eredménye is változatlanul megy vissza,
+            // különben a pause_turn utáni folytatásban a modell nem látná a saját korábbi kimenetét.
+            else if (block.TryPickBashCodeExecutionToolResult(out _))
+                blocks.Add(BashCodeExecutionToolResultBlockParam.FromRawUnchecked(Raw(block)));
+            else if (block.TryPickTextEditorCodeExecutionToolResult(out _))
+                blocks.Add(TextEditorCodeExecutionToolResultBlockParam.FromRawUnchecked(Raw(block)));
+            else if (block.TryPickCodeExecutionToolResult(out _))
+                blocks.Add(CodeExecutionToolResultBlockParam.FromRawUnchecked(Raw(block)));
+            else if (block.TryPickContainerUpload(out _))
+                blocks.Add(ContainerUploadBlockParam.FromRawUnchecked(Raw(block)));
             else
                 throw new NotSupportedException($"Nem kezelt válaszblokk: {block.Json}");
         }
