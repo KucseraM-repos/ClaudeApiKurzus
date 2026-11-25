@@ -21,6 +21,9 @@
     <None Include="report.md" CopyToOutputDirectory="PreserveNewest" />
     <!-- A 40. lecke műholdképei, a kurzus images.zip letöltéséből -->
     <None Include="images\*.png" CopyToOutputDirectory="PreserveNewest" />
+    <!-- A 41. lecke PDF-je (a kurzus earth.zip letöltéséből, CC BY-SA 4.0, lásd earth-credit.txt) és a pdftotext-tel kinyert szövege -->
+    <None Include="earth.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="earth.txt" CopyToOutputDirectory="PreserveNewest" />
     <!-- Beállítások: az appsettings.json verziókövetett, a kulcsokat az appsettings.Local.json tartja (gitignore) -->
     <None Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('appsettings.Local.json')" />

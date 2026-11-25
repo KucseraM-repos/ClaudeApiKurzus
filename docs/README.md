@@ -32,6 +32,8 @@ A 4. fejezettől (22. lecke) az eszközfüggvények a `Tools/` mappában vannak,
 
 Az 5. fejezettől (33. lecke) a RAG építőkockái a `Rag/` mappában vannak. A mintadokumentum a kurzus `report.md`-je (a lecke `report.zip` letöltéséből), a projekt a kimeneti mappába másolja.
 
+A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`images/`) és a 41. lecke PDF-je (`earth.pdf`, a forrásmegjelöléssel és a `pdftotext`-tel kinyert `earth.txt` szöveggel).
+
 ## Környezet és ismert eltérések
 
 - **Smart App Control:** a gépemen bekapcsolt Windows Smart App Control időnként letiltja a saját fordítású DLL-t (`FileLoadException`, 0x800711C7). A döntése fordításonként (hash-enként) gyakorlatilag kiszámíthatatlan. A csproj-ban lévő `PathMap` sem véd ellene. Ha előjön: apró forrásmódosítás, majd újrafordítás (a sima Rebuild ugyanazt a hash-t adja). Tartós megoldás a SAC kikapcsolása. Részletek: [03](lessons/03-making-a-request.md), [08](lessons/08-structured-data.md). A 25. leckénél már az alkalmazás exe-jét és a NuGet-csomag aláíratlan `Anthropic.dll`-jét is letiltotta, ezen az újrafordítás sem segített. **2026-11-23 óta a SAC ki van kapcsolva** ([25](lessons/25-sending-tool-results.md)).
@@ -110,8 +112,8 @@ Az 5. fejezettől (33. lecke) a RAG építőkockái a `Rag/` mappában vannak. A
 |---|---|---|---|
 | 39 | Extended thinking | ✅ | [39](lessons/39-extended-thinking.md) |
 | 40 | Image support | ✅ | [40](lessons/40-image-support.md) |
-| 41 | PDF support | ⏳ | |
-| 42 | Citations | | |
+| 41 | PDF support | ✅ | [41](lessons/41-pdf-support.md) |
+| 42 | Citations | ⏳ | |
 | 43 | Prompt caching | | |
 | 44 | Rules of prompt caching | | |
 | 45 | Prompt caching in action | | |
