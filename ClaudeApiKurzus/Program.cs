@@ -1,133 +1,104 @@
-﻿using System.Diagnostics;
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Anthropic;
-using Anthropic.Exceptions;
 using Anthropic.Models.Messages;
 using ClaudeApiKurzus.Claude;
 
-// 39. lecke: Extended thinking – a gondolkodás („piszkozatpapír”) a válasz előtt.
-// A kurzus Haiku 4.5-tel budget_tokens-t használ; a Haiku 5.5 csak adaptív gondolkodást ismer, a mélységet az effort adja.
-// A. A kurzus API-ja (budget_tokens) a Haiku 5.5-ön.
-// B. Pontosság, tokenek és idő: gondolkodás nélkül, illetve adaptív gondolkodással low/medium/high/max efforton,
-//    két kódból ellenőrizhető dátumfeladaton.
-// C. A gondolkodás tartalma: alapból üres szöveg + aláírás, Display = Summarized mellett összefoglaló.
-// D. Redacted thinking: a dokumentált tesztkarakterlánccal, majd egy követő kérdés ugyanabban a beszélgetésben.
+// 40. lecke: Image support – képek küldése Claude-nak.
+// A. Mennyi tokenbe kerül egy kép? A lecke képlete (⌈szélesség/28⌉ × ⌈magasság/28⌉) a tokenszámláló végponttal összevetve.
+// B. A lecke valós példája: tűzkockázat-értékelés 7 műholdképen, egyszerű prompttal és a lecke lépésenkénti promptjával.
 
 Console.OutputEncoding = Encoding.UTF8;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
 AnthropicClient client = new();
 ClaudeChat chat = new(client);
+const string Model = "claude-haiku-5-5";
 
-// --- A. A kurzus kódja: thinking = {type: "enabled", budget_tokens: 1024} ---
-Console.WriteLine("A. budget_tokens (a kurzus API-ja) a claude-haiku-5-5-ön:");
-try
+string imagesDirectory = Path.Combine(AppContext.BaseDirectory, "images");
+string[] imagePaths = Directory.GetFiles(imagesDirectory, "*.png").Order().ToArray();
+
+// --- A. Tokenköltség ---
+Console.WriteLine("A. Képek tokenköltsége (count_tokens: kép + szöveg mínusz csak szöveg)");
+long textOnly = (await client.Messages.CountTokens(new MessageCountTokensParams
 {
-    await client.Messages.Create(new MessageCreateParams
+    Model = Model,
+    Messages = [new UserMessageParam { Content = "Mit látsz a képen?" }],
+})).InputTokens;
+
+Console.WriteLine($"   {"Kép",-10} {"méret",11} {"base64",9} {"képlet",7} {"mért",6}");
+foreach (string path in imagePaths)
+{
+    (int width, int height) = PngSize(path);
+    string base64 = Convert.ToBase64String(File.ReadAllBytes(path));
+    long withImage = (await client.Messages.CountTokens(new MessageCountTokensParams
     {
-        Model = "claude-haiku-5-5",
-        MaxTokens = 2024,
-        Thinking = new ThinkingConfigEnabled { BudgetTokens = 1024 },
-        Messages = [new UserMessageParam { Content = "Szia!" }],
-    });
-    Console.WriteLine("   elfogadta");
-}
-catch (AnthropicApiException ex)
-{
-    Console.WriteLine($"   {ex.GetType().Name}: {FirstLine(ex.Message)}");
+        Model = Model,
+        Messages = [new UserMessageParam { Content = new List<ContentBlockParam> { ImageBlock(base64), new TextBlockParam { Text = "Mit látsz a képen?" } } }],
+    })).InputTokens;
+    int formula = (int)(Math.Ceiling(width / 28.0) * Math.Ceiling(height / 28.0));
+    Console.WriteLine($"   {Path.GetFileName(path),-10} {width + "×" + height,11} {base64.Length / 1024 + " KB",9} {formula,7} {withImage - textOnly,6}");
 }
 Console.WriteLine();
 
-// --- B. Pontosság és költség ---
-DateOnly start = new(2026, 11, 25);
-DateOnly plusDays = start.AddDays(1000);
-DateOnly plusWorkdays = AddWorkdays(start, 500);
+// --- B. Tűzkockázat-értékelés ---
+const string SimplePrompt = "Adj tűzkockázati értékelést (1–4) a műholdképen látható ingatlanra. A válasz utolsó sora csak a szám legyen.";
+const string DetailedPrompt = """
+    Analyze the attached satellite image of a property with these specific steps:
 
-(string Name, string Prompt, DateOnly Expected)[] tasks =
-[
-    ("1000 nap", "Melyik dátum lesz 1000 nappal 2026. november 25. után?", plusDays),
-    ("500 munkanap", "Melyik dátum a 2026. november 25. utáni 500. munkanap? Munkanap a hétfőtől péntekig tartó napok; ünnepnapokkal nem kell számolni, a kezdőnap nem számít bele.", plusWorkdays),
-];
-Console.WriteLine($"B. Pontosság (helyes válasz: {plusDays:yyyy-MM-dd} és {plusWorkdays:yyyy-MM-dd}; konfigurációnként 2 futás)");
+    1. Residence identification: Locate the primary residence on the property by looking for:
+       - The largest roofed structure
+       - Typical residential features (driveway connection, regular geometry)
+       - Distinction from other structures (garages, sheds, pools)
 
-(string Name, ThinkingConfigParam Thinking, Effort? Effort)[] configs =
-[
-    ("gondolkodás nélkül", new ThinkingConfigDisabled(), null),
-    ("adaptív, low", new ThinkingConfigAdaptive(), Effort.Low),
-    ("adaptív, medium", new ThinkingConfigAdaptive(), Effort.Medium),
-    ("adaptív, high", new ThinkingConfigAdaptive(), Effort.High),
-    ("adaptív, max", new ThinkingConfigAdaptive(), Effort.Max),
-];
+    2. Tree overhang analysis: Examine all trees near the primary residence:
+       - Identify any trees whose canopy extends directly over any portion of the roof
+       - Estimate the percentage of roof covered by overhanging branches (0-25%, 25-50%, 50-75%, 75%+)
+       - Note particularly dense areas of overhang
 
-Console.WriteLine($"   {"Feladat",-13} {"Beállítás",-19} {"helyes",7} {"gondolk.",9} {"output tok.",12} {"idő (mp)",9}");
-foreach (var task in tasks)
+    3. Fire risk assessment: For any overhanging trees, evaluate:
+       - Potential wildfire vulnerability (ember catch points, continuous fuel paths to structure)
+       - Proximity to chimneys, vents, or other roof openings if visible
+       - Areas where branches create a "bridge" between wildland vegetation and the structure
+
+    4. Defensible space identification: Assess the property's overall vegetative structure:
+       - Identify if trees connect to form a continuous canopy over or near the home
+       - Note any obvious fuel ladders (vegetation that can carry fire from ground to tree to roof)
+
+    5. Fire risk rating: Based on your analysis, assign a Fire Risk Rating from 1-4:
+       - Rating 1 (Low Risk): No tree branches overhanging the roof, good defensible space around the home
+       - Rating 2 (Moderate Risk): Minimal overhang (<25% of roof), some separation between tree canopies
+       - Rating 3 (High Risk): Significant overhang (25-50% of roof), connected tree canopies, multiple vulnerability points
+       - Rating 4 (Severe Risk): Extensive overhang (>50% of roof), dense vegetation against structure
+
+    For each item above (1-5), write one sentence summarizing your findings, with your final response being the numerical rating.
+    """;
+
+// Saját, szemmel végzett becslésem három képre (nem hivatalos „helyes válasz”, csak viszonyítás).
+Dictionary<string, int> myEstimate = new() { ["prop1.png"] = 4, ["prop4.png"] = 1, ["prop6.png"] = 3 };
+
+Console.WriteLine("B. Tűzkockázat (1–4): egyszerű prompt 1×, a lecke lépésenkénti promptja 2×");
+Console.WriteLine($"   {"Kép",-10} {"egyszerű",9} {"lépésenkénti",13} {"saját becslés",14}");
+string? sampleAnswer = null;
+foreach (string path in imagePaths)
 {
-    foreach (var config in configs)
+    string base64 = Convert.ToBase64String(File.ReadAllBytes(path));
+    int? simple = await RateAsync(base64, SimplePrompt);
+    List<int?> detailed = [];
+    for (int run = 0; run < 2; run++)
     {
-        int correct = 0, thinkingResponses = 0;
-        long outputTokens = 0;
-        double seconds = 0;
-        for (int run = 0; run < 2; run++)
-        {
-            List<MessageParam> messages = [];
-            ClaudeChat.AddUserMessage(messages, task.Prompt + "\nA válasz utolsó sora pontosan ilyen legyen: VÁLASZ: ÉÉÉÉ-HH-NN");
-            Stopwatch stopwatch = Stopwatch.StartNew();
-            Message response = await chat.CreateAsync(messages, maxTokens: 16000, thinking: config.Thinking, effort: config.Effort);
-            seconds += stopwatch.Elapsed.TotalSeconds;
-
-            outputTokens += response.Usage.OutputTokens;
-            if (response.Content.Any(b => b.TryPickThinking(out _) || b.TryPickRedactedThinking(out _)))
-                thinkingResponses++;
-            if (ParseAnswer(ClaudeChat.TextFromMessage(response)) == task.Expected)
-                correct++;
-        }
-        Console.WriteLine($"   {task.Name,-13} {config.Name,-19} {correct + "/2",7} {thinkingResponses + "/2",9} {outputTokens / 2,12} {seconds / 2,9:0.0}");
+        string answer = await AskAsync(base64, DetailedPrompt);
+        detailed.Add(LastRating(answer));
+        if (Path.GetFileName(path) == "prop6.png" && run == 0)
+            sampleAnswer = answer;
     }
+    string mine = myEstimate.TryGetValue(Path.GetFileName(path), out int estimate) ? estimate.ToString() : "–";
+    Console.WriteLine($"   {Path.GetFileName(path),-10} {Show(simple),9} {string.Join(" / ", detailed.Select(Show)),13} {mine,14}");
 }
 Console.WriteLine();
-
-// --- C. Mit látunk a gondolkodásból? ---
-Console.WriteLine("C. A gondolkodási blokk tartalma (500 munkanap, effort high)");
-foreach ((string name, ThinkingConfigAdaptive thinking) in new[]
-{
-    ("alapértelmezett", new ThinkingConfigAdaptive()),
-    ("Display = Summarized", new ThinkingConfigAdaptive { Display = Display.Summarized }),
-})
-{
-    List<MessageParam> messages = [];
-    ClaudeChat.AddUserMessage(messages, tasks[1].Prompt);
-    Message response = await chat.CreateAsync(messages, thinking: thinking, effort: Effort.High);
-    Console.WriteLine($"   {name}: {response.Usage.OutputTokens} output token");
-    foreach (ContentBlock block in response.Content)
-    {
-        if (block.TryPickThinking(out ThinkingBlock? t))
-            Console.WriteLine($"     thinking: {t.Thinking.Length} kar szöveg, aláírás {t.Signature.Length} kar" +
-                              (t.Thinking.Length > 0 ? $"\n       „{Shorten(t.Thinking.ReplaceLineEndings(" "), 400)}”" : ""));
-        else if (block.TryPickText(out TextBlock? text))
-            Console.WriteLine($"     text: {text.Text.Length} kar");
-    }
-}
-Console.WriteLine();
-
-// --- D. Redacted thinking ---
-const string RedactedTrigger = "ANTHROPIC_MAGIC_STRING_TRIGGER_REDACTED_THINKING_46C9A13E193C177646C7398A98432ECCCE4C1253D5E2D82641AC0E52CC2876CB";
-Console.WriteLine("D. Redacted thinking a tesztkarakterlánccal");
-{
-    List<MessageParam> messages = [];
-    ClaudeChat.AddUserMessage(messages, RedactedTrigger);
-    Message response = await chat.CreateAsync(messages, thinking: new ThinkingConfigAdaptive(), effort: Effort.High);
-    Console.WriteLine($"   blokkok: {string.Join(", ", response.Content.Select(BlockLabel))}");
-    foreach (ContentBlock block in response.Content)
-        if (block.TryPickRedactedThinking(out RedactedThinkingBlock? redacted))
-            Console.WriteLine($"   redacted_thinking: {redacted.Data.Length} kar titkosított adat");
-
-    // A teljes választ (a redacted blokkal együtt) a CreateAsync már az előzményhez fűzte; jöhet a követő kérdés.
-    ClaudeChat.AddUserMessage(messages, "Mennyi 17 · 23? Csak a számot írd.");
-    Message followUp = await chat.CreateAsync(messages, thinking: new ThinkingConfigAdaptive(), effort: Effort.Low);
-    Console.WriteLine($"   követő kérdés: StopReason {followUp.StopReason}, válasz: „{ClaudeChat.TextFromMessage(followUp)}”");
-}
+Console.WriteLine("A lépésenkénti prompt egy teljes válasza (prop6.png):");
+Console.WriteLine(sampleAnswer);
 Console.WriteLine();
 
 decimal cost = chat.InputTokens * 0.10m / 1_000_000 + chat.OutputTokens * 0.50m / 1_000_000;
@@ -135,25 +106,37 @@ Console.WriteLine($"Összesen: {chat.InputTokens} input / {chat.OutputTokens} ou
 
 Console.ReadLine();
 
-static DateOnly AddWorkdays(DateOnly date, int workdays)
+async Task<string> AskAsync(string base64, string prompt)
 {
-    while (workdays > 0)
-    {
-        date = date.AddDays(1);
-        if (date.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))
-            workdays--;
-    }
-    return date;
+    List<MessageParam> messages = [];
+    // A lecke sorrendje: előbb a kép, utána a szöveg.
+    ClaudeChat.AddUserMessage(messages, [ImageBlock(base64), new TextBlockParam { Text = prompt }]);
+    Message response = await chat.CreateAsync(messages);
+    return ClaudeChat.TextFromMessage(response);
 }
 
-static DateOnly? ParseAnswer(string text)
+async Task<int?> RateAsync(string base64, string prompt) => LastRating(await AskAsync(base64, prompt));
+
+static ImageBlockParam ImageBlock(string base64) => new()
 {
-    Match match = Regex.Match(text, @"VÁLASZ:\s*(\d{4}-\d{2}-\d{2})");
-    return match.Success && DateOnly.TryParseExact(match.Groups[1].Value, "yyyy-MM-dd", out DateOnly date) ? date : null;
+    Source = new Base64ImageSource { Data = base64, MediaType = MediaType.ImagePng },
+};
+
+// A válasz utolsó 1–4 közötti száma (a lecke szerint a végső válasz maga az értékelés).
+static int? LastRating(string answer)
+{
+    MatchCollection matches = Regex.Matches(answer, @"\b([1-4])\b");
+    return matches.Count > 0 ? int.Parse(matches[^1].Groups[1].Value) : null;
 }
 
-static string BlockLabel(ContentBlock block) => block.Json.GetProperty("type").GetString() ?? "?";
+static string Show(int? rating) => rating?.ToString() ?? "?";
 
-static string FirstLine(string text) => text.Split('\n').FirstOrDefault(l => l.Contains("budget") || l.Contains("message")) ?? text.Split('\n')[0];
-
-static string Shorten(string text, int max) => text.Length <= max ? text : text[..max] + "…";
+// A PNG IHDR blokkjából: szélesség és magasság (big-endian, a 16. és 20. bájttól).
+static (int Width, int Height) PngSize(string path)
+{
+    byte[] header = new byte[24];
+    using FileStream stream = File.OpenRead(path);
+    stream.ReadExactly(header);
+    return (System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header.AsSpan(16)),
+            System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header.AsSpan(20)));
+}

@@ -109,8 +109,8 @@ Az 5. fejezettől (33. lecke) a RAG építőkockái a `Rag/` mappában vannak. A
 | # | Lecke | Állapot | Jegyzet |
 |---|---|---|---|
 | 39 | Extended thinking | ✅ | [39](lessons/39-extended-thinking.md) |
-| 40 | Image support | ⏳ | |
-| 41 | PDF support | | |
+| 40 | Image support | ✅ | [40](lessons/40-image-support.md) |
+| 41 | PDF support | ⏳ | |
 | 42 | Citations | | |
 | 43 | Prompt caching | | |
 | 44 | Rules of prompt caching | | |
