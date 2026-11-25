@@ -118,13 +118,13 @@ A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`i
 | 44 | Rules of prompt caching | ✅ | [44](lessons/44-rules-of-prompt-caching.md) |
 | 45 | Prompt caching in action | ✅ | [45](lessons/45-prompt-caching-in-action.md) |
 | 46 | Code execution and the Files API | ✅ | [46](lessons/46-code-execution-and-the-files-api.md) |
-| – | Kvíz: Quiz on features of Claude | ⏳ | |
+| – | Kvíz: Quiz on features of Claude | ✅ 86% (2026-11-25) | |
 
 ### 7. Model Context Protocol
 | # | Lecke | Állapot | Jegyzet |
 |---|---|---|---|
-| 47 | Introducing MCP | | |
-| 48 | MCP clients | | |
+| 47 | Introducing MCP | ✅ | [47](lessons/47-introducing-mcp.md) |
+| 48 | MCP clients | ⏳ | |
 | 49 | Project setup | | |
 | 50 | Defining tools with MCP | | |
 | 51 | The server inspector | | |
