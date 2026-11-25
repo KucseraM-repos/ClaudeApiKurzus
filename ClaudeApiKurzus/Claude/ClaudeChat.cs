@@ -12,12 +12,20 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
 {
     private long _inputTokens;
     private long _outputTokens;
+    private long _cacheWriteTokens;
+    private long _cacheReadTokens;
 
     /// <summary>Az eddigi hívások összes input tokenje.</summary>
     public long InputTokens => Interlocked.Read(ref _inputTokens);
 
     /// <summary>Az eddigi hívások összes output tokenje (a gondolkodással együtt).</summary>
     public long OutputTokens => Interlocked.Read(ref _outputTokens);
+
+    /// <summary>Az eddigi hívások gyorsítótárba írt input tokenjei (45. lecke); ezek nincsenek benne az <see cref="InputTokens"/>-ben.</summary>
+    public long CacheWriteTokens => Interlocked.Read(ref _cacheWriteTokens);
+
+    /// <summary>Az eddigi hívások gyorsítótárból olvasott input tokenjei (45. lecke); ezek nincsenek benne az <see cref="InputTokens"/>-ben.</summary>
+    public long CacheReadTokens => Interlocked.Read(ref _cacheReadTokens);
 
     /// <summary>Elküldi a beszélgetést, és a válasz szövegét asszisztensüzenetként a listához fűzi.</summary>
     public async Task<ChatResponse> SendAsync(
@@ -40,8 +48,7 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
             parameters = parameters with { OutputConfig = outputConfig };
 
         Message message = await client.Messages.Create(parameters);
-        Interlocked.Add(ref _inputTokens, message.Usage.InputTokens);
-        Interlocked.Add(ref _outputTokens, message.Usage.OutputTokens);
+        Track(message.Usage);
 
         // Ha a válasz nem normálisan ért véget, a JSON csonka vagy hiányos lehet.
         if (outputConfig is not null && message.StopReason != StopReason.EndTurn)
@@ -72,36 +79,115 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
     /// <see cref="ThinkingConfigDisabled"/>. A régi <c>budget_tokens</c> a Haiku 5.5-ön 400-as hibát ad.
     /// </param>
     /// <param name="effort">A gondolkodás és a válasz mélysége (low … max); a Haiku 5.5 alapértelmezése a medium.</param>
+    /// <param name="cache">
+    /// Prompt caching (45. lecke): töréspont az utolsó eszközön és a rendszerprompton. Az eredeti eszközlista és sémák
+    /// nem változnak, a töréspont másolatra kerül. Az eszközök → rendszerprompt sorrend miatt egy eszközváltozás
+    /// a rendszerprompt gyorsítótárát is érvényteleníti.
+    /// </param>
+    /// <param name="cacheMessages">
+    /// Töréspont a legutolsó felhasználói üzenet utolsó blokkján is (44. lecke, üzeneteken átívelő gyorsítótár).
+    /// Eszközciklusban így minden kör csak az előző óta hozzáadott részt dolgozza fel teljes áron. Az előzmény nem változik.
+    /// </param>
     public async Task<Message> CreateAsync(
         List<MessageParam> messages,
         IReadOnlyList<ToolUnion>? tools = null,
         string? system = null,
         int maxTokens = 16000,
         ThinkingConfigParam? thinking = null,
-        Effort? effort = null)
+        Effort? effort = null,
+        bool cache = false,
+        bool cacheMessages = false)
     {
         MessageCreateParams parameters = new()
         {
             Model = model,
             MaxTokens = maxTokens,
-            Messages = messages,
+            Messages = cacheMessages ? WithLastMessageBreakpoint(messages) : messages,
         };
 
         if (tools is { Count: > 0 })
-            parameters = parameters with { Tools = tools.ToList() };
+            parameters = parameters with { Tools = cache ? WithLastToolBreakpoint(tools) : tools.ToList() };
         if (system is not null)
-            parameters = parameters with { System = system };
+        {
+            parameters = cache
+                ? parameters with { System = new List<TextBlockParam> { new() { Text = system, CacheControl = new CacheControlEphemeral() } } }
+                : parameters with { System = system };
+        }
         if (thinking is not null)
             parameters = parameters with { Thinking = thinking };
         if (effort is { } effortValue)
             parameters = parameters with { OutputConfig = new OutputConfig { Effort = effortValue } };
 
         Message message = await client.Messages.Create(parameters);
-        Interlocked.Add(ref _inputTokens, message.Usage.InputTokens);
-        Interlocked.Add(ref _outputTokens, message.Usage.OutputTokens);
+        Track(message.Usage);
 
         AddAssistantMessage(messages, message);
         return message;
+    }
+
+    private void Track(Usage usage)
+    {
+        Interlocked.Add(ref _inputTokens, usage.InputTokens);
+        Interlocked.Add(ref _outputTokens, usage.OutputTokens);
+        Interlocked.Add(ref _cacheWriteTokens, usage.CacheCreationInputTokens ?? 0);
+        Interlocked.Add(ref _cacheReadTokens, usage.CacheReadInputTokens ?? 0);
+    }
+
+    /// <summary>
+    /// Az eszközlista másolata, az utolsó eszköz másolatán törésponttal (a lecke <c>tools.copy()</c> + <c>last_tool.copy()</c>
+    /// mintája). Egyedi eszköznél <c>with</c>, a többi (beépített, szerveroldali) eszköznél JSON-on át: hozzáadjuk a
+    /// <c>cache_control</c> mezőt, és visszaolvassuk.
+    /// </summary>
+    public static List<ToolUnion> WithLastToolBreakpoint(IReadOnlyList<ToolUnion> tools)
+    {
+        List<ToolUnion> copy = tools.ToList();
+        if (copy[^1].TryPickTool(out Tool? tool))
+        {
+            copy[^1] = tool with { CacheControl = new CacheControlEphemeral() };
+        }
+        else
+        {
+            Dictionary<string, JsonElement> raw = JsonSerializer.SerializeToElement(copy[^1]).Deserialize<Dictionary<string, JsonElement>>()!;
+            raw["cache_control"] = JsonSerializer.SerializeToElement(new { type = "ephemeral" });
+            copy[^1] = JsonSerializer.Deserialize<ToolUnion>(JsonSerializer.Serialize(raw))!;
+        }
+        return copy;
+    }
+
+    /// <summary>
+    /// Az üzenetlista másolata, a legutolsó felhasználói üzenet utolsó blokkján törésponttal. Szöveges üzenetnél a
+    /// rövid forma hosszú formává (szövegblokkká) alakul, mert csak ott van hely a <c>cache_control</c>-nak (44. lecke).
+    /// A korábbi üzenetek töréspont nélkül maradnak: a szerver a korábbi blokkhatárokon is megtalálja a bejegyzést.
+    /// </summary>
+    public static List<MessageParam> WithLastMessageBreakpoint(List<MessageParam> messages)
+    {
+        List<MessageParam> copy = messages.ToList();
+        if (copy.Count == 0 || !copy[^1].TryPickUser(out UserMessageParam? user))
+            return copy;
+
+        List<ContentBlockParam> blocks;
+        if (user.Content.TryPickString(out string? text))
+            blocks = [new TextBlockParam { Text = text }];
+        else if (user.Content.TryPickContentBlockParams(out IReadOnlyList<ContentBlockParam>? list))
+            blocks = list.ToList();
+        else
+            return copy;
+
+        CacheControlEphemeral breakpoint = new();
+        ContentBlockParam last = blocks[^1];
+        if (last.TryPickText(out TextBlockParam? textBlock))
+            blocks[^1] = textBlock with { CacheControl = breakpoint };
+        else if (last.TryPickToolResult(out ToolResultBlockParam? toolResult))
+            blocks[^1] = toolResult with { CacheControl = breakpoint };
+        else if (last.TryPickDocument(out DocumentBlockParam? document))
+            blocks[^1] = document with { CacheControl = breakpoint };
+        else if (last.TryPickImage(out ImageBlockParam? image))
+            blocks[^1] = image with { CacheControl = breakpoint };
+        else
+            return copy;
+
+        copy[^1] = new UserMessageParam { Content = blocks };
+        return copy;
     }
 
     /// <summary>
@@ -119,11 +205,13 @@ public sealed class ClaudeChat(AnthropicClient client, string model = "claude-ha
         string? system = null,
         Action<Message>? onResponse = null,
         Action<ToolUseBlock, string, bool>? onToolResult = null,
-        int maxTurns = 10)
+        int maxTurns = 10,
+        bool cache = false,
+        bool cacheMessages = false)
     {
         for (int turn = 1; ; turn++)
         {
-            Message response = await CreateAsync(messages, tools, system);
+            Message response = await CreateAsync(messages, tools, system, cache: cache, cacheMessages: cacheMessages);
             onResponse?.Invoke(response);
 
             // A leállás oka mondja meg, kell-e eszközt futtatni; a szöveg tartalma nem számít.
