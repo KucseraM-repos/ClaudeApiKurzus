@@ -115,8 +115,8 @@ A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`i
 | 41 | PDF support | ✅ | [41](lessons/41-pdf-support.md) |
 | 42 | Citations | ✅ | [42](lessons/42-citations.md) |
 | 43 | Prompt caching | ✅ | [43](lessons/43-prompt-caching.md) |
-| 44 | Rules of prompt caching | ⏳ | |
-| 45 | Prompt caching in action | | |
+| 44 | Rules of prompt caching | ✅ | [44](lessons/44-rules-of-prompt-caching.md) |
+| 45 | Prompt caching in action | ⏳ | |
 | 46 | Code execution and the Files API | | |
 
 ### 7. Model Context Protocol
