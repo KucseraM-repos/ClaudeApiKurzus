@@ -141,8 +141,8 @@ A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`i
 | # | Lecke | Állapot | Jegyzet |
 |---|---|---|---|
 | 57 | Anthropic apps: Claude Code and computer use | ✅ | [57](lessons/57-anthropic-apps.md) |
-| 58 | Claude Code setup | ⏳ | |
-| 59 | Claude Code in action | | |
+| 58 | Claude Code setup | ✅ | [58](lessons/58-claude-code-setup.md) |
+| 59 | Claude Code in action | ⏳ | |
 | 60 | Adding MCP servers to Claude Code | | |
 
 ### 9. Agents and workflows
