@@ -77,6 +77,17 @@ try
             continue;
         }
 
+        // Ugyanígy „/” gépelésekor a kurzus CLI-je a promptokat kínálja parancsként; nálunk a magában beírt „/” listázza őket.
+        if (query.Trim() == "/")
+        {
+            foreach (ModelContextProtocol.Client.McpClientPrompt prompt in await chat.ListPromptsAsync())
+            {
+                string arguments = string.Join(" ", prompt.ProtocolPrompt.Arguments?.Select(argument => $"<{argument.Name}>") ?? []);
+                Console.WriteLine($"   /{prompt.Name} {arguments} – {prompt.Description}");
+            }
+            continue;
+        }
+
         try
         {
             string answer = await chat.RunAsync(query);

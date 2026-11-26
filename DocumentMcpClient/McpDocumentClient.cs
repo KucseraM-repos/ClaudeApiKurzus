@@ -43,18 +43,19 @@ public sealed class McpDocumentClient(string name, string command, IList<string>
     public async Task<CallToolResult?> CallToolAsync(string toolName, IReadOnlyDictionary<string, object?> toolInput, CancellationToken cancellationToken = default) =>
         await Session.CallToolAsync(toolName, toolInput, cancellationToken: cancellationToken);
 
-    /// <summary>A szerver promptjai.</summary>
-    public Task<IList<McpClientPrompt>> ListPromptsAsync(CancellationToken cancellationToken = default)
-    {
-        // TODO (56. lecke): a szerver promptjainak lekérése
-        return Task.FromResult<IList<McpClientPrompt>>([]);
-    }
+    /// <summary>A szerver promptjai (<c>prompts/list</c>), a nevükkel, leírásukkal és argumentumaikkal.</summary>
+    public async Task<IList<McpClientPrompt>> ListPromptsAsync(CancellationToken cancellationToken = default) =>
+        await Session.ListPromptsAsync(cancellationToken: cancellationToken);
 
-    /// <summary>Egy prompt üzenetei a megadott argumentumokkal.</summary>
-    public Task<IList<PromptMessage>> GetPromptAsync(string promptName, IReadOnlyDictionary<string, object?> arguments, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Egy prompt üzenetei a megadott argumentumokkal (<c>prompts/get</c>). Az argumentumokat a szerver név szerint
+    /// köti a prompt paramétereihez, a kapott üzenetek egyenesen Claude-nak küldhetők.
+    /// </summary>
+    /// <exception cref="ModelContextProtocol.McpProtocolException">Ha a szerver hibát ad (pl. ismeretlen prompt vagy dokumentum).</exception>
+    public async Task<IList<PromptMessage>> GetPromptAsync(string promptName, IReadOnlyDictionary<string, object?> arguments, CancellationToken cancellationToken = default)
     {
-        // TODO (56. lecke): egy prompt lekérése a szervertől
-        return Task.FromResult<IList<PromptMessage>>([]);
+        GetPromptResult result = await Session.GetPromptAsync(promptName, arguments, cancellationToken: cancellationToken);
+        return result.Messages;
     }
 
     /// <summary>

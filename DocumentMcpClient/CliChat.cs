@@ -84,7 +84,7 @@ public sealed class CliChat(McpDocumentClient documentClient, IReadOnlyList<McpD
 
         string[] words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (words.Length < 2)
-            throw new ArgumentException("A parancs után meg kell adni a dokumentum azonosítóját, pl. /summarize report.pdf");
+            throw new ArgumentException("A parancs után meg kell adni a dokumentum azonosítóját, pl. /format report.pdf");
 
         IList<PromptMessage> promptMessages = await documentClient.GetPromptAsync(
             words[0][1..], new Dictionary<string, object?> { ["doc_id"] = words[1] }, cancellationToken);
