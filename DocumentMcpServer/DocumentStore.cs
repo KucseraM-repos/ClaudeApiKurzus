@@ -17,8 +17,6 @@ public sealed class DocumentStore
         ["spec.txt"] = "These specifications define the technical requirements for the equipment.",
     };
 
-    // TODO (53. lecke): erőforrás az összes dokumentumazonosítóval
-    // TODO (53. lecke): erőforrás egy dokumentum tartalmával
     // TODO (55. lecke): prompt egy dokumentum Markdown-formára írásához
     // TODO (55. lecke): prompt egy dokumentum összefoglalásához
 

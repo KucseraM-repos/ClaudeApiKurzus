@@ -131,8 +131,8 @@ A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`i
 | 50 | Defining tools with MCP | ✅ | [50](lessons/50-defining-tools-with-mcp.md) |
 | 51 | The server inspector | ✅ | [51](lessons/51-the-server-inspector.md) |
 | 52 | Implementing a client | ✅ | [52](lessons/52-implementing-a-client.md) |
-| 53 | Defining resources | ⏳ | |
-| 54 | Accessing resources | | |
+| 53 | Defining resources | ✅ | [53](lessons/53-defining-resources.md) |
+| 54 | Accessing resources | ⏳ | |
 | 55 | Defining prompts | | |
 | 56 | Prompts in the client | | |
 

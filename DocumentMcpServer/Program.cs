@@ -18,6 +18,7 @@ builder.Services.AddSingleton<DocumentStore>();
 builder.Services
     .AddMcpServer(options => options.ServerInfo = new Implementation { Name = "DocumentMCP", Version = "0.1.0" })
     .WithStdioServerTransport()
-    .WithToolsFromAssembly();
+    .WithToolsFromAssembly()
+    .WithResourcesFromAssembly();
 
 await builder.Build().RunAsync();
