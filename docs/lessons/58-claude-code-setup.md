@@ -71,7 +71,7 @@ Remote Control
 - Not signed in to claude.ai
 ```
 
-**A bejelentkezés állapota (`claude auth status`):** `"loggedIn": false`. A bejelentkezést a felhasználónak kell elvégeznie, böngészős azonosítással:
+**A bejelentkezés állapota közvetlenül a telepítés után (`claude auth status`):** `"loggedIn": false`. A bejelentkezést a felhasználónak kell elvégeznie, böngészős azonosítással:
 
 ```powershell
 claude auth login
