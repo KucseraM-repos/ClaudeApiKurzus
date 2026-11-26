@@ -3,7 +3,7 @@
 - **Lecke:** https://academy.claude.com/courses/building-with-the-claude-api/claude-code-setup
 - **Típus:** gyakorlati lecke, kód nélkül (kb. 1 perc): telepítés.
 - **Telepítve:** Claude Code 2.1.332 (natív build), `%USERPROFILE%\.local\bin\claude.exe`
-- **Állapot:** ✅ 2026-11-26 (a terminálos bejelentkezés még hátravan, lásd lent)
+- **Állapot:** ✅ 2026-11-26 (bejelentkezve claude.ai-fiókkal, Pro előfizetés)
 
 ## Miről szól
 
@@ -76,6 +76,17 @@ Remote Control
 ```powershell
 claude auth login
 ```
+
+A bejelentkezés után (`claude auth status`, rövidítve):
+
+```text
+"loggedIn": true,
+"authMethod": "claude.ai",
+"subscriptionType": "pro",
+"loginExpiresAt": "2026-12-23T21:27:31.800Z"
+```
+
+A bejelentkezés claude.ai-fiókkal történt, így a terminálos használat az előfizetést terheli, nem az API-kulcsot. A belépés kb. négy hétig érvényes.
 
 ## Az eredmény értelmezése
 
