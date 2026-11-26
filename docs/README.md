@@ -21,7 +21,7 @@ A Microsoft.Extensions.AI-s (`IChatClient`) változat később jöhet. Most a na
 | Alkalmazás | Hely | Fejezetek |
 |---|---|---|
 | ClaudeApiKurzus (console) | [a repó gyökere](..), a projekt: [`ClaudeApiKurzus/`](../ClaudeApiKurzus) | 1–6. és 9. fejezet |
-| MCP szerver + kliens | később, külön projektek | 7. fejezet |
+| MCP szerver + kliens | [`DocumentMcpServer/`](../DocumentMcpServer) (stdio szerver) és [`DocumentMcpClient/`](../DocumentMcpClient) (CLI chat), ugyanabban a solutionben | 7. fejezet |
 | – (nincs kód, Claude Code) | – | 8. fejezet |
 
 A jegyzetek 2026-11-20 óta a repó `docs/` mappájában vannak, a kóddal együtt verziókövetve (előtte a `CV\claude-academy\BuildingWithTheClaudeApi` mappában). A `lessons/code/` mappa a leckék kódjának és eredményeinek pillanatképeit tartalmazza, mert a `Program.cs` leckéről leckére változik.
@@ -29,6 +29,8 @@ A jegyzetek 2026-11-20 óta a repó `docs/` mappájában vannak, a kóddal együ
 A 3. fejezettől (15. lecke) a ClaudeApiKurzus két részből áll: az újrahasznosítható evaluátor (`Evaluation/`) és a hívási réteg (`Claude/ClaudeChat.cs`) külön fájlokban van, a `Program.cs` csak az adott lecke promptját tartalmazza. A 3. fejezet leckéi ugyanazt a `meal-plan-dataset.json` adathalmazt használják, hogy a promptverziók pontszámai összehasonlíthatók legyenek.
 
 A 4. fejezettől (22. lecke) az eszközfüggvények a `Tools/` mappában vannak, a `Program.cs` a 4. fejezet leckéit futtatja; a 3. fejezet evaluátora változatlanul megmaradt.
+
+A 7. fejezettől (49. lecke) az MCP szerver és kliens két külön projekt, a hivatalos C# SDK-val (`ModelContextProtocol` 2.4.0). A kliens indítja a szervert gyerekfolyamatként (stdio), a Claude-hívási réteget (`ClaudeChat.cs`) a `ClaudeApiKurzus` projektből linkeli.
 
 Az 5. fejezettől (33. lecke) a RAG építőkockái a `Rag/` mappában vannak. A mintadokumentum a kurzus `report.md`-je (a lecke `report.zip` letöltéséből), a projekt a kimeneti mappába másolja.
 
@@ -125,8 +127,8 @@ A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`i
 |---|---|---|---|
 | 47 | Introducing MCP | ✅ | [47](lessons/47-introducing-mcp.md) |
 | 48 | MCP clients | ✅ | [48](lessons/48-mcp-clients.md) |
-| 49 | Project setup | ⏳ | |
-| 50 | Defining tools with MCP | | |
+| 49 | Project setup | ✅ | [49](lessons/49-project-setup.md) |
+| 50 | Defining tools with MCP | ⏳ | |
 | 51 | The server inspector | | |
 | 52 | Implementing a client | | |
 | 53 | Defining resources | | |

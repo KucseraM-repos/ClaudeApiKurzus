@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Anthropic" Version="13.9.0" />
+    <PackageReference Include="ModelContextProtocol" Version="2.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A Claude-hívási réteg (eszközciklus, előzménykezelés) a ClaudeApiKurzus projektből, linkelve, nem másolva -->
+    <Compile Include="..\ClaudeApiKurzus\Claude\ClaudeChat.cs" Link="Claude\ClaudeChat.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A szerver a klienssel együtt fordul, de nem hivatkozunk az assemblyjére: külön folyamatként fut (stdio) -->
+    <ProjectReference Include="..\DocumentMcpServer\DocumentMcpServer.csproj" ReferenceOutputAssembly="false" />
+    <!-- A szerverprojekt útvonala az assemblybe kerül, innen indítja a kliens -->
+    <AssemblyMetadata Include="DocumentMcpServerProject" Value="$(MSBuildProjectDirectory)\..\DocumentMcpServer\DocumentMcpServer.csproj" />
+  </ItemGroup>
+
+</Project>

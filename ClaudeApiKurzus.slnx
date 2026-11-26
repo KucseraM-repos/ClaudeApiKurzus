@@ -1,3 +1,5 @@
 <Solution>
   <Project Path="ClaudeApiKurzus/ClaudeApiKurzus.csproj" />
+  <Project Path="DocumentMcpClient/DocumentMcpClient.csproj" />
+  <Project Path="DocumentMcpServer/DocumentMcpServer.csproj" />
 </Solution>
