@@ -135,13 +135,13 @@ A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`i
 | 54 | Accessing resources | ✅ | [54](lessons/54-accessing-resources.md) |
 | 55 | Defining prompts | ✅ | [55](lessons/55-defining-prompts.md) |
 | 56 | Prompts in the client | ✅ | [56](lessons/56-prompts-in-the-client.md) |
-| – | Kvíz: Quiz on Model Context Protocol | ⏳ | |
+| – | Kvíz: Quiz on Model Context Protocol | ✅ 83% (2026-11-26) | |
 
 ### 8. Anthropic apps – Claude Code and computer use
 | # | Lecke | Állapot | Jegyzet |
 |---|---|---|---|
-| 57 | Anthropic apps: Claude Code and computer use | | |
-| 58 | Claude Code setup | | |
+| 57 | Anthropic apps: Claude Code and computer use | ✅ | [57](lessons/57-anthropic-apps.md) |
+| 58 | Claude Code setup | ⏳ | |
 | 59 | Claude Code in action | | |
 | 60 | Adding MCP servers to Claude Code | | |
 
