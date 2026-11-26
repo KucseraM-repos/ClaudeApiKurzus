@@ -11,6 +11,9 @@ namespace DocumentMcpClient;
 /// </summary>
 public static class ToolManager
 {
+    // Az alapértelmezett kódoló HTML-biztos, ezért az aposztrófot '-ként írná; a modellnek olvasható szöveg kell.
+    private static readonly JsonSerializerOptions ResultJsonOptions = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
     /// <summary>Az összes kliens összes eszköze Claude formátumában.</summary>
     public static async Task<List<ToolUnion>> GetAllToolsAsync(IEnumerable<McpDocumentClient> clients, CancellationToken cancellationToken = default)
     {
@@ -48,7 +51,7 @@ public static class ToolManager
         CallToolResult? result = await client.CallToolAsync(toolUse.Name, arguments, cancellationToken);
 
         List<string> texts = result?.Content.OfType<TextContentBlock>().Select(block => block.Text).ToList() ?? [];
-        string json = JsonSerializer.Serialize(texts);
+        string json = JsonSerializer.Serialize(texts, ResultJsonOptions);
         return result?.IsError == true ? throw new InvalidOperationException(json) : json;
     }
 

@@ -11,16 +11,26 @@ using DocumentMcpClient;
 Console.OutputEncoding = Encoding.UTF8;
 Console.InputEncoding = Encoding.UTF8;
 
+// A szerverprojekt útvonalát a csproj írja az assemblybe (AssemblyMetadata), így a kliens bármelyik mappából indítható.
+string serverProject = Assembly.GetExecutingAssembly().GetCustomAttributes<AssemblyMetadataAttribute>()
+    .Single(attribute => attribute.Key == "DocumentMcpServerProject").Value!;
+
+// 52. lecke: a kurzus mcp_client.py-jának tesztje (a fájl alján) – a kliens önmagában, Claude nélkül.
+if (args is ["--list-tools"])
+{
+    await using McpDocumentClient testClient = new("test_client", "dotnet", ["run", "--no-build", "--project", serverProject]);
+    await testClient.ConnectAsync();
+    foreach (ModelContextProtocol.Client.McpClientTool tool in await testClient.ListToolsAsync())
+        Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(tool.ProtocolTool));
+    return 0;
+}
+
 string model = Environment.GetEnvironmentVariable("CLAUDE_MODEL") is { Length: > 0 } configured ? configured : "claude-haiku-5-5";
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")))
 {
     Console.Error.WriteLine("Hiba: az ANTHROPIC_API_KEY környezeti változó üres.");
     return 1;
 }
-
-// A szerverprojekt útvonalát a csproj írja az assemblybe (AssemblyMetadata), így a kliens bármelyik mappából indítható.
-string serverProject = Assembly.GetExecutingAssembly().GetCustomAttributes<AssemblyMetadataAttribute>()
-    .Single(attribute => attribute.Key == "DocumentMcpServerProject").Value!;
 
 List<McpDocumentClient> clients = [];
 try

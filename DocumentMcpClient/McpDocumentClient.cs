@@ -31,19 +31,16 @@ public sealed class McpDocumentClient(string name, string command, IList<string>
         _client = await McpClient.CreateAsync(transport, cancellationToken: cancellationToken);
     }
 
-    /// <summary>A szerver eszközei.</summary>
-    public Task<IList<McpClientTool>> ListToolsAsync(CancellationToken cancellationToken = default)
-    {
-        // TODO (52. lecke): a szerver eszközlistájának lekérése
-        return Task.FromResult<IList<McpClientTool>>([]);
-    }
+    /// <summary>A szerver eszközei (<c>tools/list</c>). Az SDK a lapozást is elintézi, minden oldalt lekér.</summary>
+    public async Task<IList<McpClientTool>> ListToolsAsync(CancellationToken cancellationToken = default) =>
+        await Session.ListToolsAsync(cancellationToken: cancellationToken);
 
-    /// <summary>Egy eszköz meghívása a szerveren; <c>null</c>, ha még nincs megvalósítva.</summary>
-    public Task<CallToolResult?> CallToolAsync(string toolName, IReadOnlyDictionary<string, object?> toolInput, CancellationToken cancellationToken = default)
-    {
-        // TODO (52. lecke): egy eszköz meghívása, az eredmény visszaadása
-        return Task.FromResult<CallToolResult?>(null);
-    }
+    /// <summary>
+    /// Egy eszköz meghívása a szerveren (<c>tools/call</c>). Az eszköz hibája nem kivétel: a szerver
+    /// <c>IsError = true</c> eredményt küld, ezt a hívó dolgozza fel (<see cref="ToolManager"/>).
+    /// </summary>
+    public async Task<CallToolResult?> CallToolAsync(string toolName, IReadOnlyDictionary<string, object?> toolInput, CancellationToken cancellationToken = default) =>
+        await Session.CallToolAsync(toolName, toolInput, cancellationToken: cancellationToken);
 
     /// <summary>A szerver promptjai.</summary>
     public Task<IList<McpClientPrompt>> ListPromptsAsync(CancellationToken cancellationToken = default)
