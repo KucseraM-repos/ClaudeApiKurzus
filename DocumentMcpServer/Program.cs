@@ -19,6 +19,7 @@ builder.Services
     .AddMcpServer(options => options.ServerInfo = new Implementation { Name = "DocumentMCP", Version = "0.1.0" })
     .WithStdioServerTransport()
     .WithToolsFromAssembly()
-    .WithResourcesFromAssembly();
+    .WithResourcesFromAssembly()
+    .WithPromptsFromAssembly();
 
 await builder.Build().RunAsync();

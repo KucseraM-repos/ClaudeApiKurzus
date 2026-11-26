@@ -133,8 +133,8 @@ A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`i
 | 52 | Implementing a client | ✅ | [52](lessons/52-implementing-a-client.md) |
 | 53 | Defining resources | ✅ | [53](lessons/53-defining-resources.md) |
 | 54 | Accessing resources | ✅ | [54](lessons/54-accessing-resources.md) |
-| 55 | Defining prompts | ⏳ | |
-| 56 | Prompts in the client | | |
+| 55 | Defining prompts | ✅ | [55](lessons/55-defining-prompts.md) |
+| 56 | Prompts in the client | ⏳ | |
 
 ### 8. Anthropic apps – Claude Code and computer use
 | # | Lecke | Állapot | Jegyzet |
