@@ -124,8 +124,8 @@ A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`i
 | # | Lecke | Állapot | Jegyzet |
 |---|---|---|---|
 | 47 | Introducing MCP | ✅ | [47](lessons/47-introducing-mcp.md) |
-| 48 | MCP clients | ⏳ | |
-| 49 | Project setup | | |
+| 48 | MCP clients | ✅ | [48](lessons/48-mcp-clients.md) |
+| 49 | Project setup | ⏳ | |
 | 50 | Defining tools with MCP | | |
 | 51 | The server inspector | | |
 | 52 | Implementing a client | | |
