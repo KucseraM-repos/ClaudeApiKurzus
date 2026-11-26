@@ -128,8 +128,8 @@ A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`i
 | 47 | Introducing MCP | ✅ | [47](lessons/47-introducing-mcp.md) |
 | 48 | MCP clients | ✅ | [48](lessons/48-mcp-clients.md) |
 | 49 | Project setup | ✅ | [49](lessons/49-project-setup.md) |
-| 50 | Defining tools with MCP | ⏳ | |
-| 51 | The server inspector | | |
+| 50 | Defining tools with MCP | ✅ | [50](lessons/50-defining-tools-with-mcp.md) |
+| 51 | The server inspector | ⏳ | |
 | 52 | Implementing a client | | |
 | 53 | Defining resources | | |
 | 54 | Accessing resources | | |
