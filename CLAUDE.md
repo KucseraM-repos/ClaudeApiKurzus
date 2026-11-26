@@ -1,0 +1,62 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repo is
+
+A .NET 10 port of the Anthropic Academy course "Building with the Claude API" (the original is Python and Jupyter). Each lesson gets runnable C# code plus a Hungarian lesson note. `docs/README.md` is the hub. It holds the syllabus with per-lesson status, the Python → .NET differences, and the known environment and API quirks. Read it before starting a new lesson.
+
+Language convention: code identifiers are in English. XML doc comments, inline comments, console output, lesson notes and commit messages are in Hungarian.
+
+## Commands
+
+```powershell
+dotnet build ClaudeApiKurzus.slnx                      # builds all three projects
+dotnet run --project ClaudeApiKurzus                   # runs the current lesson's Program.cs
+dotnet run --project DocumentMcpClient                 # MCP CLI chat (starts the server itself)
+dotnet run --project DocumentMcpClient -- --list-tools # client smoke test without Claude
+```
+
+- There is no test project. You verify a lesson by running it and checking the console output, which goes into the lesson note's "Kimenet" section.
+- `ClaudeApiKurzus/Program.cs` ends with `Console.ReadLine()`. When you run it non-interactively, pipe in empty input so the process can exit.
+- The MCP client starts the server with `dotnet run --no-build`. Build the client first: its `ProjectReference` with `ReferenceOutputAssembly="false"` also builds the server. Without that build the server binary is stale or missing.
+- The client also reads stdin and exits on `exit` or EOF. Piped input is echoed back, and a leading BOM is stripped.
+
+## Secrets and configuration
+
+- `ANTHROPIC_API_KEY` is a user environment variable. `AnthropicClient()` reads it implicitly.
+- Other keys (e.g. VoyageAI) go in the gitignored `ClaudeApiKurzus/appsettings.Local.json`. `AppSettings.Load()` layers `appsettings.json` → `appsettings.Local.json` → environment variables (`VoyageAI__ApiKey`).
+- Default model is `claude-haiku-5-5`, for cheap experiments. The MCP client honors a `CLAUDE_MODEL` override.
+
+## Architecture
+
+**`ClaudeApiKurzus/`** (console app, course chapters 1–6 and 9). `Program.cs` is rewritten for every lesson. It holds only that lesson's experiment. The reusable parts live in folders and grow lesson by lesson:
+- `Claude/ClaudeChat.cs` is the central wrapper over the official `Anthropic` SDK (13.9.0). It provides thread-safe token accounting (including cache write/read), the tool-use loop (`RunConversationAsync`, which handles `tool_use` and `pause_turn`), and prompt-caching breakpoints (`cache`, `cacheMessages`). Its `ToParams` method rebuilds response blocks as request blocks: the C# SDK has no `.ToParam()`. Server-tool blocks (web search, code execution) and cited text are round-tripped through raw JSON (`FromRawUnchecked`). Thinking blocks must keep their signature. Any new response block type must be added to `ToParams`, otherwise it throws `NotSupportedException`.
+- `Evaluation/` holds the prompt evaluator from chapters 2–3. All chapter-3 prompt versions use `meal-plan-dataset.json`, so their scores stay comparable.
+- `Tools/` holds the tool functions and schemas from chapter 4. `Rag/` holds the RAG pieces from chapter 5: chunker, VoyageAI embeddings over raw `HttpClient`, vector index, BM25, and a multi-index retriever.
+- Sample data files (`report.md`, `images/`, `earth.pdf`/`earth.txt`, `streaming.csv`) are copied to the output folder via the csproj. Code loads them from `AppContext.BaseDirectory`. A new data file needs its own `<None ... CopyToOutputDirectory>` entry.
+
+**`DocumentMcpServer/` + `DocumentMcpClient/`** (chapter 7, `ModelContextProtocol` 2.4.0):
+- The server is a stdio MCP server. Its tools, resources and prompts are discovered by attribute (`WithToolsFromAssembly` and similar) over an in-memory `DocumentStore`. stdout is the JSON-RPC channel, so all logging must go to stderr.
+- The client gets the server's project path from `AssemblyMetadata` that the csproj bakes in, and launches it as a child process. Extra CLI args are paths to further server projects. The client does not copy `ClaudeChat.cs`: it compiles it as a linked file (`<Compile Include="..\ClaudeApiKurzus\Claude\ClaudeChat.cs" Link=...>`). Changes to `ClaudeChat.cs` affect both apps.
+
+## Known API/SDK quirks (details in docs/README.md)
+
+- SDK 13.x sends API version `2026-10-21`. On that version `temperature`/`top_p`/`top_k` return 400 on every model, and assistant prefill is rejected. Use prompt-based steering and structured output (`OutputConfig` + JSON schema) instead.
+- Haiku 5.5 and Opus 5.5 use adaptive thinking by default. `Content[0]` may be a `ThinkingBlock`, so collect `TextBlock`s instead of indexing. Thinking tokens count against `MaxTokens`, so long-form calls use 16 000. The old `budget_tokens` returns 400 on Haiku 5.5.
+- `PathMap` in the csproj is a leftover workaround for Windows Smart App Control. SAC has been off since 2026-11-23.
+
+## Per-lesson workflow
+
+A lesson commit (subject `NN. lecke: <English lesson title>`) typically includes:
+1. code changes in the relevant project;
+2. a new `docs/lessons/NN-<slug>.md` note with these sections: Miről szól / Python → C# / A kód lényege / Kimenet / Az eredmény értelmezése / Amit magammal viszek / Buktatók / Következő lépés;
+3. snapshots of the lesson's changed code and results in `docs/lessons/code/NN-<File>` (because `Program.cs` and shared files change every lesson);
+4. a status update in the `docs/README.md` syllabus table, plus a paragraph there if the architecture changed.
+
+## Working rules (agreed with the repo owner, not derivable from the code)
+
+- Run anything that calls the API from PowerShell: Git Bash does not see the user-level `ANTHROPIC_API_KEY` (`$env:ANTHROPIC_API_KEY = [Environment]::GetEnvironmentVariable('ANTHROPIC_API_KEY','User')`). Never print key values.
+- Before every commit, grep the staged diff (`git diff --cached`) for the API key prefix; the count must be 0. The GitHub repo is private.
+- Commit messages are Hungarian and end with a `Co-Authored-By:` trailer for Claude.
+- Downloading course files or running installers needs the owner's explicit yes first. Downloads go into their own scratch folder and are reviewed before anything is copied into the repo.
