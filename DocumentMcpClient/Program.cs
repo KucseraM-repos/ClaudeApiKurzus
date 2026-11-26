@@ -69,6 +69,14 @@ try
         if (Console.IsInputRedirected)
             Console.WriteLine(query);
 
+        // A kurzus CLI-je @ gépelésekor automatikus kiegészítést kínál (prompt_toolkit); a Console.ReadLine ezt nem tudja,
+        // ezért egy magában beírt „@” kilistázza az említhető dokumentumokat (a docs://documents erőforrásból).
+        if (query.Trim() == "@")
+        {
+            Console.WriteLine($"   Dokumentumok: {string.Join(", ", (await chat.ListDocumentIdsAsync()).Select(id => "@" + id))}");
+            continue;
+        }
+
         try
         {
             string answer = await chat.RunAsync(query);

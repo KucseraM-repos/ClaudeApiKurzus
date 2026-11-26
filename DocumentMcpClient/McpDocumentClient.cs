@@ -1,3 +1,4 @@
+using System.Text.Json;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
@@ -56,11 +57,31 @@ public sealed class McpDocumentClient(string name, string command, IList<string>
         return Task.FromResult<IList<PromptMessage>>([]);
     }
 
-    /// <summary>Egy erőforrás tartalma szövegként; üres, ha még nincs megvalósítva.</summary>
-    public Task<string> ReadResourceAsync(string uri, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Egy erőforrás olvasása (<c>resources/read</c>), a MIME-típus szerint feldolgozva: <c>application/json</c>
+    /// esetén <typeparamref name="T"/>-re deszerializálva, egyébként a szöveg (ehhez <typeparamref name="T"/> = <c>string</c>).
+    /// </summary>
+    /// <remarks>
+    /// A Python-változat <c>Any</c>-t ad vissza (JSON-nál Python-objektumot, különben szöveget); C#-ban a hívó
+    /// mondja meg, milyen típust vár. A válasz tartalomlistájából, mint a kurzusban, csak az első elem számít.
+    /// </remarks>
+    /// <exception cref="ModelContextProtocol.McpProtocolException">Ha a szerver hibát ad (pl. ismeretlen dokumentum).</exception>
+    /// <exception cref="NotSupportedException">Bináris (blob) tartalomnál, vagy ha a szöveges tartalmat nem <c>string</c>-ként kérték.</exception>
+    public async Task<T?> ReadResourceAsync<T>(string uri, CancellationToken cancellationToken = default)
     {
-        // TODO (54. lecke): erőforrás olvasása és a tartalom feldolgozása
-        return Task.FromResult(string.Empty);
+        ReadResourceResult result = await Session.ReadResourceAsync(uri, cancellationToken: cancellationToken);
+        ResourceContents resource = result.Contents.FirstOrDefault()
+            ?? throw new InvalidOperationException($"Az erőforrás üres: {uri}");
+
+        if (resource is not TextResourceContents textResource)
+            throw new NotSupportedException($"Bináris erőforrás ({resource.MimeType}) nem támogatott: {uri}");
+
+        if (textResource.MimeType == "application/json")
+            return JsonSerializer.Deserialize<T>(textResource.Text);
+
+        return textResource.Text is T text
+            ? text
+            : throw new NotSupportedException($"A(z) {uri} szöveges erőforrás ({textResource.MimeType}), csak string-ként olvasható.");
     }
 
     public async ValueTask DisposeAsync()

@@ -24,6 +24,10 @@ public sealed class CliChat(McpDocumentClient documentClient, IReadOnlyList<McpD
 
     public Task<IList<McpClientPrompt>> ListPromptsAsync() => documentClient.ListPromptsAsync();
 
+    /// <summary>A dokumentumok azonosítói a <c>docs://documents</c> erőforrásból (a kurzusban az automatikus kiegészítéshez).</summary>
+    public async Task<List<string>> ListDocumentIdsAsync(CancellationToken cancellationToken = default) =>
+        await documentClient.ReadResourceAsync<List<string>>("docs://documents", cancellationToken) ?? [];
+
     /// <summary>
     /// Egy felhasználói kérés teljes feldolgozása: előkészítés, majd az eszközciklus (4. fejezet), amíg Claude
     /// eszközt kér. A végső válasz szövegét adja vissza.
@@ -98,13 +102,12 @@ public sealed class CliChat(McpDocumentClient documentClient, IReadOnlyList<McpD
         if (mentions.Count == 0)
             return string.Empty;
 
-        string idsJson = await documentClient.ReadResourceAsync("docs://documents", cancellationToken);
-        List<string> documentIds = idsJson.Length == 0 ? [] : System.Text.Json.JsonSerializer.Deserialize<List<string>>(idsJson) ?? [];
+        List<string> documentIds = await ListDocumentIdsAsync(cancellationToken);
 
         List<string> parts = [];
         foreach (string documentId in documentIds.Where(mentions.Contains))
         {
-            string content = await documentClient.ReadResourceAsync($"docs://documents/{documentId}", cancellationToken);
+            string? content = await documentClient.ReadResourceAsync<string>($"docs://documents/{documentId}", cancellationToken);
             parts.Add($"\n<document id=\"{documentId}\">\n{content}\n</document>\n");
         }
         return string.Concat(parts);
