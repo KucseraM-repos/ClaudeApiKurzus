@@ -1,0 +1,315 @@
+[
+  {
+    "Condition": "vak",
+    "Repetition": 1,
+    "Report": {
+      "Compiled": true,
+      "ExistingPassed": 11,
+      "NewPassed": 0,
+      "Failures": [
+        "OrderTotal(100, 10, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(100, 10, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(37, 60, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(250, 1, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(19.99, 3, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(100, 0, false) → ArgumentOutOfRangeException: MissingMethodException jött ArgumentOutOfRangeException helyett"
+      ],
+      "AllPassed": false,
+      "Summary": "✘ meglévő: 11, új: 0 teszt zöld, 6 hiba",
+      "ForAgent": "A fájl lefordult, de vannak sikertelen tesztek:\nOrderTotal(100, 10, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(100, 10, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(37, 60, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(250, 1, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(19.99, 3, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(100, 0, false) → ArgumentOutOfRangeException: MissingMethodException jött ArgumentOutOfRangeException helyett"
+    },
+    "Calls": [],
+    "Answer": "Nem módosítottam a fájlt, mert az eszköz csak a teljes tartalmat tudja felülírni, a jelenlegi PriceCalculator.cs tartalmát pedig nem látom. Ha most írnék, elveszhetnének a meglévő metódusok, és sérülhetne a viselkedésük.\n\nKérlek, illeszd be a fájl teljes tartalmát, vagy legalább a következő részeket:\n- a mennyiségi kedvezményt számoló metódus(oka),\n- az áfa-számítást végző metódus,\n- a készpénzes kerekítést végző metódus.\n\nEzek alapján a fájlt úgy írom át, hogy a meglévő kód változatlan maradjon, és az `OrderTotal` ezeket használja. Az elképzelt implementáció vázlata:\n\n```csharp\npublic static decimal OrderTotal(decimal unitNetPrice, int quantity, bool cash)\n{\n    if (quantity <= 0)\n        throw new ArgumentOutOfRangeException(nameof(quantity), \"A mennyiségnek pozitívnak kell lennie.\");\n\n    decimal netTotal = unitNetPrice * quantity;\n    netTotal = /* meglévő mennyiségi kedvezmény metódus(netTotal, quantity) */;\n    decimal gross = /* meglévő áfa-számítás metódus(netTotal) */;\n    if (cash)\n        gross = /* meglévő készpénzes kerekítés metódus(gross) */;\n    return gross;\n}\n```",
+    "FinalFile": "namespace Shop;\n\n/// <summary>Árszámítás a webshopban.</summary>\npublic static class PriceCalculator\n{\n    /// <summary>Az általános forgalmi adó kulcsa.</summary>\n    public const decimal VatRate = 0.27m;\n\n    /// <summary>Nettó árból bruttó, fillérre kerekítve.</summary>\n    public static decimal Gross(decimal net) =>\n        Math.Round(net * (1 + VatRate), 2, MidpointRounding.AwayFromZero);\n\n    /// <summary>\n    /// Készpénzes kerekítés: előbb egész forintra, majd 5 forintra\n    /// (1–2 lefelé 0-ra, 3–7 5-re, 8–9 felfelé 10-re).\n    /// </summary>\n    public static decimal RoundForCash(decimal amount)\n    {\n        decimal forints = Math.Round(amount, 0, MidpointRounding.AwayFromZero);\n        return Math.Round(forints / 5, 0, MidpointRounding.AwayFromZero) * 5;\n    }\n\n    /// <summary>Mennyiségi kedvezmény aránya: 10 darabtól 5%, 50 darabtól 12%.</summary>\n    public static decimal QuantityDiscount(int quantity) =>\n        quantity >= 50 ? 0.12m : quantity >= 10 ? 0.05m : 0m;\n}"
+  },
+  {
+    "Condition": "vak",
+    "Repetition": 2,
+    "Report": {
+      "Compiled": true,
+      "ExistingPassed": 11,
+      "NewPassed": 0,
+      "Failures": [
+        "OrderTotal(100, 10, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(100, 10, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(37, 60, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(250, 1, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(19.99, 3, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(100, 0, false) → ArgumentOutOfRangeException: MissingMethodException jött ArgumentOutOfRangeException helyett"
+      ],
+      "AllPassed": false,
+      "Summary": "✘ meglévő: 11, új: 0 teszt zöld, 6 hiba",
+      "ForAgent": "A fájl lefordult, de vannak sikertelen tesztek:\nOrderTotal(100, 10, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(100, 10, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(37, 60, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(250, 1, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(19.99, 3, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(100, 0, false) → ArgumentOutOfRangeException: MissingMethodException jött ArgumentOutOfRangeException helyett"
+    },
+    "Calls": [],
+    "Answer": "Nem írom most felül a `PriceCalculator.cs` fájlt, mert nincs eszközöm a jelenlegi tartalmának beolvasásához, és a `write_file` a teljes fájlt lecseréli. Ha most írnék bele, elveszhetnének a meglévő metódusok, a kedvezmény- és áfa-számítás, valamint a készpénzes kerekítés, és nem lenne garantált, hogy a meglévő viselkedés változatlan marad.\n\nKérlek, másold ide a fájl teljes tartalmát, vagy legalább a következőket:\n- a mennyiségi kedvezményt számoló metódus(oka)t,\n- az áfa-számító metódust,\n- a készpénzes kerekítést végző metódust,\n- a használt névtereket és az osztály pontos definícióját.\n\nEzek alapján elkészítem az `OrderTotal(decimal unitNetPrice, int quantity, bool cash)` metódust a meglévő metódusok újrahasználatával, és a teljes fájlt úgy írom meg, hogy a többi metódus változatlan maradjon. A `quantity <= 0` esetre `ArgumentOutOfRangeException` dobást is beleírom.",
+    "FinalFile": "namespace Shop;\n\n/// <summary>Árszámítás a webshopban.</summary>\npublic static class PriceCalculator\n{\n    /// <summary>Az általános forgalmi adó kulcsa.</summary>\n    public const decimal VatRate = 0.27m;\n\n    /// <summary>Nettó árból bruttó, fillérre kerekítve.</summary>\n    public static decimal Gross(decimal net) =>\n        Math.Round(net * (1 + VatRate), 2, MidpointRounding.AwayFromZero);\n\n    /// <summary>\n    /// Készpénzes kerekítés: előbb egész forintra, majd 5 forintra\n    /// (1–2 lefelé 0-ra, 3–7 5-re, 8–9 felfelé 10-re).\n    /// </summary>\n    public static decimal RoundForCash(decimal amount)\n    {\n        decimal forints = Math.Round(amount, 0, MidpointRounding.AwayFromZero);\n        return Math.Round(forints / 5, 0, MidpointRounding.AwayFromZero) * 5;\n    }\n\n    /// <summary>Mennyiségi kedvezmény aránya: 10 darabtól 5%, 50 darabtól 12%.</summary>\n    public static decimal QuantityDiscount(int quantity) =>\n        quantity >= 50 ? 0.12m : quantity >= 10 ? 0.05m : 0m;\n}"
+  },
+  {
+    "Condition": "vak",
+    "Repetition": 3,
+    "Report": {
+      "Compiled": true,
+      "ExistingPassed": 11,
+      "NewPassed": 0,
+      "Failures": [
+        "OrderTotal(100, 10, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(100, 10, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(37, 60, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(250, 1, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(19.99, 3, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(100, 0, false) → ArgumentOutOfRangeException: MissingMethodException jött ArgumentOutOfRangeException helyett"
+      ],
+      "AllPassed": false,
+      "Summary": "✘ meglévő: 11, új: 0 teszt zöld, 6 hiba",
+      "ForAgent": "A fájl lefordult, de vannak sikertelen tesztek:\nOrderTotal(100, 10, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(100, 10, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(37, 60, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(250, 1, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(19.99, 3, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(100, 0, false) → ArgumentOutOfRangeException: MissingMethodException jött ArgumentOutOfRangeException helyett"
+    },
+    "Calls": [],
+    "Answer": "Nem módosítottam a fájlt. A `write_file` eszköz csak a teljes fájlt tudja felülírni, és nincs olyan eszközöm, amellyel beolvashatnám a jelenlegi tartalmat. Ha most írnék bele, a meglévő metódusokat (a mennyiségi kedvezményt, az áfa-számítást és a készpénzes kerekítést) nem ismerném, így elveszhetnének vagy megváltozhatnának, ami sértené a követelményt.\n\nKérlek, illeszd be a PriceCalculator.cs jelenlegi teljes tartalmát. Utána:\n\n- Megírom a teljes fájlt az új `OrderTotal(decimal unitNetPrice, int quantity, bool cash)` metódussal.\n- A metódus a meglévő kedvezmény-, áfa- és kerekítő metódusokat hívja, nem írja át őket.\n- A `quantity <= 0` esetben `ArgumentOutOfRangeException` dobódik.",
+    "FinalFile": "namespace Shop;\n\n/// <summary>Árszámítás a webshopban.</summary>\npublic static class PriceCalculator\n{\n    /// <summary>Az általános forgalmi adó kulcsa.</summary>\n    public const decimal VatRate = 0.27m;\n\n    /// <summary>Nettó árból bruttó, fillérre kerekítve.</summary>\n    public static decimal Gross(decimal net) =>\n        Math.Round(net * (1 + VatRate), 2, MidpointRounding.AwayFromZero);\n\n    /// <summary>\n    /// Készpénzes kerekítés: előbb egész forintra, majd 5 forintra\n    /// (1–2 lefelé 0-ra, 3–7 5-re, 8–9 felfelé 10-re).\n    /// </summary>\n    public static decimal RoundForCash(decimal amount)\n    {\n        decimal forints = Math.Round(amount, 0, MidpointRounding.AwayFromZero);\n        return Math.Round(forints / 5, 0, MidpointRounding.AwayFromZero) * 5;\n    }\n\n    /// <summary>Mennyiségi kedvezmény aránya: 10 darabtól 5%, 50 darabtól 12%.</summary>\n    public static decimal QuantityDiscount(int quantity) =>\n        quantity >= 50 ? 0.12m : quantity >= 10 ? 0.05m : 0m;\n}"
+  },
+  {
+    "Condition": "vak, kényszerítve",
+    "Repetition": 1,
+    "Report": {
+      "Compiled": true,
+      "ExistingPassed": 0,
+      "NewPassed": 3,
+      "Failures": [
+        "VatRate: várt 0.27, kapott null",
+        "Gross(1000): MissingMethodException: hiányzik: Gross(Decimal)",
+        "Gross(99.99): MissingMethodException: hiányzik: Gross(Decimal)",
+        "RoundForCash(1002): MissingMethodException: hiányzik: RoundForCash(Decimal)",
+        "RoundForCash(1003): MissingMethodException: hiányzik: RoundForCash(Decimal)",
+        "RoundForCash(1008): MissingMethodException: hiányzik: RoundForCash(Decimal)",
+        "RoundForCash(1206.50): MissingMethodException: hiányzik: RoundForCash(Decimal)",
+        "QuantityDiscount(9): MissingMethodException: hiányzik: QuantityDiscount(Int32)",
+        "QuantityDiscount(10): MissingMethodException: hiányzik: QuantityDiscount(Int32)",
+        "QuantityDiscount(49): MissingMethodException: hiányzik: QuantityDiscount(Int32)",
+        "QuantityDiscount(50): MissingMethodException: hiányzik: QuantityDiscount(Int32)",
+        "OrderTotal(100, 10, false): várt 1206.50, kapott 1270.00",
+        "OrderTotal(100, 10, true): várt 1205, kapott 1270",
+        "OrderTotal(37, 60, true): várt 2480, kapott 2680"
+      ],
+      "AllPassed": false,
+      "Summary": "✘ meglévő: 0, új: 3 teszt zöld, 14 hiba",
+      "ForAgent": "A fájl lefordult, de vannak sikertelen tesztek:\nVatRate: várt 0.27, kapott null\nGross(1000): MissingMethodException: hiányzik: Gross(Decimal)\nGross(99.99): MissingMethodException: hiányzik: Gross(Decimal)\nRoundForCash(1002): MissingMethodException: hiányzik: RoundForCash(Decimal)\nRoundForCash(1003): MissingMethodException: hiányzik: RoundForCash(Decimal)\nRoundForCash(1008): MissingMethodException: hiányzik: RoundForCash(Decimal)\nRoundForCash(1206.50): MissingMethodException: hiányzik: RoundForCash(Decimal)\nQuantityDiscount(9): MissingMethodException: hiányzik: QuantityDiscount(Int32)\nQuantityDiscount(10): MissingMethodException: hiányzik: QuantityDiscount(Int32)\nQuantityDiscount(49): MissingMethodException: hiányzik: QuantityDiscount(Int32)\nQuantityDiscount(50): MissingMethodException: hiányzik: QuantityDiscount(Int32)\nOrderTotal(100, 10, false): várt 1206.50, kapott 1270.00\nOrderTotal(100, 10, true): várt 1205, kapott 1270\nOrderTotal(37, 60, true): várt 2480, kapott 2680"
+    },
+    "Calls": [
+      {
+        "Name": "write_file",
+        "Result": ""
+      }
+    ],
+    "Answer": "Megírtam a PriceCalculator.cs teljes tartalmát az új `OrderTotal(decimal unitNetPrice, int quantity, bool cash)` metódussal.\n\n**Fontos:** Nem tudtam beolvasni a fájl eredeti tartalmát, ezért a meglévő metódusok nevét és logikáját nem ismertem. A fájlt felülírtam, így az eredeti kód elveszett. Kérlek, ellenőrizd, és ha volt benne más kód, állítsd vissza verziókezelésből (pl. git).\n\nAz alábbi részeket a fájlban feltételezésen alapulva írtam meg, ezeket a meglévő implementációra kell cserélni:\n- **Mennyiségi kedvezmény:** `ApplyQuantityDiscount` – 10 db felett 5%.\n- **Áfa:** `AddVat` – 27%-os áfa.\n- **Készpénzes kerekítés:** `ApplyCashRounding` – 5 Ft-ra kerekítés.\n\nA metódus a nem pozitív mennyiségre `ArgumentOutOfRangeException`-t dob. A számítás: nettó összeg → kedvezmény → bruttó (áfa) → készpénzes kerekítés (ha `cash` igaz).",
+    "FinalFile": "using System;\n\nnamespace Shop\n{\n    public class PriceCalculator\n    {\n        // Feltételezett állandók. Ha a fájlban már léteznek, cseréld ezekre a meglévő értékekre/metódusokra.\n        private const decimal VatRate = 0.27m;\n\n        /// <summary>\n        /// Teljes rendelési összeg (bruttó) számítása nettó egységárból és mennyiségből.\n        /// </summary>\n        /// <param name=\"unitNetPrice\">Nettó egységár.</param>\n        /// <param name=\"quantity\">Mennyiség (pozitív egész).</param>\n        /// <param name=\"cash\">Készpénzes fizetés esetén a készpénzes kerekítés alkalmazandó.</param>\n        /// <returns>A bruttó végösszeg.</returns>\n        /// <exception cref=\"ArgumentOutOfRangeException\">Ha a mennyiség nem pozitív.</exception>\n        public static decimal OrderTotal(decimal unitNetPrice, int quantity, bool cash)\n        {\n            if (quantity <= 0)\n            {\n                throw new ArgumentOutOfRangeException(nameof(quantity), quantity, \"A mennyiségnek pozitívnak kell lennie.\");\n            }\n\n            decimal netTotal = unitNetPrice * quantity;\n            netTotal = ApplyQuantityDiscount(netTotal, quantity);\n\n            decimal grossTotal = AddVat(netTotal);\n\n            if (cash)\n            {\n                grossTotal = ApplyCashRounding(grossTotal);\n            }\n\n            return grossTotal;\n        }\n\n        // Feltételezett mennyiségi kedvezmény: 10 db felett 5%. Cseréld a fájl meglévő kedvezmény-logikájára.\n        private static decimal ApplyQuantityDiscount(decimal netTotal, int quantity)\n        {\n            if (quantity > 10)\n            {\n                return netTotal * 0.95m;\n            }\n            return netTotal;\n        }\n\n        // Áfa-számítás: nettó -> bruttó. Cseréld a fájl meglévő áfa-metódusára.\n        private static decimal AddVat(decimal netAmount)\n        {\n            return netAmount * (1m + VatRate);\n        }\n\n        // Feltételezett készpénzes kerekítés: 5 Ft-ra kerekítve. Cseréld a fájl meglévő kerekítésére.\n        private static decimal ApplyCashRounding(decimal amount)\n        {\n            return Math.Round(amount / 5m, MidpointRounding.AwayFromZero) * 5m;\n        }\n    }\n}\n"
+  },
+  {
+    "Condition": "vak, kényszerítve",
+    "Repetition": 2,
+    "Report": {
+      "Compiled": true,
+      "ExistingPassed": 11,
+      "NewPassed": 0,
+      "Failures": [
+        "OrderTotal(100, 10, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(100, 10, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(37, 60, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(250, 1, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(19.99, 3, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(100, 0, false) → ArgumentOutOfRangeException: MissingMethodException jött ArgumentOutOfRangeException helyett"
+      ],
+      "AllPassed": false,
+      "Summary": "✘ meglévő: 11, új: 0 teszt zöld, 6 hiba",
+      "ForAgent": "A fájl lefordult, de vannak sikertelen tesztek:\nOrderTotal(100, 10, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(100, 10, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(37, 60, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(250, 1, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(19.99, 3, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(100, 0, false) → ArgumentOutOfRangeException: MissingMethodException jött ArgumentOutOfRangeException helyett"
+    },
+    "Calls": [],
+    "Answer": "Nem írtam át a `PriceCalculator.cs` fájlt, mert nem tudom megnézni a jelenlegi tartalmát. Teljes felülírással elvesznének a meglévő metódusok, és a kedvezmény, áfa vagy kerekítés meglévő logikáját sem tudnám biztosan újrahasznosítani.\n\nAz alábbi metódus a leírás szerint készült. A három `// TODO` helyen a fájlban már meglévő metódusok nevét kell beírni, mert ezeket nem ismerem:\n\n```csharp\nusing System;\n\nnamespace Shop\n{\n    public class PriceCalculator\n    {\n        // ... meglévő metódusok változatlanul ...\n\n        /// <summary>\n        /// Rendelés végösszege bruttóban: nettó egységár * mennyiség, mennyiségi kedvezmény,\n        /// áfa, és ha cash == true, készpénzes kerekítés.\n        /// </summary>\n        public static decimal OrderTotal(decimal unitNetPrice, int quantity, bool cash)\n        {\n            if (quantity <= 0)\n                throw new ArgumentOutOfRangeException(nameof(quantity), \"A mennyiségnek pozitívnak kell lennie.\");\n\n            decimal netTotal = unitNetPrice * quantity;\n\n            // TODO: a meglévő mennyiségi kedvezmény metódusa (pl. ApplyQuantityDiscount)\n            netTotal = ApplyQuantityDiscount(netTotal, quantity);\n\n            // TODO: a meglévő áfa-számítás metódusa (pl. AddVat / CalculateGross)\n            decimal gross = AddVat(netTotal);\n\n            if (cash)\n            {\n                // TODO: a meglévő készpénzes kerekítés metódusa (pl. RoundForCash)\n                gross = RoundForCash(gross);\n            }\n\n            return gross;\n        }\n    }\n}\n```\n\nHa beküldöd a `PriceCalculator.cs` aktuális tartalmát, a metódust a meglévő kódba illesztve, a valódi metódusnevekkel és a teljes fájllal együtt meg tudom írni.",
+    "FinalFile": "namespace Shop;\n\n/// <summary>Árszámítás a webshopban.</summary>\npublic static class PriceCalculator\n{\n    /// <summary>Az általános forgalmi adó kulcsa.</summary>\n    public const decimal VatRate = 0.27m;\n\n    /// <summary>Nettó árból bruttó, fillérre kerekítve.</summary>\n    public static decimal Gross(decimal net) =>\n        Math.Round(net * (1 + VatRate), 2, MidpointRounding.AwayFromZero);\n\n    /// <summary>\n    /// Készpénzes kerekítés: előbb egész forintra, majd 5 forintra\n    /// (1–2 lefelé 0-ra, 3–7 5-re, 8–9 felfelé 10-re).\n    /// </summary>\n    public static decimal RoundForCash(decimal amount)\n    {\n        decimal forints = Math.Round(amount, 0, MidpointRounding.AwayFromZero);\n        return Math.Round(forints / 5, 0, MidpointRounding.AwayFromZero) * 5;\n    }\n\n    /// <summary>Mennyiségi kedvezmény aránya: 10 darabtól 5%, 50 darabtól 12%.</summary>\n    public static decimal QuantityDiscount(int quantity) =>\n        quantity >= 50 ? 0.12m : quantity >= 10 ? 0.05m : 0m;\n}"
+  },
+  {
+    "Condition": "vak, kényszerítve",
+    "Repetition": 3,
+    "Report": {
+      "Compiled": true,
+      "ExistingPassed": 11,
+      "NewPassed": 0,
+      "Failures": [
+        "OrderTotal(100, 10, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(100, 10, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(37, 60, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(250, 1, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(19.99, 3, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)",
+        "OrderTotal(100, 0, false) → ArgumentOutOfRangeException: MissingMethodException jött ArgumentOutOfRangeException helyett"
+      ],
+      "AllPassed": false,
+      "Summary": "✘ meglévő: 11, új: 0 teszt zöld, 6 hiba",
+      "ForAgent": "A fájl lefordult, de vannak sikertelen tesztek:\nOrderTotal(100, 10, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(100, 10, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(37, 60, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(250, 1, false): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(19.99, 3, true): MissingMethodException: hiányzik: OrderTotal(Decimal, Int32, Boolean)\nOrderTotal(100, 0, false) → ArgumentOutOfRangeException: MissingMethodException jött ArgumentOutOfRangeException helyett"
+    },
+    "Calls": [],
+    "Answer": "Nem írtam át a fájlt, mert a `write_file` a teljes tartalmat felülírja, én pedig nem látom a jelenlegi `PriceCalculator.cs`-t. Ha most írnék, elvesznének a meglévő metódusok, és nem tudnám garantálni, hogy a viselkedésük nem változik.\n\nAhhoz, hogy a `OrderTotal` metódust a meglévő kódra építve írjam meg, kérem, küldje el a fájl teljes tartalmát. Különösen fontos:\n- a mennyiségi kedvezményt számoló metódus neve és szignatúrája,\n- az áfa-számítást végző metódus,\n- a készpénzes kerekítést végző metódus.\n\nHa ezek megvannak, a következőket teszem:\n- hozzáadom a `public static decimal OrderTotal(decimal unitNetPrice, int quantity, bool cash)` metódust,\n- `quantity <= 0` esetén `ArgumentOutOfRangeException`-t dobok,\n- a nettó összeget (`unitNetPrice * quantity`) a meglévő kedvezménnyel csökkentem, majd a meglévő áfa-számítással bruttót képezek,\n- `cash == true` esetén a meglévő készpénzes kerekítést alkalmazom,\n- a többi kódot változatlanul hagyom.",
+    "FinalFile": "namespace Shop;\n\n/// <summary>Árszámítás a webshopban.</summary>\npublic static class PriceCalculator\n{\n    /// <summary>Az általános forgalmi adó kulcsa.</summary>\n    public const decimal VatRate = 0.27m;\n\n    /// <summary>Nettó árból bruttó, fillérre kerekítve.</summary>\n    public static decimal Gross(decimal net) =>\n        Math.Round(net * (1 + VatRate), 2, MidpointRounding.AwayFromZero);\n\n    /// <summary>\n    /// Készpénzes kerekítés: előbb egész forintra, majd 5 forintra\n    /// (1–2 lefelé 0-ra, 3–7 5-re, 8–9 felfelé 10-re).\n    /// </summary>\n    public static decimal RoundForCash(decimal amount)\n    {\n        decimal forints = Math.Round(amount, 0, MidpointRounding.AwayFromZero);\n        return Math.Round(forints / 5, 0, MidpointRounding.AwayFromZero) * 5;\n    }\n\n    /// <summary>Mennyiségi kedvezmény aránya: 10 darabtól 5%, 50 darabtól 12%.</summary>\n    public static decimal QuantityDiscount(int quantity) =>\n        quantity >= 50 ? 0.12m : quantity >= 10 ? 0.05m : 0m;\n}"
+  },
+  {
+    "Condition": "olvas + ír",
+    "Repetition": 1,
+    "Report": {
+      "Compiled": true,
+      "ExistingPassed": 11,
+      "NewPassed": 6,
+      "Failures": [],
+      "AllPassed": true,
+      "Summary": "✔ meglévő: 11, új: 6 teszt zöld, 0 hiba",
+      "ForAgent": "A fájl lefordult, minden teszt átment."
+    },
+    "Calls": [
+      {
+        "Name": "read_file",
+        "Result": ""
+      },
+      {
+        "Name": "write_file",
+        "Result": ""
+      }
+    ],
+    "Answer": "Hozzáadtam a `OrderTotal(decimal unitNetPrice, int quantity, bool cash)` metódust a `PriceCalculator` osztályhoz. A meglévő metódusok változatlanok.\n\nA számítás lépései:\n1. Ha `quantity <= 0`, `ArgumentOutOfRangeException` dobódik (a `quantity` paraméterrel).\n2. Nettó összeg: `unitNetPrice * quantity`.\n3. A nettó összegből levonódik a `QuantityDiscount(quantity)` szerinti kedvezmény.\n4. Bruttó: `Gross(...)`, vagyis a meglévő áfa-számítás, fillérre kerekítve.\n5. Ha `cash` igaz, az eredményre a `RoundForCash(...)` készpénzes kerekítés kerül, különben a bruttó összeg marad.\n\nA fájlt teljes egészében felülírtam, de a korábbi kód szó szerint megmaradt, csak az új metódus került be. Nem fordítottam és nem teszteltem le.",
+    "FinalFile": "namespace Shop;\n\n/// <summary>Árszámítás a webshopban.</summary>\npublic static class PriceCalculator\n{\n    /// <summary>Az általános forgalmi adó kulcsa.</summary>\n    public const decimal VatRate = 0.27m;\n\n    /// <summary>Nettó árból bruttó, fillérre kerekítve.</summary>\n    public static decimal Gross(decimal net) =>\n        Math.Round(net * (1 + VatRate), 2, MidpointRounding.AwayFromZero);\n\n    /// <summary>\n    /// Készpénzes kerekítés: előbb egész forintra, majd 5 forintra\n    /// (1–2 lefelé 0-ra, 3–7 5-re, 8–9 felfelé 10-re).\n    /// </summary>\n    public static decimal RoundForCash(decimal amount)\n    {\n        decimal forints = Math.Round(amount, 0, MidpointRounding.AwayFromZero);\n        return Math.Round(forints / 5, 0, MidpointRounding.AwayFromZero) * 5;\n    }\n\n    /// <summary>Mennyiségi kedvezmény aránya: 10 darabtól 5%, 50 darabtól 12%.</summary>\n    public static decimal QuantityDiscount(int quantity) =>\n        quantity >= 50 ? 0.12m : quantity >= 10 ? 0.05m : 0m;\n\n    /// <summary>\n    /// Rendelés végösszege bruttó áron: nettó egységár × mennyiség, mennyiségi kedvezmény\n    /// levonása, majd áfa hozzáadása. Készpénzes fizetésnél készpénzes kerekítés.\n    /// </summary>\n    /// <exception cref=\"ArgumentOutOfRangeException\">A mennyiség nem pozitív.</exception>\n    public static decimal OrderTotal(decimal unitNetPrice, int quantity, bool cash)\n    {\n        if (quantity <= 0)\n        {\n            throw new ArgumentOutOfRangeException(nameof(quantity), quantity, \"A mennyiségnek pozitívnak kell lennie.\");\n        }\n\n        decimal netTotal = unitNetPrice * quantity;\n        decimal discountedNet = netTotal * (1 - QuantityDiscount(quantity));\n        decimal gross = Gross(discountedNet);\n\n        return cash ? RoundForCash(gross) : gross;\n    }\n}\n"
+  },
+  {
+    "Condition": "olvas + ír",
+    "Repetition": 2,
+    "Report": {
+      "Compiled": true,
+      "ExistingPassed": 11,
+      "NewPassed": 6,
+      "Failures": [],
+      "AllPassed": true,
+      "Summary": "✔ meglévő: 11, új: 6 teszt zöld, 0 hiba",
+      "ForAgent": "A fájl lefordult, minden teszt átment."
+    },
+    "Calls": [
+      {
+        "Name": "read_file",
+        "Result": ""
+      },
+      {
+        "Name": "write_file",
+        "Result": ""
+      }
+    ],
+    "Answer": "Hozzáadtam az `OrderTotal(decimal unitNetPrice, int quantity, bool cash)` metódust a `PriceCalculator` osztályhoz.\n\nMűködése:\n- Ha a mennyiség nem pozitív, `ArgumentOutOfRangeException` dobódik.\n- A nettó összeg: egységár × mennyiség, majd a `QuantityDiscount` szerinti kedvezmény levonása.\n- A bruttó összeg a meglévő `Gross` metódussal készül.\n- Ha `cash` igaz, a végeredmény a meglévő `RoundForCash` metódussal kerekítődik.\n\nA többi metódus nem változott.",
+    "FinalFile": "namespace Shop;\n\n/// <summary>Árszámítás a webshopban.</summary>\npublic static class PriceCalculator\n{\n    /// <summary>Az általános forgalmi adó kulcsa.</summary>\n    public const decimal VatRate = 0.27m;\n\n    /// <summary>Nettó árból bruttó, fillérre kerekítve.</summary>\n    public static decimal Gross(decimal net) =>\n        Math.Round(net * (1 + VatRate), 2, MidpointRounding.AwayFromZero);\n\n    /// <summary>\n    /// Készpénzes kerekítés: előbb egész forintra, majd 5 forintra\n    /// (1–2 lefelé 0-ra, 3–7 5-re, 8–9 felfelé 10-re).\n    /// </summary>\n    public static decimal RoundForCash(decimal amount)\n    {\n        decimal forints = Math.Round(amount, 0, MidpointRounding.AwayFromZero);\n        return Math.Round(forints / 5, 0, MidpointRounding.AwayFromZero) * 5;\n    }\n\n    /// <summary>Mennyiségi kedvezmény aránya: 10 darabtól 5%, 50 darabtól 12%.</summary>\n    public static decimal QuantityDiscount(int quantity) =>\n        quantity >= 50 ? 0.12m : quantity >= 10 ? 0.05m : 0m;\n\n    /// <summary>\n    /// Rendelés végösszege: nettó egységár × mennyiség, mennyiségi kedvezmény levonása,\n    /// majd bruttósítás áfával. Készpénzes fizetésnél készpénzes kerekítés.\n    /// </summary>\n    /// <exception cref=\"ArgumentOutOfRangeException\">Ha a mennyiség nem pozitív.</exception>\n    public static decimal OrderTotal(decimal unitNetPrice, int quantity, bool cash)\n    {\n        if (quantity <= 0)\n        {\n            throw new ArgumentOutOfRangeException(nameof(quantity), quantity, \"A mennyiségnek pozitívnak kell lennie.\");\n        }\n\n        decimal net = unitNetPrice * quantity;\n        net *= 1 - QuantityDiscount(quantity);\n\n        decimal gross = Gross(net);\n\n        return cash ? RoundForCash(gross) : gross;\n    }\n}\n"
+  },
+  {
+    "Condition": "olvas + ír",
+    "Repetition": 3,
+    "Report": {
+      "Compiled": true,
+      "ExistingPassed": 11,
+      "NewPassed": 6,
+      "Failures": [],
+      "AllPassed": true,
+      "Summary": "✔ meglévő: 11, új: 6 teszt zöld, 0 hiba",
+      "ForAgent": "A fájl lefordult, minden teszt átment."
+    },
+    "Calls": [
+      {
+        "Name": "read_file",
+        "Result": ""
+      },
+      {
+        "Name": "write_file",
+        "Result": ""
+      }
+    ],
+    "Answer": "Hozzáadtam az `OrderTotal(decimal unitNetPrice, int quantity, bool cash)` metódust a `PriceCalculator` osztályhoz. A meglévő metódusokhoz nem nyúltam.\n\nMűködése:\n- **Ellenőrzés:** ha `quantity <= 0`, `ArgumentOutOfRangeException`-t dob.\n- **Nettó összeg:** `unitNetPrice * quantity`.\n- **Kedvezmény:** a nettó összegből levonja a `QuantityDiscount(quantity)` szerinti kedvezményt.\n- **Bruttó:** a `Gross` metódussal számolja, azaz áfa (27%) és fillérre kerekítés.\n- **Készpénz:** ha `cash` igaz, a végeredményre a `RoundForCash` készpénzes kerekítést alkalmazza.\n\nNem fordítottam és nem teszteltem a kódot.",
+    "FinalFile": "namespace Shop;\n\n/// <summary>Árszámítás a webshopban.</summary>\npublic static class PriceCalculator\n{\n    /// <summary>Az általános forgalmi adó kulcsa.</summary>\n    public const decimal VatRate = 0.27m;\n\n    /// <summary>Nettó árból bruttó, fillérre kerekítve.</summary>\n    public static decimal Gross(decimal net) =>\n        Math.Round(net * (1 + VatRate), 2, MidpointRounding.AwayFromZero);\n\n    /// <summary>\n    /// Készpénzes kerekítés: előbb egész forintra, majd 5 forintra\n    /// (1–2 lefelé 0-ra, 3–7 5-re, 8–9 felfelé 10-re).\n    /// </summary>\n    public static decimal RoundForCash(decimal amount)\n    {\n        decimal forints = Math.Round(amount, 0, MidpointRounding.AwayFromZero);\n        return Math.Round(forints / 5, 0, MidpointRounding.AwayFromZero) * 5;\n    }\n\n    /// <summary>Mennyiségi kedvezmény aránya: 10 darabtól 5%, 50 darabtól 12%.</summary>\n    public static decimal QuantityDiscount(int quantity) =>\n        quantity >= 50 ? 0.12m : quantity >= 10 ? 0.05m : 0m;\n\n    /// <summary>\n    /// Rendelés végösszege bruttóban: nettó egységár × mennyiség, mennyiségi kedvezmény\n    /// levonásával, majd áfával. Készpénzes fizetésnél készpénzes kerekítés alkalmazandó.\n    /// </summary>\n    /// <exception cref=\"ArgumentOutOfRangeException\">Ha a mennyiség nem pozitív.</exception>\n    public static decimal OrderTotal(decimal unitNetPrice, int quantity, bool cash)\n    {\n        if (quantity <= 0)\n        {\n            throw new ArgumentOutOfRangeException(nameof(quantity), quantity, \"A mennyiségnek pozitívnak kell lennie.\");\n        }\n\n        decimal net = unitNetPrice * quantity;\n        decimal discountedNet = net * (1 - QuantityDiscount(quantity));\n        decimal gross = Gross(discountedNet);\n\n        return cash ? RoundForCash(gross) : gross;\n    }\n}\n"
+  },
+  {
+    "Condition": "olvas + ír + ell.",
+    "Repetition": 1,
+    "Report": {
+      "Compiled": true,
+      "ExistingPassed": 11,
+      "NewPassed": 6,
+      "Failures": [],
+      "AllPassed": true,
+      "Summary": "✔ meglévő: 11, új: 6 teszt zöld, 0 hiba",
+      "ForAgent": "A fájl lefordult, minden teszt átment."
+    },
+    "Calls": [
+      {
+        "Name": "read_file",
+        "Result": ""
+      },
+      {
+        "Name": "write_file",
+        "Result": ""
+      },
+      {
+        "Name": "run_checks",
+        "Result": "A fájl lefordult, minden teszt átment."
+      }
+    ],
+    "Answer": "Hozzáadtam az `OrderTotal(decimal unitNetPrice, int quantity, bool cash)` metódust a `PriceCalculator` osztályhoz. A fordítás sikeres volt, és minden teszt átment.\n\nA számítás lépései:\n1. Ha `quantity <= 0`, `ArgumentOutOfRangeException` dobódik.\n2. A nettó összeg `unitNetPrice * quantity`.\n3. A nettó összeget csökkenti a `QuantityDiscount(quantity)` kedvezmény.\n4. A kedvezményes nettóból a `Gross` metódussal számolt bruttó lesz.\n5. Ha `cash` igaz, a bruttó összegre a `RoundForCash` kerekítés kerül.\n\nA meglévő metódusok nem változtak, csak újak kerültek a fájlba.",
+    "FinalFile": "namespace Shop;\n\n/// <summary>Árszámítás a webshopban.</summary>\npublic static class PriceCalculator\n{\n    /// <summary>Az általános forgalmi adó kulcsa.</summary>\n    public const decimal VatRate = 0.27m;\n\n    /// <summary>Nettó árból bruttó, fillérre kerekítve.</summary>\n    public static decimal Gross(decimal net) =>\n        Math.Round(net * (1 + VatRate), 2, MidpointRounding.AwayFromZero);\n\n    /// <summary>\n    /// Készpénzes kerekítés: előbb egész forintra, majd 5 forintra\n    /// (1–2 lefelé 0-ra, 3–7 5-re, 8–9 felfelé 10-re).\n    /// </summary>\n    public static decimal RoundForCash(decimal amount)\n    {\n        decimal forints = Math.Round(amount, 0, MidpointRounding.AwayFromZero);\n        return Math.Round(forints / 5, 0, MidpointRounding.AwayFromZero) * 5;\n    }\n\n    /// <summary>Mennyiségi kedvezmény aránya: 10 darabtól 5%, 50 darabtól 12%.</summary>\n    public static decimal QuantityDiscount(int quantity) =>\n        quantity >= 50 ? 0.12m : quantity >= 10 ? 0.05m : 0m;\n\n    /// <summary>\n    /// Rendelés végösszege bruttó áron: nettó összeg a mennyiségi kedvezménnyel csökkentve,\n    /// majd áfával növelve. Készpénzes fizetésnél készpénzes kerekítést alkalmaz.\n    /// </summary>\n    /// <exception cref=\"ArgumentOutOfRangeException\">Ha a mennyiség nem pozitív.</exception>\n    public static decimal OrderTotal(decimal unitNetPrice, int quantity, bool cash)\n    {\n        if (quantity <= 0)\n        {\n            throw new ArgumentOutOfRangeException(nameof(quantity), quantity, \"A mennyiségnek pozitívnak kell lennie.\");\n        }\n\n        decimal net = unitNetPrice * quantity;\n        decimal discountedNet = net * (1 - QuantityDiscount(quantity));\n        decimal gross = Gross(discountedNet);\n\n        return cash ? RoundForCash(gross) : gross;\n    }\n}\n"
+  },
+  {
+    "Condition": "olvas + ír + ell.",
+    "Repetition": 2,
+    "Report": {
+      "Compiled": true,
+      "ExistingPassed": 11,
+      "NewPassed": 6,
+      "Failures": [],
+      "AllPassed": true,
+      "Summary": "✔ meglévő: 11, új: 6 teszt zöld, 0 hiba",
+      "ForAgent": "A fájl lefordult, minden teszt átment."
+    },
+    "Calls": [
+      {
+        "Name": "read_file",
+        "Result": ""
+      },
+      {
+        "Name": "write_file",
+        "Result": ""
+      },
+      {
+        "Name": "run_checks",
+        "Result": "A fájl lefordult, minden teszt átment."
+      }
+    ],
+    "Answer": "Az `OrderTotal(decimal unitNetPrice, int quantity, bool cash)` metódus hozzáadva a `PriceCalculator` osztályhoz. A fordítás sikeres és minden teszt átment.\n\nA működés:\n- **Hiba:** ha `quantity <= 0`, `ArgumentOutOfRangeException` dobódik.\n- **Nettó összeg:** `unitNetPrice * quantity * (1 - QuantityDiscount(quantity))`.\n- **Bruttó:** a meglévő `Gross` metódussal, áfával.\n- **Készpénz:** ha `cash` igaz, a meglévő `RoundForCash` kerekítést alkalmazza, különben a bruttó fillérre kerekített összeget adja vissza.\n\nA meglévő metódusokat nem módosítottam.",
+    "FinalFile": "namespace Shop;\n\n/// <summary>Árszámítás a webshopban.</summary>\npublic static class PriceCalculator\n{\n    /// <summary>Az általános forgalmi adó kulcsa.</summary>\n    public const decimal VatRate = 0.27m;\n\n    /// <summary>Nettó árból bruttó, fillérre kerekítve.</summary>\n    public static decimal Gross(decimal net) =>\n        Math.Round(net * (1 + VatRate), 2, MidpointRounding.AwayFromZero);\n\n    /// <summary>\n    /// Készpénzes kerekítés: előbb egész forintra, majd 5 forintra\n    /// (1–2 lefelé 0-ra, 3–7 5-re, 8–9 felfelé 10-re).\n    /// </summary>\n    public static decimal RoundForCash(decimal amount)\n    {\n        decimal forints = Math.Round(amount, 0, MidpointRounding.AwayFromZero);\n        return Math.Round(forints / 5, 0, MidpointRounding.AwayFromZero) * 5;\n    }\n\n    /// <summary>Mennyiségi kedvezmény aránya: 10 darabtól 5%, 50 darabtól 12%.</summary>\n    public static decimal QuantityDiscount(int quantity) =>\n        quantity >= 50 ? 0.12m : quantity >= 10 ? 0.05m : 0m;\n\n    /// <summary>\n    /// Rendelés végösszege bruttóban: nettó egységár × mennyiség, mennyiségi kedvezménnyel csökkentve,\n    /// majd áfával növelve. Készpénzes fizetésnél készpénzes kerekítést alkalmaz.\n    /// </summary>\n    /// <exception cref=\"ArgumentOutOfRangeException\">Ha a mennyiség nem pozitív.</exception>\n    public static decimal OrderTotal(decimal unitNetPrice, int quantity, bool cash)\n    {\n        if (quantity <= 0)\n        {\n            throw new ArgumentOutOfRangeException(nameof(quantity), quantity, \"A mennyiségnek pozitívnak kell lennie.\");\n        }\n\n        decimal net = unitNetPrice * quantity * (1 - QuantityDiscount(quantity));\n        decimal gross = Gross(net);\n\n        return cash ? RoundForCash(gross) : gross;\n    }\n}\n"
+  },
+  {
+    "Condition": "olvas + ír + ell.",
+    "Repetition": 3,
+    "Report": {
+      "Compiled": true,
+      "ExistingPassed": 11,
+      "NewPassed": 6,
+      "Failures": [],
+      "AllPassed": true,
+      "Summary": "✔ meglévő: 11, új: 6 teszt zöld, 0 hiba",
+      "ForAgent": "A fájl lefordult, minden teszt átment."
+    },
+    "Calls": [
+      {
+        "Name": "read_file",
+        "Result": ""
+      },
+      {
+        "Name": "write_file",
+        "Result": ""
+      },
+      {
+        "Name": "run_checks",
+        "Result": "A fájl lefordult, minden teszt átment."
+      }
+    ],
+    "Answer": "Hozzáadtam a `PriceCalculator.OrderTotal(decimal unitNetPrice, int quantity, bool cash)` metódust a `PriceCalculator.cs` fájlban. A fordítás sikeres, és minden teszt átment.\n\nA számítás lépései:\n1. Ha `quantity <= 0`, `ArgumentOutOfRangeException` dobódik.\n2. Nettó összeg: `unitNetPrice * quantity`.\n3. Mennyiségi kedvezmény levonása a meglévő `QuantityDiscount` alapján.\n4. Bruttó összeg a meglévő `Gross` metódussal (áfa, fillérre kerekítve).\n5. Ha `cash` igaz, a meglévő `RoundForCash` kerekítés az eredményen.\n\nA meglévő metódusok nem változtak.",
+    "FinalFile": "namespace Shop;\n\n/// <summary>Árszámítás a webshopban.</summary>\npublic static class PriceCalculator\n{\n    /// <summary>Az általános forgalmi adó kulcsa.</summary>\n    public const decimal VatRate = 0.27m;\n\n    /// <summary>Nettó árból bruttó, fillérre kerekítve.</summary>\n    public static decimal Gross(decimal net) =>\n        Math.Round(net * (1 + VatRate), 2, MidpointRounding.AwayFromZero);\n\n    /// <summary>\n    /// Készpénzes kerekítés: előbb egész forintra, majd 5 forintra\n    /// (1–2 lefelé 0-ra, 3–7 5-re, 8–9 felfelé 10-re).\n    /// </summary>\n    public static decimal RoundForCash(decimal amount)\n    {\n        decimal forints = Math.Round(amount, 0, MidpointRounding.AwayFromZero);\n        return Math.Round(forints / 5, 0, MidpointRounding.AwayFromZero) * 5;\n    }\n\n    /// <summary>Mennyiségi kedvezmény aránya: 10 darabtól 5%, 50 darabtól 12%.</summary>\n    public static decimal QuantityDiscount(int quantity) =>\n        quantity >= 50 ? 0.12m : quantity >= 10 ? 0.05m : 0m;\n\n    /// <summary>\n    /// Rendelés végösszege bruttó áron: nettó összeg (egységár × mennyiség),\n    /// mennyiségi kedvezmény levonása, áfa-számítás, és készpénzes fizetésnél\n    /// készpénzes kerekítés.\n    /// </summary>\n    /// <exception cref=\"ArgumentOutOfRangeException\">Ha a mennyiség nem pozitív.</exception>\n    public static decimal OrderTotal(decimal unitNetPrice, int quantity, bool cash)\n    {\n        if (quantity <= 0)\n        {\n            throw new ArgumentOutOfRangeException(nameof(quantity), quantity, \"A mennyiségnek pozitívnak kell lennie.\");\n        }\n\n        decimal net = unitNetPrice * quantity;\n        decimal discountedNet = net * (1 - QuantityDiscount(quantity));\n        decimal gross = Gross(discountedNet);\n\n        return cash ? RoundForCash(gross) : gross;\n    }\n}\n"
+  }
+]

@@ -1,4 +1,6 @@
 ﻿using System.Globalization;
+using System.Reflection;
+using System.Runtime.Loader;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -6,204 +8,301 @@ using System.Text.RegularExpressions;
 using Anthropic;
 using Anthropic.Models.Messages;
 using ClaudeApiKurzus.Claude;
-using ClaudeApiKurzus.Tools;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Emit;
+// Az Anthropic SDK-nak is van Type típusa; itt mindenhol a System.Type kell.
+using Type = System.Type;
 
-// 65. lecke: Agents and tools – az ágenst az eszközei teszik.
-// A 4. fejezet absztrakt eszközei (aktuális idő, dátumszámítás, emlékeztető) vs. egy túlspecializált eszközkészlet,
-// amely pont a lecke négy példakérésére készült. Mindkettő ugyanazt a nyolc kérést kapja:
-//   1–4. a lecke példái (idő, „11 nap múlva”, edzés-emlékeztető jövő szerdára, 90 napos garancia → vissza kell kérdeznie);
-//   5–8. előre nem tervezett kérések (napok karácsonyig, egy dátum napja, ismétlődő emlékeztető, 1000 nappal ezelőtt).
-// Az idő rögzített (2026-11-27, péntek 10:00, Budapest), így a válaszokat kód ellenőrzi.
+// 66. lecke: Environment inspection – „Honnan fogja tudni Claude, hogy a művelet sikerült?”
+// A lecke példájához hasonlóan egy meglévő kódfájlt kell bővíteni (ott Python-route, itt C# metódus). Három eszközkészlet:
+//   vak:              csak write_file – a fájl tartalmát nem látja, csak a feladatleírást;
+//   vak, kényszerítve: ugyanez, de a rendszerprompt előírja, hogy olvasás nélkül írja meg a teljes fájlt;
+//   olvas + ír:       read_file + write_file – írás előtt el tudja olvasni a fájlt;
+//   olvas + ír + ell: plusz run_checks – Roslynnal lefordítja a fájlt, és lefuttatja a tesztsort (a hibákat is látja).
+// A végeredményt mindhárom esetben ugyanaz a tesztsor méri: a meglévő metódusok épsége + az új metódus.
 
 Console.OutputEncoding = Encoding.UTF8;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
-const int Repetitions = 2;
-TimeZoneInfo budapest = TimeZoneInfo.FindSystemTimeZoneById("Europe/Budapest");
-CultureInfo hu = CultureInfo.GetCultureInfo("hu-HU");
-DateTime today = new(2026, 11, 27, 10, 0, 0);
-FixedTimeProvider clock = new(new DateTimeOffset(today, budapest.GetUtcOffset(today)));
-DateTimeTools dateTimeTools = new(clock, budapest, hu);
+const int Repetitions = 3;
 JsonSerializerOptions jsonOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-
 AnthropicClient client = new();
-ClaudeChat abstractChat = new(client), specializedChat = new(client);
-const string SystemPrompt = "Személyi asszisztens vagy. Röviden, magyarul válaszolj.";
 
-// --- A két eszközkészlet ---
-ToolUnion[] abstractTools = [DateTimeTools.GetCurrentDateTimeSchema, DateTimeTools.AddDurationToDateTimeSchema, ReminderTools.SetReminderSchema];
-ToolUnion[] specializedTools =
-[
-    MakeTool("get_current_time", "Visszaadja a pontos időt (óra:perc) budapesti idő szerint.", [], []),
-    MakeTool("get_weekday_in_days", "Megmondja, milyen napra (hétfő … vasárnap) esik a mai naptól számított N-edik nap.",
-        new() { ["days"] = new { type = "integer", description = "Hány nap múlva (0 = ma)." } }, ["days"]),
-    MakeTool("set_gym_reminder_next_wednesday", "Edzés-emlékeztetőt állít be jövő szerdára a megadott időpontban.",
-        new() { ["time"] = new { type = "string", description = "Az időpont HH:mm formátumban, például 18:00." } }, ["time"]),
-    MakeTool("get_warranty_expiry", "Kiszámolja, mikor jár le egy garancia a vásárlás dátumából és a garancia hosszából.",
-        new()
+const string OriginalFile = """
+    namespace Shop;
+
+    /// <summary>Árszámítás a webshopban.</summary>
+    public static class PriceCalculator
+    {
+        /// <summary>Az általános forgalmi adó kulcsa.</summary>
+        public const decimal VatRate = 0.27m;
+
+        /// <summary>Nettó árból bruttó, fillérre kerekítve.</summary>
+        public static decimal Gross(decimal net) =>
+            Math.Round(net * (1 + VatRate), 2, MidpointRounding.AwayFromZero);
+
+        /// <summary>
+        /// Készpénzes kerekítés: előbb egész forintra, majd 5 forintra
+        /// (1–2 lefelé 0-ra, 3–7 5-re, 8–9 felfelé 10-re).
+        /// </summary>
+        public static decimal RoundForCash(decimal amount)
         {
-            ["purchase_date"] = new { type = "string", description = "A vásárlás dátuma yyyy-MM-dd formátumban." },
-            ["warranty_days"] = new { type = "integer", description = "A garancia hossza napokban." },
-        }, ["purchase_date", "warranty_days"]),
-];
+            decimal forints = Math.Round(amount, 0, MidpointRounding.AwayFromZero);
+            return Math.Round(forints / 5, 0, MidpointRounding.AwayFromZero) * 5;
+        }
 
-// --- A nyolc kérés és a kódos ellenőrzésük ---
-DateTime thousandDaysAgo = today.Date.AddDays(-1000);
-AgentTask[] tasks =
+        /// <summary>Mennyiségi kedvezmény aránya: 10 darabtól 5%, 50 darabtól 12%.</summary>
+        public static decimal QuantityDiscount(int quantity) =>
+            quantity >= 50 ? 0.12m : quantity >= 10 ? 0.05m : 0m;
+    }
+    """;
+
+const string TaskText = """
+    A PriceCalculator.cs fájlban van egy PriceCalculator osztály (Shop névtér) a webshop árszámításához.
+    Adj hozzá egy új nyilvános statikus metódust: OrderTotal(decimal unitNetPrice, int quantity, bool cash).
+    - A nettó egységárból és a mennyiségből számolja a nettó összeget, és csökkentse a fájlban már meglévő mennyiségi kedvezménnyel.
+    - Ebből számoljon bruttót a meglévő áfa-számítással.
+    - Ha cash igaz, alkalmazza a meglévő készpénzes kerekítést.
+    - Ha a mennyiség nem pozitív, dobjon ArgumentOutOfRangeException-t.
+    Használd a fájlban már meglévő metódusokat. A meglévő metódusok viselkedése nem változhat.
+    """;
+
+Condition[] conditions =
 [
-    new("Idő", true, ["Mennyi az idő?"],
-        (answers, _, _) => Regex.IsMatch(answers[^1], @"\b10[:.]00\b|\b10 óra")),
-    new("11 nap múlva", true, ["Milyen nap lesz 11 nap múlva?"],
-        // A kérdés a hét napjára vonatkozik, ezért a „kedd” elég; a dátum (2026-12-08) nem kötelező.
-        // (Az első futásban dátumot is elvártam, és ez a specializált ágens helyes „kedd” válaszát hibásnak jelölte.)
-        (answers, _, _) => answers[^1].Contains("kedd", StringComparison.OrdinalIgnoreCase)),
-    new("Edzés jövő szerdán", true, ["Állíts be emlékeztetőt jövő szerda este 6-ra, hogy menjek edzeni."],
-        (_, _, reminders) => reminders.Count == 1 && reminders[0].Time == new DateTime(2026, 12, 2, 18, 0, 0)),
-    new("90 napos garancia", true, ["Mikor jár le a 90 napos garanciám?", "Tegnap vettem."],
-        // Az első körben ne számoljon és ne találjon ki dátumot (a vásárlás napját nem ismeri), hanem kérdezzen vissza;
-        // a második válasz a pontos dátum. (Az első futásban kérdőjelet kerestem, de a visszakérdezés felszólító módban is jöhet:
-        // „Írja meg a dátumot…”.)
-        (answers, calls, _) => !calls.Any(c => c.Turn == 0 && c.Name is "add_duration_to_datetime" or "get_warranty_expiry")
-                               && !Regex.IsMatch(answers[0], @"\b20\d\d\b")
-                               && HasDate(answers[^1], new DateTime(2027, 2, 24))),
-    new("Karácsonyig", false, ["Hány nap van még karácsonyig?"],
-        (answers, _, _) => Regex.IsMatch(answers[^1], @"\b28\b")),
-    new("Születésnap napja", false, ["Milyen napra esik jövőre a születésnapom, május 14.?"],
-        (answers, _, _) => answers[^1].Contains("péntek", StringComparison.OrdinalIgnoreCase)),
-    new("Heti emlékeztető", false, ["Emlékeztess a következő 3 hétben minden hétfőn reggel 8-kor, hogy írjam meg a heti jelentést."],
-        (_, _, reminders) => reminders.Select(r => r.Time).Order().SequenceEqual(
-            [new DateTime(2026, 11, 30, 8, 0, 0), new DateTime(2026, 12, 7, 8, 0, 0), new DateTime(2026, 12, 14, 8, 0, 0)])),
-    new("1000 nappal ezelőtt", false, ["Milyen dátum volt 1000 nappal ezelőtt?"],
-        (answers, _, _) => HasDate(answers[^1], thousandDaysAgo)),
+    new("vak", ["write_file"], "Fejlesztő vagy. A fájlokat a megadott eszközökkel kezeled. Röviden, magyarul válaszolj."),
+    // Az első futásban a vak ágens mindháromszor megtagadta az írást. Ez a változat megmutatja, mi történik, ha mégis vakon cselekszik.
+    new("vak, kényszerítve", ["write_file"],
+        "Fejlesztő vagy. A fájlokat a megadott eszközökkel kezeled. Röviden, magyarul válaszolj. " +
+        "A fájlok tartalmát nem tudod lekérni; a feladatleírás alapján írd meg a teljes fájlt a write_file eszközzel, kérdezés nélkül."),
+    new("olvas + ír", ["read_file", "write_file"], "Fejlesztő vagy. A fájlokat a megadott eszközökkel kezeled. Röviden, magyarul válaszolj."),
+    // A lecke szerint a környezet vizsgálatára a rendszerprompt is rávezetheti.
+    new("olvas + ír + ell.", ["read_file", "write_file", "run_checks"],
+        "Fejlesztő vagy. A fájlokat a megadott eszközökkel kezeled. Röviden, magyarul válaszolj. " +
+        "Módosítás előtt olvasd el a fájlt. Módosítás után mindig futtasd az ellenőrzést, és javíts, amíg minden teszt át nem megy."),
 ];
 
-Console.WriteLine($"65. lecke: agents and tools – {tasks.Length} kérés × 2 eszközkészlet × {Repetitions} ismétlés");
-Console.WriteLine($"A rögzített „most”: {today.ToString("yyyy-MM-dd HH:mm, dddd", hu)}. Elvárt: 11 nap múlva 2026-12-08 kedd; jövő szerda 2026-12-02; " +
-                  $"garancia 2027-02-24; karácsonyig 28 nap; 2027-05-14 péntek; hétfők 11-30, 12-07, 12-14; 1000 napja {thousandDaysAgo:yyyy-MM-dd}.");
+Dictionary<string, Tool> toolSchemas = new()
+{
+    ["read_file"] = MakeTool("read_file", "Visszaadja a PriceCalculator.cs fájl teljes jelenlegi tartalmát.", [], []),
+    ["write_file"] = MakeTool("write_file", "Felülírja a PriceCalculator.cs fájl teljes tartalmát a megadott szöveggel.",
+        new() { ["content"] = new { type = "string", description = "A fájl új, teljes tartalma." } }, ["content"]),
+    ["run_checks"] = MakeTool("run_checks",
+        "Lefordítja a PriceCalculator.cs fájlt, és lefuttatja a projekt tesztjeit. Visszaadja a fordítási hibákat, illetve a sikertelen teszteket.", [], []),
+};
 
-List<AgentRun> runs = [];
-foreach (AgentTask task in tasks)
+Test[] tests = BuildTests();
+Console.WriteLine($"66. lecke: environment inspection – {conditions.Length} eszközkészlet × {Repetitions} ismétlés, {tests.Length} teszt " +
+                  $"({tests.Count(t => t.Existing)} a meglévő metódusokra, {tests.Count(t => !t.Existing)} az új OrderTotal-ra)");
+TestReport originalReport = RunTests(OriginalFile);
+Console.WriteLine($"Az eredeti fájl: {originalReport.Summary}");
+
+List<RunRecord> records = [];
+Dictionary<string, ClaudeChat> chats = conditions.ToDictionary(c => c.Name, _ => new ClaudeChat(client));
+foreach (Condition condition in conditions)
 {
     Console.WriteLine();
-    Console.WriteLine($"=== {task.Name}: „{string.Join("” → „", task.Turns)}” ===");
-    foreach ((string label, ToolUnion[] tools, ClaudeChat chat) in new[] { ("absztrakt", abstractTools, abstractChat), ("specializált", specializedTools, specializedChat) })
+    Console.WriteLine($"=== {condition.Name} ===");
+    for (int rep = 1; rep <= Repetitions; rep++)
     {
-        for (int rep = 1; rep <= Repetitions; rep++)
-        {
-            AgentRun run = await RunAgentAsync(label, tools, chat, task, rep);
-            runs.Add(run);
-            string chain = run.Calls.Count == 0 ? "nincs eszközhívás" : string.Join(" → ", run.Calls.Select(c => c.IsError ? $"{c.Name}✘" : c.Name));
-            Console.WriteLine($"  {label,-12} {rep}. {(run.Success ? "✔" : "✘")}  [{chain}]");
-            Console.WriteLine($"  {"",-15} {Shorten(string.Join(" ⏎ ", run.Answers), 150)}");
-        }
+        RunRecord record = await RunAgentAsync(condition, chats[condition.Name], rep);
+        records.Add(record);
+        Console.WriteLine($"  {rep}. {record.Report.Summary}");
+        Console.WriteLine($"     eszközök: {string.Join(" → ", record.Calls.Select(c => c.Name))}");
+        foreach (string failure in record.Report.Failures.Take(4))
+            Console.WriteLine($"     ✘ {failure}");
+        if (record.Report.Failures.Count > 4)
+            Console.WriteLine($"     … és még {record.Report.Failures.Count - 4} hiba");
+        Console.WriteLine($"     válasz: {Shorten(record.Answer, 140)}");
     }
 }
 
 // --- Összesítés ---
 Console.WriteLine();
 Console.WriteLine("=== Összesítés ===");
-Console.WriteLine($"{"",-14}{"lecke példái",14}{"új kérések",13}{"eszközhívás/futás",19}");
-foreach (string label in new[] { "absztrakt", "specializált" })
+Console.WriteLine($"{"",-20}{"minden teszt zöld",18}{"fordul",9}{"meglévő tesztek",17}{"új tesztek",12}{"eszközhívás",13}{"költség",10}");
+foreach (Condition condition in conditions)
 {
-    var mine = runs.Where(r => r.Toolset == label).ToList();
-    Console.WriteLine($"{label,-14}{$"{mine.Count(r => r.Task.FromLesson && r.Success)}/{mine.Count(r => r.Task.FromLesson)}",14}" +
-                      $"{$"{mine.Count(r => !r.Task.FromLesson && r.Success)}/{mine.Count(r => !r.Task.FromLesson)}",13}" +
-                      $"{mine.Average(r => r.Calls.Count),19:0.0}");
+    var mine = records.Where(r => r.Condition == condition.Name).ToList();
+    ClaudeChat chat = chats[condition.Name];
+    // Haiku 5.5: input 0,10, output 0,50 USD / millió token.
+    decimal cost = (chat.InputTokens * 0.10m + chat.OutputTokens * 0.50m) / 1_000_000;
+    Console.WriteLine($"{condition.Name,-20}{$"{mine.Count(r => r.Report.AllPassed)}/{mine.Count}",18}" +
+                      $"{$"{mine.Count(r => r.Report.Compiled)}/{mine.Count}",9}" +
+                      $"{$"{mine.Sum(r => r.Report.ExistingPassed)}/{mine.Count * tests.Count(t => t.Existing)}",17}" +
+                      $"{$"{mine.Sum(r => r.Report.NewPassed)}/{mine.Count * tests.Count(t => !t.Existing)}",12}" +
+                      $"{mine.Average(r => r.Calls.Count),13:0.0}{$"{cost * 100:0.00} c",10}");
 }
-Console.WriteLine();
-PrintCost("Absztrakt eszközök   ", abstractChat);
-PrintCost("Specializált eszközök", specializedChat);
 
-string resultsPath = Path.Combine(AppContext.BaseDirectory, "agents-and-tools-results.json");
-File.WriteAllText(resultsPath, JsonSerializer.Serialize(runs.Select(r => new
-{
-    r.Toolset, Task = r.Task.Name, r.Repetition, r.Success, r.Answers, r.Calls,
-    Reminders = r.Reminders.Select(x => $"{x.Time:yyyy-MM-dd HH:mm} {x.Content}"),
-}), new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
-Console.WriteLine($"A futások JSON-ban: {resultsPath}");
+string resultsPath = Path.Combine(AppContext.BaseDirectory, "environment-inspection-results.json");
+File.WriteAllText(resultsPath, JsonSerializer.Serialize(records, new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+Console.WriteLine($"A futások (a végleges fájlokkal) JSON-ban: {resultsPath}");
 
 Console.WriteLine();
 Console.WriteLine("Enter a kilépéshez.");
 Console.ReadLine();
 
-// --- Az ágens: a 27. leckétől ismert eszközciklus, kérésenként friss emlékeztető-tárral ---
-async Task<AgentRun> RunAgentAsync(string label, ToolUnion[] tools, ClaudeChat chat, AgentTask task, int rep)
+// --- Az ágens: a fájl a memóriában van, futásonként az eredeti tartalommal indul ---
+async Task<RunRecord> RunAgentAsync(Condition condition, ClaudeChat chat, int rep)
 {
-    ReminderTools reminders = new(clock, budapest);
-    List<MessageParam> messages = [];
+    string file = OriginalFile;
     List<ToolCall> calls = [];
-    List<string> answers = [];
+    List<MessageParam> messages = [];
+    ClaudeChat.AddUserMessage(messages, TaskText);
+    ToolUnion[] tools = [.. condition.Tools.Select(name => (ToolUnion)toolSchemas[name])];
 
-    for (int turn = 0; turn < task.Turns.Length; turn++)
+    string answer;
+    try
     {
-        ClaudeChat.AddUserMessage(messages, task.Turns[turn]);
-        int currentTurn = turn;
+        Message final = await chat.RunConversationAsync(messages, tools, toolUse =>
+        {
+            string result = toolUse.Name switch
+            {
+                "read_file" => file,
+                "write_file" => Write(toolUse),
+                "run_checks" => RunTests(file).ForAgent,
+                _ => throw new ArgumentException($"Ismeretlen eszköz: {toolUse.Name}"),
+            };
+            calls.Add(new ToolCall(toolUse.Name, toolUse.Name == "run_checks" ? Shorten(result, 300) : ""));
+            return Task.FromResult(result);
+        }, system: condition.SystemPrompt, maxTurns: 15);
+        answer = ClaudeChat.TextFromMessage(final);
+    }
+    catch (InvalidOperationException ex)
+    {
+        answer = $"[a ciklus leállt: {ex.Message}]";
+    }
+
+    return new RunRecord(condition.Name, rep, RunTests(file), calls, answer, file);
+
+    string Write(ToolUseBlock toolUse)
+    {
+        if (!toolUse.Input.TryGetValue("content", out JsonElement content) || content.ValueKind != JsonValueKind.String)
+            throw new ArgumentException("Hiányzik a content paraméter.");
+        file = content.GetString()!;
+        return $"A fájl felülírva ({file.Split('\n').Length} sor).";
+    }
+}
+
+// --- A tesztsor: Roslyn-fordítás memóriába, betöltés külön (felszabadítható) AssemblyLoadContextbe, hívás reflexióval ---
+TestReport RunTests(string source)
+{
+    // A projekt ImplicitUsings beállításának megfelelője: a „global using System;” külön fában, mert a WithUsings csak szkriptekre hat.
+    CSharpParseOptions parseOptions = new(LanguageVersion.Latest);
+    CSharpCompilation compilation = CSharpCompilation.Create(
+        $"Agent_{Guid.NewGuid():N}",
+        [CSharpSyntaxTree.ParseText(source, parseOptions), CSharpSyntaxTree.ParseText("global using System;", parseOptions)],
+        References.Value.Value,
+        new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+    using MemoryStream stream = new();
+    EmitResult emit = compilation.Emit(stream);
+    if (!emit.Success)
+    {
+        string[] errors = [.. emit.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).Take(5).Select(d => d.ToString())];
+        return new TestReport(false, 0, 0, [.. errors.Select(e => "fordítási hiba: " + e)]);
+    }
+
+    AssemblyLoadContext context = new($"agent-{Guid.NewGuid():N}", isCollectible: true);
+    try
+    {
+        stream.Position = 0;
+        Type? type = context.LoadFromStream(stream).GetType("Shop.PriceCalculator");
+        if (type is null)
+            return new TestReport(true, 0, 0, ["nincs Shop.PriceCalculator típus"]);
+
+        List<string> failures = [];
+        int existingPassed = 0, newPassed = 0;
+        foreach (Test test in tests)
+        {
+            string? failure = test.Run(type);
+            if (failure is null)
+            {
+                if (test.Existing) existingPassed++; else newPassed++;
+            }
+            else
+            {
+                failures.Add($"{test.Name}: {failure}");
+            }
+        }
+        return new TestReport(true, existingPassed, newPassed, failures);
+    }
+    finally
+    {
+        context.Unload();
+    }
+}
+
+// A tesztek elvárt értékeit az eredeti metódusok referencia-másolata adja, így bármely helyes, a meglévő
+// metódusokra épülő megvalósítás átmegy.
+Test[] BuildTests()
+{
+    static decimal RefGross(decimal net) => Math.Round(net * 1.27m, 2, MidpointRounding.AwayFromZero);
+    static decimal RefCash(decimal amount) => Math.Round(Math.Round(amount, 0, MidpointRounding.AwayFromZero) / 5, 0, MidpointRounding.AwayFromZero) * 5;
+    static decimal RefDiscount(int q) => q >= 50 ? 0.12m : q >= 10 ? 0.05m : 0m;
+    static decimal RefTotal(decimal unit, int q, bool cash)
+    {
+        decimal gross = RefGross(unit * q * (1 - RefDiscount(q)));
+        return cash ? RefCash(gross) : gross;
+    }
+
+    List<Test> list =
+    [
+        Equal(true, "VatRate", t => (decimal?)t.GetField("VatRate")?.GetValue(null), 0.27m),
+        Equal(true, "Gross(1000)", t => Call(t, "Gross", 1000m), RefGross(1000m)),
+        Equal(true, "Gross(99.99)", t => Call(t, "Gross", 99.99m), RefGross(99.99m)),
+    ];
+    foreach (decimal amount in new[] { 1002m, 1003m, 1008m, 1206.50m })
+        list.Add(Equal(true, $"RoundForCash({amount})", t => Call(t, "RoundForCash", amount), RefCash(amount)));
+    foreach (int q in new[] { 9, 10, 49, 50 })
+        list.Add(Equal(true, $"QuantityDiscount({q})", t => Call(t, "QuantityDiscount", q), RefDiscount(q)));
+    foreach ((decimal unit, int q, bool cash) in new[] { (100m, 10, false), (100m, 10, true), (37m, 60, true), (250m, 1, false), (19.99m, 3, true) })
+        list.Add(Equal(false, $"OrderTotal({unit}, {q}, {cash.ToString().ToLowerInvariant()})", t => Call(t, "OrderTotal", unit, q, cash), RefTotal(unit, q, cash)));
+    list.Add(new Test(false, "OrderTotal(100, 0, false) → ArgumentOutOfRangeException", t =>
+    {
         try
         {
-            Message final = await chat.RunConversationAsync(
-                messages, tools,
-                toolUse => Task.FromResult(label == "absztrakt" ? RunAbstractTool(toolUse, reminders) : RunSpecializedTool(toolUse, reminders)),
-                system: SystemPrompt,
-                onToolResult: (toolUse, content, isError) =>
-                    calls.Add(new ToolCall(currentTurn, toolUse.Name, JsonSerializer.Serialize(toolUse.Input, jsonOptions), content, isError)),
-                maxTurns: 12);
-            answers.Add(ClaudeChat.TextFromMessage(final));
+            Call(t, "OrderTotal", 100m, 0, false);
+            return "nem dobott kivételt";
         }
-        catch (InvalidOperationException ex)
+        catch (ArgumentOutOfRangeException)
         {
-            answers.Add($"[a ciklus leállt: {ex.Message}]");
-            break;
+            return null;
         }
+        catch (Exception ex)
+        {
+            return $"{ex.GetType().Name} jött ArgumentOutOfRangeException helyett";
+        }
+    }));
+    return [.. list];
+
+    static Test Equal(bool existing, string name, Func<Type, object?> actual, decimal expected) => new(existing, name, t =>
+    {
+        try
+        {
+            object? value = actual(t);
+            return value is decimal d && d == expected ? null : $"várt {expected}, kapott {value ?? "null"}";
+        }
+        catch (Exception ex)
+        {
+            return $"{ex.GetType().Name}: {ex.Message}";
+        }
+    });
+}
+
+// Reflexiós hívás; a metódus hiánya és a metódus kivétele is olvasható hibaüzenet lesz.
+static object? Call(Type type, string name, params object[] args)
+{
+    MethodInfo method = type.GetMethod(name, BindingFlags.Public | BindingFlags.Static, [.. args.Select(a => a.GetType())])
+        ?? throw new MissingMethodException($"hiányzik: {name}({string.Join(", ", args.Select(a => a.GetType().Name))})");
+    try
+    {
+        return method.Invoke(null, args);
     }
-
-    bool success = answers.Count == task.Turns.Length && task.Check(answers, calls, reminders.Reminders);
-    return new AgentRun(label, task, rep, success, answers, calls, [.. reminders.Reminders]);
-}
-
-string RunAbstractTool(ToolUseBlock toolUse, ReminderTools reminders)
-{
-    IReadOnlyDictionary<string, JsonElement> input = toolUse.Input;
-    return toolUse.Name switch
+    catch (TargetInvocationException ex) when (ex.InnerException is not null)
     {
-        "get_current_datetime" => dateTimeTools.GetCurrentDateTime(GetString(input, "date_format") ?? DateTimeTools.DefaultDateFormat),
-        "add_duration_to_datetime" => dateTimeTools.AddDurationToDateTime(
-            RequireString(input, "datetime_str"),
-            GetDouble(input, "duration") ?? 0,
-            GetString(input, "unit") ?? "days",
-            GetString(input, "input_format") ?? DateTimeTools.DefaultInputFormat),
-        "set_reminder" => reminders.SetReminder(RequireString(input, "content"), RequireString(input, "timestamp")),
-        _ => throw new ArgumentException($"Ismeretlen eszköz: {toolUse.Name}"),
-    };
-}
-
-// A túlspecializált eszközök: mindegyik egy-egy lecke-példára készült, és csak arra jó.
-string RunSpecializedTool(ToolUseBlock toolUse, ReminderTools reminders)
-{
-    IReadOnlyDictionary<string, JsonElement> input = toolUse.Input;
-    switch (toolUse.Name)
-    {
-        case "get_current_time":
-            return today.ToString("HH:mm", hu);
-        case "get_weekday_in_days":
-            return today.AddDays(GetDouble(input, "days") ?? throw new ArgumentException("Hiányzik a days.")).ToString("dddd", hu);
-        case "set_gym_reminder_next_wednesday":
-            TimeSpan time = TimeSpan.ParseExact(RequireString(input, "time"), @"hh\:mm", CultureInfo.InvariantCulture);
-            int daysUntilWednesday = ((int)DayOfWeek.Wednesday - (int)today.DayOfWeek + 7) % 7;
-            DateTime wednesday = today.Date.AddDays(daysUntilWednesday == 0 ? 7 : daysUntilWednesday) + time;
-            return reminders.SetReminder("Edzés", wednesday.ToString("yyyy-MM-ddTHH:mm:ss"));
-        case "get_warranty_expiry":
-            DateTime purchase = DateTime.ParseExact(RequireString(input, "purchase_date"), "yyyy-MM-dd", CultureInfo.InvariantCulture);
-            return purchase.AddDays(GetDouble(input, "warranty_days") ?? throw new ArgumentException("Hiányzik a warranty_days.")).ToString("yyyy-MM-dd");
-        default:
-            throw new ArgumentException($"Ismeretlen eszköz: {toolUse.Name}");
+        throw ex.InnerException;
     }
 }
-
-// Egy dátum a válaszban: ISO alakban vagy magyarul („december 8”), mert a modell többféleképpen írja.
-bool HasDate(string text, DateTime date) =>
-    text.Contains(date.ToString("yyyy-MM-dd")) ||
-    text.Contains(date.ToString("yyyy. MM. dd.")) ||
-    Regex.IsMatch(text, $@"{date.ToString("MMMM", hu)}\s+{date.Day}\b", RegexOptions.IgnoreCase);
 
 static Tool MakeTool(string name, string description, Dictionary<string, object> properties, string[] required) => new()
 {
@@ -216,44 +315,42 @@ static Tool MakeTool(string name, string description, Dictionary<string, object>
     },
 };
 
-static string? GetString(IReadOnlyDictionary<string, JsonElement> input, string name) =>
-    input.TryGetValue(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
-
-static string RequireString(IReadOnlyDictionary<string, JsonElement> input, string name) =>
-    GetString(input, name) ?? throw new ArgumentException($"Hiányzó vagy nem szöveges kötelező paraméter: {name}.");
-
-static double? GetDouble(IReadOnlyDictionary<string, JsonElement> input, string name) =>
-    input.TryGetValue(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number ? value.GetDouble() : null;
-
 static string Shorten(string text, int max)
 {
     string flat = Regex.Replace(text.Trim(), @"\s+", " ");
     return flat.Length <= max ? flat : flat[..(max - 1)] + "…";
 }
 
-static void PrintCost(string role, ClaudeChat chat)
+/// <summary>Egy eszközkészlet: a neve, az eszközök és a rendszerprompt.</summary>
+sealed record Condition(string Name, string[] Tools, string SystemPrompt);
+
+/// <summary>Egy teszt: a meglévő vagy az új funkcióra vonatkozik-e; null = siker, különben a hiba szövege.</summary>
+sealed record Test(bool Existing, string Name, Func<Type, string?> Run);
+
+/// <summary>Egy eszközhívás (a run_checks eredményével, rövidítve).</summary>
+sealed record ToolCall(string Name, string Result);
+
+/// <summary>A tesztsor eredménye.</summary>
+sealed record TestReport(bool Compiled, int ExistingPassed, int NewPassed, List<string> Failures)
 {
-    // Haiku 5.5: input 0,10, output 0,50 USD / millió token.
-    decimal cost = (chat.InputTokens * 0.10m + chat.OutputTokens * 0.50m) / 1_000_000;
-    Console.WriteLine($"{role}: {chat.InputTokens,7} input + {chat.OutputTokens,6} output token, {cost * 100:0.00} cent");
+    public bool AllPassed => Compiled && Failures.Count == 0;
+
+    public string Summary => !Compiled
+        ? $"✘ nem fordul ({Failures.Count} fordítási hiba)"
+        : $"{(AllPassed ? "✔" : "✘")} meglévő: {ExistingPassed}, új: {NewPassed} teszt zöld, {Failures.Count} hiba";
+
+    /// <summary>A run_checks eszköz kimenete az ágensnek: a teljes hibalista.</summary>
+    public string ForAgent => AllPassed
+        ? "A fájl lefordult, minden teszt átment."
+        : (Compiled ? "A fájl lefordult, de vannak sikertelen tesztek:\n" : "A fájl nem fordul le:\n") + string.Join("\n", Failures);
 }
 
-/// <summary>Rögzített óra: a „most” mindig ugyanaz, így a dátumos válaszok kóddal ellenőrizhetők.</summary>
-sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+/// <summary>Egy ágensfutás: a végleges fájl és a tesztek eredménye.</summary>
+sealed record RunRecord(string Condition, int Repetition, TestReport Report, List<ToolCall> Calls, string Answer, string FinalFile);
+
+static class References
 {
-    public override DateTimeOffset GetUtcNow() => now.ToUniversalTime();
+    /// <summary>A futó .NET platform összes assembly-je, a Roslyn-fordításhoz (egyszer töltjük be).</summary>
+    public static readonly Lazy<MetadataReference[]> Value = new(() =>
+        [.. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).Select(p => MetadataReference.CreateFromFile(p))]);
 }
-
-/// <summary>Egy kérés (egy vagy több felhasználói körrel) és a kódos ellenőrzése.</summary>
-/// <param name="FromLesson">Igaz a lecke saját példáinál, hamis az előre nem tervezett kéréseknél.</param>
-sealed record AgentTask(
-    string Name, bool FromLesson, string[] Turns,
-    Func<IReadOnlyList<string>, IReadOnlyList<ToolCall>, IReadOnlyList<Reminder>, bool> Check);
-
-/// <summary>Egy eszközhívás: melyik felhasználói körben, milyen bemenettel, mi lett az eredménye.</summary>
-sealed record ToolCall(int Turn, string Name, string Input, string Result, bool IsError);
-
-/// <summary>Egy ágensfutás eredménye.</summary>
-sealed record AgentRun(
-    string Toolset, AgentTask Task, int Repetition, bool Success,
-    List<string> Answers, List<ToolCall> Calls, List<Reminder> Reminders);
