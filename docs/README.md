@@ -3,6 +3,7 @@
 - **Kurzus:** https://academy.claude.com/courses/building-with-the-claude-api
 - **Terjedelem:** 67 lecke, 9 fejezet, 8 kvíz, kb. 9 óra
 - **Kezdés:** 2026-11-16
+- **Befejezés:** 2026-11-27. Teljesítési jelvény: https://academy.claude.com/verify/bd20674aec7f8b1dca10e0dcdb257bcb; záróvizsga: 87% (20/23)
 
 ## A .NET-es megközelítés
 
