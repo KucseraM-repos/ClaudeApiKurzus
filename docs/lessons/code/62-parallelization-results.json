@@ -1,0 +1,1801 @@
+[
+  {
+    "Repetition": 1,
+    "Part": "Tömlőcsatlakozó",
+    "Expected": "polimer",
+    "A": {
+      "material": "polimer",
+      "reasoning": "A gyorscsatlakozó kis költségű (darabár legfeljebb 100 Ft), tömegtermelésben (évi egymillió db) fröccsöntéssel olcsón gyártható, és a rugós, kézzel pattintható nyelv rugalmas műanyagként jól kialakítható. Polimer (pl. UV-stabilizált POM vagy PA) ellenáll a víznek, a napfénynek és a -10 és 40 °C közötti hőmérséklet-ingadozásnak, miközben a 6 bar nyomást is elbírja."
+    },
+    "B": {
+      "material": "polimer",
+      "reasoning": "A gyorscsatlakozó kézzel pattintható rugós nyelvet igényel, amit a polimerek snap-fit kialakítással jól megvalósítanak, miközben víz- és UV-állók típusválasztással (pl. UV-stabilizált PP vagy POM), a -10 és 40 °C közötti hőmérséklet pedig bőven belefér tartományukba. Az évi egymillió darabos mennyiség és a 100 Ft-os darabár mellett csak a fröccsöntött műanyag gazdaságos, míg a fém, kompozit és kerámia drága, a fa és elasztomer pedig nem adja a szükséges szerkezeti merevséget és méretpontosságot."
+    },
+    "C": {
+      "material": "polimer",
+      "reasoning": "A polimer csoport kapta a legmagasabb alkalmassági pontszámot (8), mert fröccsöntéssel olcsón gyártható a 100 Ft/db célárral, a rugós snap-fit nyelv integrálható, és UV-stabilizált típusokkal (pl. POM, PA-üveggel, PP-kopolimer) a vízi és napfényes környezet is kezelhető. Hátrányai (kúszás, hideg ridegség, UV-adalékolás szükségessége) megfelelő anyagválasztással kezelhetők, így ez a legjobb választás."
+    },
+    "TimeA": "00:00:03.3088797",
+    "TimeB": "00:00:02.6493519",
+    "TimeC": "00:00:08.2339060",
+    "BranchWallClock": "00:00:05.9895839",
+    "BranchSequential": "00:00:25.8141262",
+    "Analyses": {
+      "fém": {
+        "suitability": 4,
+        "best_option": "Dezinkifikációnak ellenálló sárgaréz (CW617N), rugóhoz rozsdamentes acél",
+        "strengths": [
+          "Sárgaréz jól bírja a 6 bar nyomást és a -10 és 40 °C közötti hőmérsékletet, és korrózióálló vízben.",
+          "Rozsdamentes acél rugó megbízhatóan biztosítja a kézzel pattintható rugós rögzítést évekig tartó ismétlésnél is."
+        ],
+        "weaknesses": [
+          "Az anyag- és megmunkálási költség nehezen fér bele a darabonkénti 100 Ft-os keretbe, különösen egymillió darabnál.",
+          "Szénacél korrózióra hajlamos, és rozsdamentes acél sem olcsó, így a rugó is növeli az árat.",
+          "Nagy sűrűsége és a sárgaréz dezinkifikációs kockázata a vízben további hátrányt jelent."
+        ]
+      },
+      "polimer": {
+        "suitability": 8,
+        "best_option": "UV-stabilizált POM (polioxi-metilén, acetál) vagy UV-stabilizált PA6/PA66 üvegszállal erősítve; költséghatékony, nagy sorozatú alkalmazásra UV-stabilizált PP-kopolimer",
+        "strengths": [
+          "Fröccsöntéssel nagy sorozatban olcsón gyártható, a 100 Ft/db célár tartható.",
+          "A snap-fit rugós nyelv integrálható, kézzel pattintható kialakítás készíthető.",
+          "Víz- és vegyszerállóság jó, nem korrodál, a 6 bar nyomás és a vízi környezet kezelhető megfelelő típussal."
+        ],
+        "weaknesses": [
+          "Tartós terhelés alatt kúszik, ezért a 6 bar nyomás alatti tömítés és rögzítés hosszú távon csökkenhet.",
+          "UV-stabilizálás nélkül a napfény ridegíti és elszínezi az anyagot, ezért adalékolás szükséges.",
+          "Hidegben (-10 °C) a PA és egyes típusok ridegebbé válnak, ami pattintásnál törést okozhat."
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "Alumínium-oxid (Al2O3) kerámia",
+        "strengths": [
+          "Kiváló vegyi és UV-, időjárásállóság, nem korrodál a vízben és a napfényen",
+          "Kemény és kopásálló, a rugós nyelv és a tömítőfelületek kopását jól viseli"
+        ],
+        "weaknesses": [
+          "Rideg, a kézzel pattintható rugós nyelv hajlító- és ütésterhelésére nem alkalmas",
+          "Nehezen és drágán megmunkálható, a 100 Ft/db ár és az évi egymillió darab mellett gazdaságtalan"
+        ]
+      },
+      "kompozit": {
+        "suitability": 2,
+        "best_option": "Szénszál-erősítésű epoxi (CFRP) – a csoporton belül is ez lenne a legjobb választás, de még így is alkalmatlan",
+        "strengths": [
+          "Kiváló fajlagos szilárdság és merevség, a tömeg kritikus lenne ezen a alkalmazáson is.",
+          "Jó kifáradási viselkedés, ami a rugós nyelv ismétlődő pattintásánál előnyös lehet."
+        ],
+        "weaknesses": [
+          "Évi egymillió darabos sorozatnál és 100 Ft-os darabárnál az autokláv-jellegű, munkaigényes gyártás gazdaságilag tarthatatlan.",
+          "Ütésre érzékeny, a delamináció a rugós nyelv törékeny részein rejtve maradhat, miközben a tömlő nyomás alatt van."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 6,
+        "best_option": "EPDM (peroxidos vagy kén-vulkanizált, UV-stabilizált típus)",
+        "strengths": [
+          "A tömítőgyűrűk rugalmas alakváltozása biztosítja a 6 bar-os szivárgásmentes záródást és a kézi csatlakoztatás könnyű illeszkedését.",
+          "Az EPDM vízálló, ózon- és időjárásálló, így kültéri napfényben is tartós marad.",
+          "Préseléssel vagy fröccsöntéssel olcsón gyártható, ami illeszkedik a 100 Ft/db költséghez."
+        ],
+        "weaknesses": [
+          "A rugós rögzítőnyelv merevséget és rugóelemet igényel, amit az elasztomer nem tud biztosítani, ezért ezt a részt műanyagnak kell készíteni.",
+          "UV- és hőhatásra az elasztomer öregszik, ezért a hosszú élettartamhoz stabilizált típus szükséges.",
+          "Tartós nyomás alatt a maradó alakváltozás (kompressziós nyomódás) csökkentheti a tömítés erejét az évek során."
+        ]
+      },
+      "fa": {
+        "suitability": 1,
+        "best_option": "Keményfa (pl. juhar vagy bükk), kezelve, de a feladatra így is alkalmatlan",
+        "strengths": [
+          "Megújuló, esztétikus anyag",
+          "Egyes keményfák szilárdsága szálirányban jó"
+        ],
+        "weaknesses": [
+          "Vízzel és napfénnyel folyamatosan érintkezve dagad, vetemedik és rothadhat",
+          "Mérettűrése és homogenitása nem elegendő a pontos rugós zárkapcsoló működéséhez és 6 bar nyomáshoz"
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 1,
+    "Part": "Hőelem-védőcső",
+    "Expected": "kerámia",
+    "A": {
+      "material": "kerámia",
+      "reasoning": "Az 1300 °C-os folyamatos üzemi hőmérséklet és az oxidáló légkör a fémeket és polimereket kizárja, a kerámia (például alumínium-oxid vagy szilícium-karbid) pedig ezeken a hőmérsékleteken is stabil és oxidációnak ellenáll. Mivel a mechanikai terhelés csekély, a kerámia ridegsége nem jelent problémát, a lassú hőmérsékletváltozás pedig kedvezően hat a hőműves törékenységére."
+    },
+    "B": {
+      "material": "kerámia",
+      "reasoning": "Az 1300 °C-os folyamatos oxidáló légkör kizárja a polimert, elasztomert, fát és a kompozitot (mátrixgyanta 120–200 °C), a fémek közül pedig a legtöbb nem bírja tartósan; a mechanikai terhelés csekélysége miatt a kerámia rideg volta nem jelent gondot, a lassú hőmérséklet-változás pedig csökkenti a hősokk kockázatát."
+    },
+    "C": {
+      "material": "kerámia",
+      "reasoning": "A kerámia (nagy tisztaságú Al2O3) értékelése a legmagasabb, 9-es, és oxidáló légkörben 1300 °C körül is stabil, kémiailag ellenálló, a lassú hőmérsékletváltozás miatt pedig alacsony a hősokk kockázata. A fém (6) is szóba jöhetne, de 1300 °C a felső határán van, és kúszásra hajlamos, ezért a kerámia a jobb választás."
+    },
+    "TimeA": "00:00:02.1932667",
+    "TimeB": "00:00:02.1984877",
+    "TimeC": "00:00:07.4786481",
+    "BranchWallClock": "00:00:05.3672958",
+    "BranchSequential": "00:00:20.2775136",
+    "Analyses": {
+      "fém": {
+        "suitability": 6,
+        "best_option": "FeCrAl-ötvözet (pl. Kanthal APM), amely oxidáló légkörben közel 1400 °C-ig használható",
+        "strengths": [
+          "Az alumínium-oxid védőréteg oxidáló légkörben is nagy hőmérsékleten stabil marad.",
+          "A lassú hőmérsékletváltozás és az alig előforduló mechanikai terhelés csökkenti a termikus fáradás és a ridegedés kockázatát."
+        ],
+        "weaknesses": [
+          "1300 °C a szolgáltatási hőmérséklet felső határán van, hosszú idő alatt szemcsedurvulás és ridegedés léphet fel.",
+          "Magas hőmérsékleten kúszásra hajlamos, ezért a csőnek támasztása vagy megfelelő falvastagsága szükséges."
+        ]
+      },
+      "polimer": {
+        "suitability": 1,
+        "best_option": "PEEK (a polimerek közül a legmagasabb hőmérsékletű, de 1300 °C-on is elfogadhatatlan; a PEEK olvadáspontja kb. 343 °C)",
+        "strengths": [
+          "Elektromosan szigetelő, így a hőelem jelátvitelét nem zavarja.",
+          "Nem korrodál, és könnyen, olcsón formázható bonyolult alakra."
+        ],
+        "weaknesses": [
+          "1300 °C messze meghaladja a polimerek hőállóságát, az anyag már néhány száz fokon elbomlik vagy megolvad.",
+          "Oxidáló légkörben a szerves polimerek égnek vagy oxidálódnak, így a védőcső azonnal tönkremegy."
+        ]
+      },
+      "kerámia": {
+        "suitability": 9,
+        "best_option": "Nagy tisztaságú alumínium-oxid (Al2O3, kb. 99,7%) védőcső",
+        "strengths": [
+          "Oxidáló légkörben 1300 °C körül is stabil, és nem oxidálódik.",
+          "Kémiai ellenálló, nem reagál a kemence atmoszférájával és a fémolvadékokkal.",
+          "Lassú hőmérsékletváltozás miatt a hősokk kockázata alacsony."
+        ],
+        "weaknesses": [
+          "Rideg, ezért minimális mechanikai terhelés mellett is óvatos kezelést igényel.",
+          "A tömör kerámia cső drágább, és a hosszú csövek gyártása nehezebb."
+        ]
+      },
+      "kompozit": {
+        "suitability": 1,
+        "best_option": "Szénszál-erősítésű epoxi kompozit (CFRP) – ez a csoport legjobb tagja is alkalmatlan erre, mivel a mátrix 120–200 °C-on degradálódik, az 1300 °C-os követelmény messze meghaladja.",
+        "strengths": [
+          "Kiváló fajlagos szilárdság és merevség, alacsony tömeg.",
+          "Alkalmazásra jó kifáradási viselkedés és irányfüggő tulajdonságok tervezhetők."
+        ],
+        "weaknesses": [
+          "A mátrixgyanta 120–200 °C körül lágyul és bomlik, 1300 °C-on a szerkezet azonnal tönkremegy.",
+          "Oxidáló légkörben a szénszál elég, így a kompozit még magasabb hőmérsékleten sem védhető meg."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 1,
+        "best_option": "Szilikon (VMQ) – a csoport legmagasabb hőállóságú típusa is csak kb. 200 °C-ig használható, így 1300 °C-on nem alkalmazható; a csoporton belül sincs olyan elasztomer, ami ezt elviselné.",
+        "strengths": [
+          "Rugalmas, tömítő és szigetelő funkciója lenne, de ez a kemencevédelemben nem releváns.",
+          "Olcsón, préseléssel gyártható."
+        ],
+        "weaknesses": [
+          "1300 °C messze meghaladja a csoport hőtűrését (szilikon max. ~200 °C), az anyag azonnal elbomlik.",
+          "Nincs szerkezeti szilárdsága, a funkciója (rugalmas alakváltozás) itt nem kell, a hőelem-védőcsőnek merevség és hőállóság kellene."
+        ]
+      },
+      "fa": {
+        "suitability": 1,
+        "best_option": "Keménufa (például tölgy) vagy bükk – egyik sem alkalmas, a legjobb fa is csak szerkezeti kis szerepre jöhetne, nem 1300 °C-os kemencében",
+        "strengths": [
+          "Megújuló, könnyen megmunkálható anyag.",
+          "Szálirányban jó fajlagos szilárdság szobahőmérsékleten."
+        ],
+        "weaknesses": [
+          "1300 °C-on a fa azonnal elszénesedik és elég oxidáló légkörben.",
+          "Nem hőálló és nem alkalmas hőelem védelmére, a mérete és szerkezete sem stabil magas hőmérsékleten."
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 1,
+    "Part": "Motortartó betét",
+    "Expected": "elasztomer",
+    "A": {
+      "material": "elasztomer",
+      "reasoning": "A rezgéscsillapító betétnek nagy rugalmas alakváltozással kell elnyelnie a motor rezgéseit, amit az elasztomerek hiszteretikus csillapítása és gumirugalmassága biztosít. Az elasztomerek (pl. olajálló speciális gumik) a -30 és 100 °C közötti hőmérséklettartományban és az olajpára ellen is megfelelően ellenállnak, és megfelelő kompound-választással a 10 éves élettartam is elérhető."
+    },
+    "B": {
+      "material": "elasztomer",
+      "reasoning": "A rezgéscsillapító betét feladata a rezgések elnyelése és elszigetelése, ami az elasztomer rugalmas alakváltozásával és csillapításával jól megoldható, a nem teherhordó szerep pedig nem gond. Az olajálló típusú NBR vagy FKM elasztomer a -30 és 100 °C közötti hőmérséklettartományban és az olajpára mellett is tartós, a fémbetéttel való összevulkanizálás pedig a motortartóba való rögzítést segíti."
+    },
+    "C": {
+      "material": "elasztomer",
+      "reasoning": "Az elasztomer csoport és a polimer csoport egyaránt 7-es alkalmassági pontszámot kapott, a HNBR-t mindketten ajánlják, de az elasztomer értékelés konkrétabb a gyártásra és a fémbetéttel való összevulkanizálhatóságra vonatkozóan. Mivel a feladat a rezgéselnyelés, az olajállóság és a hőmérsékleti tartomány mellett a nagy rugalmas alakváltozás a lényeges, ezért az elasztomer a legjobb választás."
+    },
+    "TimeA": "00:00:02.2450200",
+    "TimeB": "00:00:02.1678166",
+    "TimeC": "00:00:08.0430871",
+    "BranchWallClock": "00:00:05.6922154",
+    "BranchSequential": "00:00:24.5777758",
+    "Analyses": {
+      "fém": {
+        "suitability": 2,
+        "best_option": "Rozsdamentes rugóacél (pl. 1.4310, X10CrNi18-8), rugós elszigetelőként",
+        "strengths": [
+          "Nagy szilárdsága és fáradási állósága miatt hosszú élettartamot biztosíthat 10 év alatt.",
+          "Rozsdamentes változata ellenáll az olajpárának és a nedvességnek, a -30 és 100 °C közötti tartományban stabil marad."
+        ],
+        "weaknesses": [
+          "Belső csillapítása rendkívül alacsony, így a rezgéseket gyakorlatilag nem nyeli el, csak átviszi.",
+          "Merevsége miatt a karosszéria elszigetelése gyenge, a zajt és rezgést továbbítja a járműtestbe."
+        ]
+      },
+      "polimer": {
+        "suitability": 7,
+        "best_option": "HNBR (hidrogénezett nitril-kaucsuk) elasztomer",
+        "strengths": [
+          "Az elasztomerek hiszterézises csillapítása jól elnyeli a motor rezgéseit.",
+          "A HNBR jól ellenáll az olajnak és a -30 és 100 °C közötti hőmérsékletnek."
+        ],
+        "weaknesses": [
+          "A merev műszaki műanyagok (PA, POM) kúszása és gyenge csillapítása miatt nem alkalmasak erre a feladatra.",
+          "Hosszú távon (10 év) öregedés és maradó alakváltozás várható, ezt anyagválasztással és méretezéssel kell kezelni."
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "Cirkónium-oxid (ZrO2, ittriummal stabilizált) lenne a legjobb kerámia, de a motortartó rezgéscsillapító betétjéhez ez sem alkalmas.",
+        "strengths": [
+          "Kiváló kopásállóság és keménység, olajálló környezetben stabil.",
+          "Vegyileg ellenálló, az olajpára nem károsítja."
+        ],
+        "weaknesses": [
+          "Rideg, ütés- és rezgésterhelésre hajlamos, így elnyelő elemként nem működik jól.",
+          "Rugalmassága és csillapítóképessége gumi- vagy polimer alapú anyagokhoz képest elhanyagolható, a kerámia nem elasztikus."
+        ]
+      },
+      "kompozit": {
+        "suitability": 2,
+        "best_option": "Szénszál-erősítésű epoxigyanta (CFRP) – a csoporton belül is a legkevésbé alkalmas, mert a merevség a cél helyett itt a rezgéselnyelés lenne a fontos; elasztomer mátrixú kompozit (pl. gumi-szál erősítés) volna még ésszerűbb, de az sem ideális.",
+        "strengths": [
+          "Kiváló fajlagos merevsége és szilárdsága, így a tartó tömege kicsi maradhat.",
+          "Hőállósága (120–200 °C) bőven elég a -30 és 100 °C közötti üzemi tartományhoz."
+        ],
+        "weaknesses": [
+          "Merev anyag: rezgéselnyelő betétként a csillapítása gyenge, a rezgéseket inkább továbbítaná a karosszériának.",
+          "Ütésre és olajra érzékeny mátrix, rétegelválás és delamináció kockázata 10 év alatt, a sérülés nehezen ellenőrizhető."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 7,
+        "best_option": "HNBR (hidrogénezett NBR)",
+        "strengths": [
+          "Olajállósága és hőállósága 100 °C körül megfelel az olajpárának kitett motortartónak.",
+          "Nagy rugalmas alakváltozása és csillapítása jól elnyeli a motor rezgéseit.",
+          "Fémbetéttel összevulkanizálható és préseléssel, fröccsöntéssel olcsón gyártható."
+        ],
+        "weaknesses": [
+          "Ózon- és hőöregedése, valamint dinamikus fáradása korlátozza a 10 éves élettartamot, ezért a keverék gondos megválasztása szükséges.",
+          "Alacsony hőmérsékleten (-30 °C) merevedhet, ezért a csillapítási tulajdonságokat ellenőrizni kell.",
+          "Drágább, mint a standard NBR vagy a természetes kaucsuk alapú keverékek."
+        ]
+      },
+      "fa": {
+        "suitability": 1,
+        "best_option": "Keményfa (pl. juhar vagy bükk) – a csoporton belül sincs olyan konkrét fa, amely az elvárásoknak megfelelne",
+        "strengths": [
+          "Szálirányban jó fajlagos szilárdsága és merevsége van.",
+          "Megújuló, könnyen megmunkálható alapanyag."
+        ],
+        "weaknesses": [
+          "Olajpára, -30 és 100 °C közötti hőmérséklet és 10 éves élettartam mellett dagad, vetemedik és degradálódik.",
+          "Rezgéscsillapításhoz szükséges, kiszámítható csillapítási és rugalmassági tulajdonságai nincsenek, és tömeggyártásban nem megbízható a mérettűrése."
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 1,
+    "Part": "Versenyváz",
+    "Expected": "kompozit",
+    "A": {
+      "material": "kompozit",
+      "reasoning": "Egy 1 kg alatti, nagy merevségű és kifáradásálló versenykerékpár-váz legjobban szénszálas erősítésű polimer (szénszál-epoxi kompozit) anyaggal érhető el, mert ennek a legjobb a fajlagos szilárdsága és merevsége. Kis sorozatban a költség másodlagos, így az összetett gyártás is elfogadható."
+    },
+    "B": {
+      "material": "kompozit",
+      "reasoning": "Az alkatrész legfontosabb követelménye a 1 kg alatti tömeg nagy merevséggel és kifáradásállósággal, amihez a szénszál-erősítésű kompozit kínálja a legjobb fajlagos szilárdságot és merevséget, irányítható szálelrendezéssel. A kis sorozat és a másodlagos költségszempont mellett a drága, munkaigényes kompozit gyártás is elfogadható, míg a fémek és polimerek nagyobb tömegük, illetve kisebb merevségük miatt, a kerámia és fa pedig ridegsége vagy nedvességérzékenysége miatt nem alkalmas."
+    },
+    "C": {
+      "material": "kompozit",
+      "reasoning": "A szénszál-epoxi kompozit kapta a legmagasabb alkalmassági pontszámot (9), és ez illeszkedik a legfontosabb követelményekhez: 1 kg alatti tömeg, nagy merevség és jó kifáradásállóság. Bár ütésérzékeny és drága, a kis sorozat és a másodlagos ár miatt ez az egyetlen csoport, amely a fő célokat egyszerre teljesíti."
+    },
+    "TimeA": "00:00:02.1385994",
+    "TimeB": "00:00:02.4861644",
+    "TimeC": "00:00:09.9284902",
+    "BranchWallClock": "00:00:07.0143799",
+    "BranchSequential": "00:00:26.0459757",
+    "Analyses": {
+      "fém": {
+        "suitability": 7,
+        "best_option": "Al-Zn-Mg (7005-T6) alumíniumötvözet",
+        "strengths": [
+          "Kis sűrűsége (2,7 g/cm³) és jó szilárdság-tömeg aránya alacsony vázsúlyt tesz lehetővé.",
+          "Csőprofil-méretezéssel nagy merevség érhető el, és az alakítás és hegesztés gazdaságos kis sorozatban is.",
+          "Jó korrózióállósága és széles körben bevált vázgyártási technológiája."
+        ],
+        "weaknesses": [
+          "Rugalmassági modulusa (~70 GPa) alacsony, ezért a merevséghez vastagabb csövek kellenek, ami súlyt ad.",
+          "Kifáradási határa kisebb az acélénál, nincs igazi kifáradási határ, így a fáradás hosszú távon kritikus.",
+          "Hegesztett kötéseiben a hőhatásövezet lokálisan csökkenti a szilárdságot."
+        ]
+      },
+      "polimer": {
+        "suitability": 3,
+        "best_option": "Szénszálas erősítésű epoxi kompozit (CFRP), mint polimer mátrixú kompozit",
+        "strengths": [
+          "Kiváló fajlagos merevség és szilárdság, így a 1 kg alatti váz is elérhető.",
+          "Jó kifáradásállóság megfelelő szálirány és rétegrend mellett.",
+          "Kis sorozatban az alak szabadon tervezhető és az ár másodlagos szempont."
+        ],
+        "weaknesses": [
+          "A tiszta, erősítetlen műanyagok (PA, POM, PP, PE) merevsége és szilárdsága messze elmarad a versenykerékpár-vázhoz szükségestől.",
+          "Tartós terhelés alatt kúszásra hajlamosak, ami a geometria stabilitását rontja.",
+          "A fröccsöntéses előnyök nagy sorozatban érvényesülnek, kis sorozatban ezek nem kihasználhatók."
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "Szilícium-nitrid (Si3N4)",
+        "strengths": [
+          "Kerámiák közül a legjobb a törési szívóssága és hősokkellenállása, így a legkevésbé rideg a csoportban.",
+          "Sűrűsége (~3,2 g/cm³) alacsony, a nagy merevségű szilícium-karbid (E ≈ 400 GPa) pedig jó merevséget adhat."
+        ],
+        "weaknesses": [
+          "Rideg anyag: húzó- és hajlítóterhelésre hirtelen törik, ami egy kerékpárvázra elfogadhatatlan biztonsági kockázat.",
+          "Kifáradási viselkedése és a hibaérzékenysége miatt a ciklikus terhelés nem kezelhető megbízhatóan.",
+          "A végleges alak szinterelés előtt alakul ki, a drága utómegmunkálás és a kis sorozat tovább növeli a költséget."
+        ]
+      },
+      "kompozit": {
+        "suitability": 9,
+        "best_option": "Szénszál-erősítésű epoxi kompozit (egyirányú vagy szövet elrendezésű, nagy modulusú szénszál, autoklávos gyártás)",
+        "strengths": [
+          "A szénszál-epoxi a legkisebb tömeg mellett kiemelkedő merevséget és fajlagos szilárdságot nyújt, ami a versenykerékpár fő célja.",
+          "A szálirány célzott tervezésével a váz merevsége a nyomaték- és terhelési irányokhoz igazítható, és a kifáradási viselkedés jó."
+        ],
+        "weaknesses": [
+          "Ütésre érzékeny, a delamináció és a belső sérülés nehezen látható és nehezen javítható.",
+          "Az anyag és a munkaigényes autoklávos gyártás drága, ezért csak kis- és közepes sorozatra gazdaságos."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 1,
+        "best_option": "Nincs alkalmas elasztomer típus; legjobb esetben kiegészítő tömítés vagy rezgéscsillapító betét (pl. TPU-alapú vagy EPDM gumi), nem a váz anyaga.",
+        "strengths": [
+          "Nagy rugalmas alakváltozást és kiváló rezgéscsillapítást biztosít.",
+          "Olcsón gyárthatóak préseléssel vagy fröccsöntéssel."
+        ],
+        "weaknesses": [
+          "Nem teherhordó anyag, merevsége és szilárdsága messze elmarad a váz követelményeitől.",
+          "Öregedése (ózon, UV, hő) és kifáradása korlátozza az élettartamot, ami a versenykerékpár vázánál elfogadhatatlan.",
+          "A tömegcél (1 kg alatt) és a nagy merevség elasztomerrel nem teljesíthető."
+        ]
+      },
+      "fa": {
+        "suitability": 2,
+        "best_option": "Kőris (Fraxinus) rétegelt laminált, szálirányban rétegezve",
+        "strengths": [
+          "Szálirányban jó fajlagos szilárdság és merevség a kis sűrűséghez képest.",
+          "Kis sorozatban gazdaságos, és a rétegelt szerkezet viszonylag jól megmunkálható."
+        ],
+        "weaknesses": [
+          "Nedvességre érzékeny, dagad és vetemedik, a kifáradásállósága a versenykerékpár-vázhoz gyenge.",
+          "A csőváz geometriája és csatlakozásai nehezen valósíthatók meg megbízhatóan, az 1 kg-os tömegcél pedig nehezen tartható."
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 1,
+    "Part": "Váltó fogaskereke",
+    "Expected": "fém",
+    "A": {
+      "material": "fém",
+      "reasoning": "A teherautó sebességváltó fogaskerekének nagy nyomatékot, ütésszerű terhelést és kopást kell elviselnie 120 °C-ig, ezért a szívósság, szilárdság és kifáradási ellenállás miatt edzett acél (fém) a legalkalmasabb, a sorozatgyártás pedig jól illeszkedik a fémforgácsolás és felületkezelés technológiájához."
+    },
+    "B": {
+      "material": "fém",
+      "reasoning": "A fogaskerék nagy nyomatékot, ütésszerű terhelést és kopást visel olajban, 120 °C-ig, ami a fémek nagy szilárdságát, szívósságát, kifáradási ellenállását és felületi edzéssel elérhető kopásállóságát igényli. A polimer, kerámia, elasztomer és fa szilárdsága, ütésállósága vagy hőtűrése nem elég, a kompozit pedig nagy sorozatban drága és ütésre érzékeny, ezért az acél fogaskerék a legjobb választás."
+    },
+    "C": {
+      "material": "fém",
+      "reasoning": "A fém anyagcsoport értékelése (9/10) messze a legjobb, mert az ötvözött, hőkezelt acél egyedül képes elviselni a nagy nyomatékot és az ütésszerű terhelést, miközben a felületi edzéssel kopásálló fogfelület és nagy sorozatban gazdaságos gyártás is biztosítható. A többi csoport (polimer, kerámia, kompozit 2, elasztomer és fa 1) mind teherbírási, kúszási, ridegségi vagy stabilitási okokból elfogadhatatlan a teherautó sebességváltó fogaskerekéhez."
+    },
+    "TimeA": "00:00:02.1048302",
+    "TimeB": "00:00:02.1709625",
+    "TimeC": "00:00:06.1698295",
+    "BranchWallClock": "00:00:03.7965658",
+    "BranchSequential": "00:00:19.1005402",
+    "Analyses": {
+      "fém": {
+        "suitability": 9,
+        "best_option": "Ötvözött, hőkezelt acél (pl. 16MnCr5 vagy 20MoCr4 cementálva/nitridálva)",
+        "strengths": [
+          "Nagy szilárdság, szívósság és kifáradási szilárdság a nagy nyomaték és ütésszerű terhelés elviseléséhez",
+          "Felületi edzéssel (cementálás, nitridálás) kopásálló fogfelület érhető el, miközben a mag szívós marad",
+          "Nagy sorozatban forgácsolással, kovácsolással és hőkezeléssel gazdaságosan gyártható, 120 °C-os olajban pedig stabil"
+        ],
+        "weaknesses": [
+          "Sűrűsége (7,8 g/cm³) tömeghátrányt jelent a sebességváltóban",
+          "Szénacél hajlamos korrózióra, ezért védelem vagy ötvözés szükséges nedves közegben, bár olajban ez kevésbé kritikus"
+        ]
+      },
+      "polimer": {
+        "suitability": 2,
+        "best_option": "Üvegszállal erősített PA66 (poliamid) vagy PEEK, a csoporton belül a legnagyobb terhelhetőségű választás",
+        "strengths": [
+          "Nagy sorozatban fröccsöntéssel rendkívül olcsón gyárthatók bonyolult fogazati geometriák",
+          "Az üvegszálas PA és PEEK jobb merevséggel és kopásállósággal rendelkezik, olajálló típusok is léteznek"
+        ],
+        "weaknesses": [
+          "Nagy nyomaték és ütésszerű terhelés mellett a polimer szilárdsága és merevsége messze elmarad az acélétól, a fogtő túlterhelődik",
+          "Tartós terhelés alatt kúszik, így a fogprofil és a fogasságbeli pontosság idővel romlik",
+          "A 120 °C-os üzemi hőmérséklet a PA-nál a nedvességtartalomtól és az olaj hatásától függően a határán van, a fáradási és kúszási tulajdonságok itt romlanak"
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "Szilícium-nitrid (Si3N4)",
+        "strengths": [
+          "A szilícium-nitrid a kerámiák közül a legszívósabb, és jó kopásállóságot nyújt a fogfelületen.",
+          "120 °C-os olajban a kémiai stabilitás és a hőmérséklet nem jelent problémát."
+        ],
+        "weaknesses": [
+          "Ridegsége miatt az ütésszerű nyomatékterhelés hirtelen törést okozhat.",
+          "Nehezen és drágán megmunkálható, így a pontos fogprofil évi százezer darabos gyártásban nem gazdaságos.",
+          "A húzó- és hajlítóterhelésre való érzékenysége a fogtőben kritikus kockázat."
+        ]
+      },
+      "kompozit": {
+        "suitability": 2,
+        "best_option": "Szénszál-erősítésű epoxigyanta (CFRP, autokláv-gyártású, tranzit-ipari fogaskerékhez nem ajánlott, legjobb választás a csoporton belül)",
+        "strengths": [
+          "Kiváló fajlagos szilárdság és merevség, ami kis tömeget eredményez.",
+          "A szálirány tervezhető, így a fogtő terhelésének irányába optimalizálható a szálelrendezés."
+        ],
+        "weaknesses": [
+          "Ütésszerű terhelésre érzékeny, a delamináció a fogaskerék fogtövében kritikus, nehezen látható hibát okozhat.",
+          "Kopásállósága és felületi keménysége a fogfelületi érintkezéshez gyenge, a gyanta 120 °C közelében lágyulhat, évi százezer darabos sorozatban pedig drága és munkaigényes."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 1,
+        "best_option": "Nincs alkalmas elasztomer típus; legjobb választás csak korlátozott szerepre (pl. tömítés, rezgésszigetelő betét) lenne, például HNBR vagy FKM a fogaskerék-olajtömítéshez.",
+        "strengths": [
+          "Olajálló típusok (NBR, FKM) jól viselik a sebességváltóolajat.",
+          "Olcsón, nagy darabszámban gyárthatók préseléssel vagy fröccsöntéssel."
+        ],
+        "weaknesses": [
+          "Nem teherhordó, nagy nyomaték és ütésszerű terhelés alatt deformálódik, így a fogaskerék funkcióját nem tudja ellátni.",
+          "Kopásállósága és fogfelületi szilárdsága messze elmarad a fémektől, élettartama a feladathoz képest elfogadhatatlanul rövid."
+        ]
+      },
+      "fa": {
+        "suitability": 1,
+        "best_option": "Keményfa (pl. juhar vagy bükk), de csak korlátozottan és nem a sebességváltó fogaskerekére",
+        "strengths": [
+          "Megújuló, jó fajlagos szilárdság szálirányban",
+          "Bizonyos keményfák kopásállósága és ütéscsillapító jellege kedvező lehet"
+        ],
+        "weaknesses": [
+          "120 °C-ig melegedő olajban nedvesség- és hőérzékenysége miatt méret- és szilárdságstabilitása nem megbízható",
+          "Tömeggyártásban (évi százezer db) a mérettűrés és homogenitás nem elegendő a fogprofil pontosságához",
+          "Nagy nyomaték és ütésszerű terhelés mellett a fogtő törése és a fogfelület gyors kopása elfogadhatatlan"
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 1,
+    "Part": "Vágódeszka",
+    "Expected": null,
+    "A": {
+      "material": "fa",
+      "reasoning": "A fa vágódeszka kíméli a kések élét, mert puhább a késeknél és nem csorbítja azokat, emellett tartós és esztétikus a konyhapulton. Tisztítása megfelelő ápolással (olajozás, gyors mosogatás) könnyen megoldható."
+    },
+    "B": {
+      "material": "fa",
+      "reasoning": "A vágódeszkának kíméletesnek kell lennie a kések élével szemben, ami a keményfa (pl. juhar, bükk) előnye a fémmel, kerámiával vagy kompozittal szemben, miközben esztétikus, meleg megjelenésű a konyhapulton. A nedvességre való érzékenysége felületkezeléssel (olajozás) kezelhető, és kis sorozatban is gazdaságosan előállítható."
+    },
+    "C": {
+      "material": "fa",
+      "reasoning": "A fa kapta a legmagasabb alkalmassági értékelést (9/10), mivel kíméli a kések élét, esztétikus és élelmiszer-érintkezésre alkalmas, miközben hátrányai (nedvességérzékenység, vetemedés) karbantartással kezelhetők. A polimer (7) lenne a második legjobb, de gyengébb látványa és kopási hajlama miatt a fa egyértelműen jobb választás."
+    },
+    "TimeA": "00:00:01.8628786",
+    "TimeB": "00:00:02.0637982",
+    "TimeC": "00:00:05.8740085",
+    "BranchWallClock": "00:00:03.7363865",
+    "BranchSequential": "00:00:18.5491124",
+    "Analyses": {
+      "fém": {
+        "suitability": 2,
+        "best_option": "Rozsdamentes acél (pl. AISI 304 vagy 316)",
+        "strengths": [
+          "Könnyen tisztítható, korrózió- és nedvességálló, így higiénikus a konyhában.",
+          "Tartós, nem repedezik és nem deformálódik, a modern konyhai környezetbe jól illeszkedik."
+        ],
+        "weaknesses": [
+          "Kemény fém, gyorsan kicsorbítja és tompítja a kések élét, ami alapvetően ellentmond a fő követelménynek.",
+          "Nagy sűrűsége miatt nehéz, és a hővezetése miatt hideg, kellemetlen tapintású felület."
+        ]
+      },
+      "polimer": {
+        "suitability": 7,
+        "best_option": "PE-HD (nagy sűrűségű polietilén) vagy POM (poliacetál), élelmiszer-érintkezésre alkalmas típus",
+        "strengths": [
+          "Élelmiszer-érintkezésre alkalmas típusok (PE, PP) állnak rendelkezésre, vízállók és könnyen tisztíthatók.",
+          "Puha-közepes keménységük kíméli a kések élét, és fröccsöntéssel olcsón, nagy sorozatban gyárthatók.",
+          "Nem korrodálnak és vegyszerállók, így tartósak mosogatás után is."
+        ],
+        "weaknesses": [
+          "Hőállóságuk korlátozott, forró edényt nem szabad rájuk helyezni, és mosogatógépben deformálódhatnak.",
+          "Tartós terhelés alatt kúsznak, és a vágások nyomán vájatok, bevágások keletkezhetnek, ahol baktérium megtelepedhet.",
+          "Esztétikailag kevésbé prémium hatású, mint a fa vagy a bambusz, a pultra tett látvány gyengébb lehet."
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "Alumínium-oxid (Al2O3) kerámia",
+        "strengths": [
+          "Nagyon kemény és kopásálló, a felülete jól ellenáll a karcolódásnak és a mosogatásnak.",
+          "Vegyileg stabil, nem reagál élelmiszerrel, könnyen tisztítható és nem szívja magába a szagokat."
+        ],
+        "weaknesses": [
+          "Rideg, ejtés vagy erősebb ütés hatására könnyen megreped vagy eltörik.",
+          "Kemény felülete károsítja a kések élét, ami ellentmond a fő követelménynek."
+        ]
+      },
+      "kompozit": {
+        "suitability": 2,
+        "best_option": "Szénszál-erősítésű epoxi (CFRP) – a csoporton belül is ez a legjobb választás, de kutyaszorítóan drága és nem élbarát",
+        "strengths": [
+          "Kiváló fajlagos szilárdság és merevség, de a vágódeszkánál ez nem releváns előny.",
+          "Tartós, jó kifáradási viselkedés."
+        ],
+        "weaknesses": [
+          "Szénszál-erősítésű műanyag rideg, ütésre delamináció keletkezhet, a sérülés nehezen látható.",
+          "Élkímélő felület nem biztosított, a kompozit kemény erősítő szálai kopaszthatják a kés élét.",
+          "Drága és munkaigényes gyártás (autokláv) egy egyszerű konyhai eszközhöz teljesen aránytalan."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 1,
+        "best_option": "Szilikon (VMQ) – a csoporton belül is inkább csak kisebb élelmiszeripari tömítésekre vagy fogantyúbetétekre volna értelme, nem a vágódeszka alapanyagára",
+        "strengths": [
+          "Élelmiszerbiztos típusokkal rendelkezik, és hőálló (-60 és 200 °C között).",
+          "Jól formázható és olcsón gyártható préseléssel vagy fröccsöntéssel."
+        ],
+        "weaknesses": [
+          "Vágódeszkaként nem állja meg a kés nyomását: rugalmasan deformálódik, és a vágás nem lesz pontos.",
+          "Alacsony kopásállósága és szakadási szilárdsága miatt gyorsan elhasználódik, és felületén vágási nyomok maradnak.",
+          "Nem szerkezeti anyag, így a vágódeszka tartóssága és formatartása nem megfelelő."
+        ]
+      },
+      "fa": {
+        "suitability": 9,
+        "best_option": "Juharfa (keményjuhar, Acer saccharum)",
+        "strengths": [
+          "Kemény, sűrű szövetű, kíméli a kések élét",
+          "Élelmiszer-érintkezésre alkalmas, esztétikus és meleg tapintású",
+          "Kis sorozatban gazdaságosan megmunkálható és javítható felületkezeléssel"
+        ],
+        "weaknesses": [
+          "Nedvességre érzékeny, vetemedhet, ezért gondos olajozás vagy viaszozás szükséges",
+          "Nem hőálló, mosogatógépben nem használható"
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 2,
+    "Part": "Tömlőcsatlakozó",
+    "Expected": "polimer",
+    "A": {
+      "material": "polimer",
+      "reasoning": "A gyorscsatlakozó kis költségű (legfeljebb 100 Ft/db) tömegtermék, amelyet olcsón lehet nagy sorozatban fröccsöntéssel gyártani, és az UV-stabilizált műanyagok (pl. POM vagy PP) ellenállnak a víznek, a napfénynek és a -10 és 40 °C közötti hőmérsékletnek. A rugós, kézzel pattintható nyelv is megvalósítható a polimer rugalmasságával, a 6 bar nyomás pedig a megfelelő falvastagsággal és anyagválasztással könnyen elviselhető."
+    },
+    "B": {
+      "material": "polimer",
+      "reasoning": "A gyorscsatlakozó kézzel pattintható rugós nyelvet igényel, amit a polimerek snap-fit kialakítással, egy darabban, olcsón adnak, és az évi egymillió darab fröccsöntéssel gazdaságosan gyártható a 100 Ft-os darabárkorláton belül. Víz- és UV-állóság, valamint a -10 és 40 °C közötti hőmérséklet és a 6 bar nyomás (megfelelő típusválasztással, pl. UV-stabilizált PA vagy POM) teljesíthető, míg a fém drága, a kerámia rideg, a kompozit túl drága, az elasztomer nem bír szerkezeti terhelést, a fa pedig nedvességre érzékeny."
+    },
+    "C": {
+      "material": "polimer",
+      "reasoning": "A polimer csoport kapta a legmagasabb alkalmassági pontszámot (9/10), mert fröccsöntéssel olcsón gyártható nagy sorozatban, a rugós nyelv egy darabban integrálható, és UV-stabilizált POM vagy PA jól bírja a napfényt, a vizet és a hőmérsékletingadozást. A kúszás és a nedvességfelvétel kezelhető megfelelő anyagválasztással és méretezéssel."
+    },
+    "TimeA": "00:00:02.6822281",
+    "TimeB": "00:00:02.6923801",
+    "TimeC": "00:00:07.8756686",
+    "BranchWallClock": "00:00:05.8832993",
+    "BranchSequential": "00:00:21.5760634",
+    "Analyses": {
+      "fém": {
+        "suitability": 4,
+        "best_option": "CW617N sárgaréz (kovácsolt vagy automata acélos forgácsolással gyártva)",
+        "strengths": [
+          "A sárgaréz jól ellenáll a nedves, vízzel érintkező korróziónak és a 6 bar nyomásnak.",
+          "Rugós zárórész és menetes csatlakozás fémből jól kivitelezhető, kopásálló.",
+          "Kültéri használatban a fém tartóssága és formastabilitása előny."
+        ],
+        "weaknesses": [
+          "Darabára legfeljebb 100 Ft mellett a sárgaréz megmunkálása és anyagköltsége túl magas.",
+          "Fém sűrűsége és tömege a kézi, könnyű kialakítású gyorscsatlakozónál hátrány.",
+          "Napfény és hőingadozás mellett a fém gyártás nagy sorozatban a műanyag fröccsöntésnél lassabb és drágább."
+        ]
+      },
+      "polimer": {
+        "suitability": 9,
+        "best_option": "UV-stabilizált POM (poliacetál) vagy UV-stabilizált PA (poliamid), üvegszálas vagy nem erősített típus, a rugós nyelvhez és a 6 bar nyomáshoz",
+        "strengths": [
+          "Fröccsöntéssel nagy sorozatban olcsón gyárthatók a bonyolult csatlakozóformák, így az 100 Ft/db célár elérhető.",
+          "A snap-fit rugós nyelv integrálható egy darabban, külön rugó nélkül, kézzel pattintható kivitelben.",
+          "UV-stabilizált POM vagy PA jól bírja a napfényt, a vizet és a -10 és 40 °C közötti hőmérsékletingadozást."
+        ],
+        "weaknesses": [
+          "Tartós terhelés alatt kúszhat, ezért a rugós nyelv feszítettsége idővel csökkenhet, és a rögzítés lazulhat.",
+          "Szilárdsága kisebb a fémekénél, a 6 bar nyomáshoz a falvastagságot és a bordázást gondosan kell méretezni.",
+          "A PA nedvességfelvétele méretváltozást okozhat, ezért POM vagy szárazra tervezett kivitel javasolt."
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "Alumínium-oxid (Al2O3) kerámia",
+        "strengths": [
+          "Kiváló vegyi ellenálló képesség és UV-, időjárásállóság",
+          "Nagy keménység és kopásállóság a dugattyús-rugós mechanizmus felületein"
+        ],
+        "weaknesses": [
+          "Rideg, a rugós nyelv hajlítását és az ismételt kézi pattintást nem viseli el, hirtelen törhet",
+          "Megmunkálása nehéz és drága, évi egymillió darabnál és 100 Ft-os darabárnál gazdaságtalan"
+        ]
+      },
+      "kompozit": {
+        "suitability": 1,
+        "best_option": "Szénszál-erősítésű epoxi (CFRP) – a csoporton belül is ez lenne a legjobb választás, de az alkalmassága így is nagyon alacsony.",
+        "strengths": [
+          "Kiváló fajlagos szilárdság és merevség, de ez a gyorscsatlakozónál nem jelent előnyt.",
+          "Jó kifáradási viselkedés, ami a rugós nyelv ismétlődő terhelésénél hasznos lehetne."
+        ],
+        "weaknesses": [
+          "Évi egymillió darab és 100 Ft darabár mellett a drága anyag és az autokláv/laminálás gyártás gazdaságilag kivitelezhetetlen.",
+          "Ütésre érzékeny, a delamináció nehezen látható, a rugós nyelv pattintásánál és a napfénynek kitett kültéri használatnál ez kockázatos."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 7,
+        "best_option": "EPDM (peroxidosan vagy kénnel térhálósított, UV- és ózonstabilizált típus) fröccsöntött vagy préselt tömítőelemként, fémbetéttel összevulkanizálva",
+        "strengths": [
+          "Az EPDM kiváló időjárás-, UV- és ózonállósága miatt jól viseli a folyamatos napfényt és kültéri használatot.",
+          "Rugalmas tömítésként biztosítja a 6 bar nyomás elleni zárást és a kézi csatlakoztatáshoz szükséges alakváltozást.",
+          "Préseléssel vagy fröccsöntéssel olcsón, nagy darabszámban gyártható, így a 100 Ft-os darabár tartható."
+        ],
+        "weaknesses": [
+          "A rugós rögzítő nyelv rugóelemként nem elasztomer feladat, ezért az anyagcsoport csak a tömítő részre alkalmas.",
+          "Hosszú távon öregszik, a UV- és hőterhelés miatt a tömítés keményedhet és repedezhet, ezt csak megfelelő típusválasztás csökkenti.",
+          "A -10 és 40 °C közötti tartomány az EPDM-nek megfelel, de a kültéri ciklikus hőterhelés gyorsítja az öregedést."
+        ]
+      },
+      "fa": {
+        "suitability": 1,
+        "best_option": "Keményfa (pl. juhar vagy bükk), kizárólag felületkezelve, de az alkatrész nem ajánlott erre a csoportra.",
+        "strengths": [
+          "Megújuló, esztétikus anyag, meleg tapintású.",
+          "Szálirányban jó fajlagos szilárdsága van."
+        ],
+        "weaknesses": [
+          "Nedvesség és napfény hatására dagad, vetemedik és rothadhat, a 6 bar nyomás és a folyamatos víz miatt megbízhatatlan.",
+          "Mérettűrése és homogenitása korlátos, így a pattintható rugós rögzítő nyelv és a tömegtermelés (100 Ft alatti darabár) nem teljesíthető megbízhatóan."
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 2,
+    "Part": "Hőelem-védőcső",
+    "Expected": "kerámia",
+    "A": {
+      "material": "kerámia",
+      "reasoning": "Az 1300 °C-os folyamatos üzemi hőmérséklet és az oxidáló légkör a fémeket és polimereket kizárja, a kerámia (pl. alumínium-oxid) pedig kiváló hőállóságot és oxidációs ellenállást nyújt, miközben a csekély mechanikai terhelés nem jelent problémát a rideg viselkedés miatt. A lassú hőmérséklet-változás pedig minimalizálja a hőciklusos törés kockázatát."
+    },
+    "B": {
+      "material": "kerámia",
+      "reasoning": "Az 1300 °C-os folyamatos oxidáló légkör kizárja a polimert, elasztomert, fát és a kompozitot, a fémek közül pedig a legtöbb nem bírja tartósan, de a mechanikai terhelés csekélysége miatt a kerámia rideg volta nem jelent gondot. Alumínium-oxid vagy szilícium-karbid védőcső a hőmérséklet lassú változása esetén a hősokk kockázatát is csökkenti, így ez a legjobb választás."
+    },
+    "C": {
+      "material": "kerámia",
+      "reasoning": "A kerámia csoport kapta a legmagasabb értékelést (9), mert nagy tisztaságú alumínium-oxid stabil marad oxidáló légkörben 1300 °C körül, és lassú hőmérsékletváltozás mellett a hősokk kockázata kicsi. A fém (6) a második legjobb, de közelebb van üzemi határához, a többi csoport (polimer, kompozit, elasztomer, fa) pedig 1-es értékelést kapott, mert hőállóságuk messze alatta marad a követelménynek."
+    },
+    "TimeA": "00:00:02.2120184",
+    "TimeB": "00:00:02.2627844",
+    "TimeC": "00:00:09.9444338",
+    "BranchWallClock": "00:00:07.0075075",
+    "BranchSequential": "00:00:22.6199133",
+    "Analyses": {
+      "fém": {
+        "suitability": 6,
+        "best_option": "FeCrAl-ötvözet (pl. Kanthal APM) vagy nikkelalapú Inconel 601",
+        "strengths": [
+          "Krómban és alumíniumban gazdag ötvözetek védő oxidréteget képeznek, így jól viselik az oxidáló légkört.",
+          "Speciális hőálló ötvözetek kb. 1200-1400 °C-ig használhatók, tehát a 1300 °C a határértéken belül van.",
+          "Az alacsony mechanikai terhelés miatt a nagy hőmérsékleten csökkenő szilárdság kevésbé kritikus."
+        ],
+        "weaknesses": [
+          "1300 °C a legtöbb fém üzemi határának közelébe esik, így kúszás és elöregedés gyorsan csökkentheti az élettartamot.",
+          "Az ilyen ötvözetek drágák, és nagy hőmérsékleten a hőmérséklet-ingadozás okozta oxidréteg-leválás problémát jelenthet.",
+          "Kerámia védőcsövek általában jobb választást jelentenek ilyen hőmérsékleten, ezért a fémek csak korlátozottan alkalmasak."
+        ]
+      },
+      "polimer": {
+        "suitability": 1,
+        "best_option": "PEEK (műszaki polimer; még ez is legfeljebb 250 °C-ig használható, 1300 °C-on elolvadna vagy elbomlana)",
+        "strengths": [
+          "Elektromos szigetelő és nem korrodál, ami más környezetben előnyös lenne.",
+          "Fröccsöntéssel olcsón gyárthatók bonyolult alakok."
+        ],
+        "weaknesses": [
+          "A polimerek hőállósága legfeljebb kb. 250 °C, 1300 °C messze meghaladja ezt, így az anyag megolvad vagy elbomlik.",
+          "Oxidáló légkörben magas hőmérsékleten gyorsan degradálódnak, és a szilárdságuk sem elegendő a feladathoz."
+        ]
+      },
+      "kerámia": {
+        "suitability": 9,
+        "best_option": "Nagy tisztaságú alumínium-oxid (Al2O3, kb. 99,5%)",
+        "strengths": [
+          "Tartósan stabil oxidáló légkörben 1300 °C körül, és ellenáll a kemencegázoknak.",
+          "Lassú hőmérsékletváltozás mellett a hősokk kockázata kicsi.",
+          "Elektromosan szigetelő, ezért nem zavarja a hőelem mérését."
+        ],
+        "weaknesses": [
+          "Rideg, ezért ütés vagy hirtelen mechanikai terhelés könnyen eltörheti.",
+          "Csövet szinterelés előtt kell formázni, a utólagos megmunkálás drága.",
+          "Az összeköttetések és a rögzítés tervezésénél külön figyelmet igényel a törékenység miatt."
+        ]
+      },
+      "kompozit": {
+        "suitability": 1,
+        "best_option": "Szénszál-erősítésű epoxigyanta kompozit (CFRP) – ez a csoport legjobb konkrét képviselője, de erre a feladatra így is alkalmatlan; a kerámia-mátrixú kompozitok (CMC, pl. Al2O3- vagy SiC-szálas) lennének a csoporton belüli értelmes irány.",
+        "strengths": [
+          "Kiváló fajlagos szilárdság és merevség a kis tömegen.",
+          "Irányfüggő tulajdonságai révén a terheléshez tervezhető."
+        ],
+        "weaknesses": [
+          "A mátrixgyanta 120–200 °C-ig bírja, így az 1300 °C-os üzemi hőmérséklet messze meghaladja a határt.",
+          "Oxidáló légkörben a szénszál és a gyanta elégne vagy leépülne, ezért a kompozit ebben a környezetben nem használható."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 1,
+        "best_option": "Szilikon (VMQ) – a csoport legmagasabb hőállóságú típusa is csak kb. 200 °C-ig használható, ezért 1300 °C-ra nem alkalmas; a legjobb elasztomer is elhasználódna.",
+        "strengths": [
+          "Rugalmas, tömítő és szigetelő funkciója révén a csoport tipikusan kis terhelésű, alacsony hőmérsékletű alkalmazásokra jó."
+        ],
+        "weaknesses": [
+          "1300 °C-on az elasztomer polimer lánca azonnal elbomlik vagy elég, így a csőnek nincs szerkezeti integritása.",
+          "Oxidáló légkörben a hő és oxigén együttes hatása gyorsan tönkreteszi az anyagot, és a hőelem-védelemhez szükséges kerámia-jellegű stabilitás teljesen hiányzik."
+        ]
+      },
+      "fa": {
+        "suitability": 1,
+        "best_option": "Keményfa (pl. juhar vagy bükk) – a csoporton belül sincs olyan fa, amely 1300 °C-on használható volna; a legjobb választás is csak tájékoztató jellegű, a fa éghető.",
+        "strengths": [
+          "Megújuló és könnyen megmunkálható anyag.",
+          "Jó fajlagos szilárdság szálirányban szobahőmérsékleten."
+        ],
+        "weaknesses": [
+          "1300 °C-on a fa azonnal elszenesedik és elég, oxidáló légkörben ez nem fogadható el.",
+          "Nem hőálló, mérettűrése és szerkezete a hőmérséklet hatására gyorsan romlik."
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 2,
+    "Part": "Motortartó betét",
+    "Expected": "elasztomer",
+    "A": {
+      "material": "elasztomer",
+      "reasoning": "A rezgéscsillapító betét feladata a rezgések nagy mértékű elnyelése és elszigetelése, amihez nagy rugalmasság és alacsony merevség kell, amit az elasztomerek biztosítanak. Az elasztomer (pl. speciális gumi) a -30 és 100 °C közötti hőmérséklettartományban, valamint az olajpárával szemben is megfelelő ellenállást nyújt, ha olajálló típust választunk, és hosszú élettartam is elérhető vele."
+    },
+    "B": {
+      "material": "elasztomer",
+      "reasoning": "A motortartó rezgéscsillapító betétje rugalmas alakváltozással nyeli el a rezgéseket, ezért nem szerkezeti, teherhordó anyag kell, ami az elasztomer tulajdonsága. Az olajálló NBR vagy FKM típus, a -30 és 100 °C közötti üzemi hőmérséklet és a 10 éves élettartam az elasztomer típusválasztásával teljesíthető, míg a fém, polimer, kerámia, kompozit és fa a rugalmas csillapítást nem tudják ilyen módon biztosítani."
+    },
+    "C": {
+      "material": "elasztomer",
+      "reasoning": "Az elasztomer csoport kapta a legmagasabb értékelést (8/10), mert nagy rugalmas alakváltozással és jó csillapítással elnyeli a rezgéseket, és fémbetéttel összevulkanizálva egyszerűen gyártható motortartó-betétet ad. Az olajpára és a -30 és 100 °C közötti hőmérséklet FKM vagy HNBR típusválasztással kezelhető, a 10 éves élettartam pedig megfelelő anyagválasztással teljesíthető."
+    },
+    "TimeA": "00:00:02.2266654",
+    "TimeB": "00:00:02.1799641",
+    "TimeC": "00:00:08.6727825",
+    "BranchWallClock": "00:00:06.5638180",
+    "BranchSequential": "00:00:25.8785530",
+    "Analyses": {
+      "fém": {
+        "suitability": 2,
+        "best_option": "Rozsdamentes rugóacél (pl. X10CrNi18-8 / 1.4310), mint fém rugóelem vagy tartóház",
+        "strengths": [
+          "Kiváló kifáradási szilárdsága révén hosszú élettartamot biztosíthat 10 év alatt is.",
+          "Rozsdamentes változatban ellenáll az olajpárának és a nedves környezetnek, és a -30 és 100 °C közötti hőmérséklet nem jelent gondot."
+        ],
+        "weaknesses": [
+          "A fémek belső csillapítása csekély, így a rezgéseket nem nyeli el hatékonyan, és elszigetelése gyenge.",
+          "A nagy sűrűség és merevség miatt a motor rezgései nagy részben átjutnának a karosszériába, ami tömegkritikus helyen hátrány."
+        ]
+      },
+      "polimer": {
+        "suitability": 5,
+        "best_option": "Hidrogénezett nitrilkaucsuk (HNBR), olajálló, elasztomer típus",
+        "strengths": [
+          "Rugalmas, jó csillapító képességű, a rezgések elnyelésére alkalmas anyagcsoport.",
+          "Megfelelő típusok (pl. HNBR, olajálló TPU) jól bírják az olajpárát és a -30 és 100 °C közötti hőmérsékletet.",
+          "Fröccsöntéssel olcsón és bonyolult alakban gyárthatók nagy sorozatban."
+        ],
+        "weaknesses": [
+          "Tartós terhelés alatt kúszik és öregszik, így a 10 éves élettartam nehezen biztosítható.",
+          "Szilárdsága és merevsége jóval kisebb a fémekénél, ezért a rögzítéshez fémbetét szükséges.",
+          "A műszaki műanyagok (PA, POM, PEEK) itt kevésbé alkalmasak, mert rugalmasságuk és csillapításuk gyenge, olajos környezetben pedig duzzadhatnak vagy romolhatnak."
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "cirkónium-oxid (ZrO2, átalakulásos szívósítású)",
+        "strengths": [
+          "Kémiailag stabil az olajpárával szemben, és a -30 és 100 °C közötti hőmérséklettartomány messze a kerámia kényelmes tartományán belül van.",
+          "A cirkónium-oxid kerámiák közül a legszívósabbak, így legalább valamennyire ellenállnak a repedésterjedésnek."
+        ],
+        "weaknesses": [
+          "Merev és rideg, nincs benne rugalmas alakváltozás, ezért nem tud rezgést csillapítani vagy elnyelni, ami a funkció lényege.",
+          "Ütésre és húzó- illetve hajlítóterhelésre hirtelen törhet, a gépjármű dinamikus terhelése ezt könnyen kiváltja.",
+          "Nehezen és drágán megmunkálható, egy sorozatgyártott autóalkatrészhez ez gazdaságilag is kedvezőtlen."
+        ]
+      },
+      "kompozit": {
+        "suitability": 2,
+        "best_option": "Szénszál-erősítésű epoxigyanta (CFRP) – a csoporton belül is a legkevésbé alkalmas a rezgéscsillapító elasztomer funkcióhoz, így a legjobb opció is gyenge; inkább szénszálas/epoxi merev szerkezeti elem jöhetne szóba, nem csillapító betét.",
+        "strengths": [
+          "Rendkívül kedvező fajlagos merevség és szilárdság a tömeghez képest.",
+          "A szálirány célzott tervezésével a merevség a terhelési irányhoz igazítható."
+        ],
+        "weaknesses": [
+          "Merevsége miatt a rezgéseket nem nyeli el, hanem átadja, ezért rossz csillapító.",
+          "Ütésre érzékeny, delamináció esetén a sérülés rejtve marad, 10 éves élettartamra kockázatos, és az olajpára is ronthatja a gyantamátrixot."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 8,
+        "best_option": "FKM (fluorelasztomer, pl. Viton típusú) vagy hidrogénezett NBR (HNBR); olajálló, de a költség miatt sokszor HNBR vagy speciális NBR a gyakorlati választás",
+        "strengths": [
+          "Nagy rugalmas alakváltozás és jó csillapítóképesség a rezgések elnyelésére és a karosszéria elszigetelésére.",
+          "Fémbetéttel összevulkanizálható, így a motortartó szerkezete egyszerűen, olcsón gyárthatóvá válik.",
+          "Típusválasztással (pl. HNBR, FKM) az olajpára és a hőmérséklet-tartomány (-30 és 100 °C) jól kezelhető."
+        ],
+        "weaknesses": [
+          "Öregedés (hő, ózon, olaj) korlátozza az élettartamot, ezért a 10 éves követelmény csak megfelelő anyagválasztással teljesíthető.",
+          "Nem teherhordó anyag, a terhelés alatti maradó alakváltozás (kúszás) idővel csökkentheti a csillapítás hatékonyságát.",
+          "Hidegben (-30 °C közelében) a merevedés és a csillapítás romlása kritikus lehet, ezért alacsony hőmérsékletű típust kell választani."
+        ]
+      },
+      "fa": {
+        "suitability": 1,
+        "best_option": "Keményfa (pl. juhar vagy bükk) furnérozott vagy tömörített rétegelt fa",
+        "strengths": [
+          "Megújuló, könnyű anyag, jó fajlagos szilárdság szálirányban",
+          "Gazdaságos kis sorozatban, egyszerűen megmunkálható"
+        ],
+        "weaknesses": [
+          "Nedvességre érzékeny, dagad és rothadhat olajpáras környezetben, a 10 éves élettartam nem biztosítható",
+          "Nem hőálló, a -30 és 100 °C közötti ciklikus terhelés repedést és mérettorzulást okozhat, rezgéscsillapításra nem alkalmas viszkoelasztikus tulajdonság hiányzik"
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 2,
+    "Part": "Versenyváz",
+    "Expected": "kompozit",
+    "A": {
+      "material": "kompozit",
+      "reasoning": "Egy 1 kg alatti, nagy merevségű és kifáradásálló versenykerékpár-váz legjobb választása a szénszálas erősítésű kompozit, mert kiváló fajlagos merevséget és szilárdságot nyújt kis tömeggel. Az ár másodlagos és a kis sorozat indokolja a kézi gyártású, drágább kompozit technológiát."
+    },
+    "B": {
+      "material": "kompozit",
+      "reasoning": "Az országúti váz legfontosabb követelménye az 1 kg alatti tömeg nagy merevséggel és kifáradásállósággal, amihez a szénszál-erősítésű kompozit kínálja a legjobb fajlagos szilárdságot és merevséget. Az ár másodlagos és a kis sorozat illik a kompozit munkaigényes, de a kis- és közepes sorozatokhoz jól használható gyártásához, míg a fémek és a polimerek a tömeg- vagy merevségi célt nem teljesítik ilyen jól."
+    },
+    "C": {
+      "material": "kompozit",
+      "reasoning": "A kompozit anyagcsoport kapta a legmagasabb alkalmassági értéket (9/10), mert a szénszálas epoxi érhető el a legjobb fajlagos merevséggel és szilárdsággal az 1 kg alatti tömegcélhoz, és jó kifáradási viselkedése hosszú élettartamot ad. Hátrányai (ütésérzékenység, drága, munkaigényes gyártás) a kis sorozat és a másodlagos árszempont mellett elfogadhatók."
+    },
+    "TimeA": "00:00:01.9323805",
+    "TimeB": "00:00:02.2717382",
+    "TimeC": "00:00:08.4780268",
+    "BranchWallClock": "00:00:06.2396746",
+    "BranchSequential": "00:00:27.2672299",
+    "Analyses": {
+      "fém": {
+        "suitability": 5,
+        "best_option": "7005-T6 alumínium (Al-Zn-Mg) csőanyag",
+        "strengths": [
+          "Kis sűrűsége (kb. 2,8 g/cm³) és jó fajlagos merevsége miatt a csőváz tömege az 1 kg körüli tartományba hozható.",
+          "Hegeszthető és csőként jól alakítható, a kis sorozat gyártása gazdaságosan megoldható.",
+          "Nedves közegben jól viselkedik természetes oxidréteg és bevonat révén, korrózió nem korlátozza."
+        ],
+        "weaknesses": [
+          "A kifáradási szilárdsága alacsonyabb az acélnál és a titánnál, ezért a dinamikus terhelésű váznál kritikus pont.",
+          "A hegesztési hőhatásövezet lágyulást okoz, ami csökkenti a szilárdságot a varratok környékén.",
+          "Rugalmassági modulusa (kb. 70 GPa) kisebb, így a merevség csak a csőátmérő és falvastagság növelésével érhető el, ami a tömeget is növeli."
+        ]
+      },
+      "polimer": {
+        "suitability": 3,
+        "best_option": "Szénszállal erősített epoxi (CFRP), mint polimer mátrixú kompozit",
+        "strengths": [
+          "Kis sűrűsége és nagy fajlagos szilárdsága lehetővé teszi az 1 kg alatti vázat.",
+          "Szálirányított rétegezéssel a merevség a terhelési irányokba optimalizálható."
+        ],
+        "weaknesses": [
+          "A tiszta műanyagok szilárdsága és merevsége messze elmarad a versenykerékpár-váz igényeitől, ezért önmagukban alkalmatlanok.",
+          "Tartós terhelés alatt kúsznak, és a kifáradásállóságuk gyenge, ami a váz élettartamát korlátozza."
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "szilícium-nitrid (Si3N4)",
+        "strengths": [
+          "Alacsony sűrűsége (kb. 3,2 g/cm³) és nagy merevsége kedvező a tömeg- és merevségi célokhoz.",
+          "Szilícium-nitrid a kerámiák közül viszonylag nagy törésszívósságú és jobban ellenáll a hősokknak."
+        ],
+        "weaknesses": [
+          "Rideg anyag: ütésre és húzó- vagy hajlítóterhelésre hirtelen törik, ami egy kerékpárvázra elfogadhatatlan.",
+          "Nehezen megmunkálható, a végleges alakot szinterelés előtt kell kialakítani, ami összetett vázgeometriánál és kis sorozatnál drága és pontatlan."
+        ]
+      },
+      "kompozit": {
+        "suitability": 9,
+        "best_option": "Szénszállal erősített epoxigyanta (egyirányú vagy szövet előpreg, autoklávos gyártás, nagy modulusú szénszál)",
+        "strengths": [
+          "Az 1 kg alatti vázhoz a legjobb fajlagos merevség és szilárdság érhető el, a szálirány tervezhető a terheléshez.",
+          "A jó kifáradási viselkedés hosszú élettartamot biztosít a versenyterhelés mellett."
+        ],
+        "weaknesses": [
+          "Ütésre érzékeny, a delamináció nehezen látható és nehezen javítható.",
+          "Drága anyag és munkaigényes gyártás, bár kis sorozatban ez elfogadható."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 1,
+        "best_option": "Nincs alkalmas elasztomer típus; a legkevésbé rossz a nagy rugalmasságú, rezgéscsillapító TPU vagy szilikon, de szerkezeti vázhoz nem használható.",
+        "strengths": [
+          "Kiváló rugalmas alakváltozás és rezgéscsillapítás, ami komfortnövelő célra hasznos lehet."
+        ],
+        "weaknesses": [
+          "Nem szerkezeti anyag, így nem képes a váz merevségét és terhelhetőségét biztosítani.",
+          "Terhelés alatt jelentősen deformálódik, ami a merevség célkitűzésével ellentétes.",
+          "Öregedése (ózon, UV, hő) korlátozza az élettartamot a kifáradásállósági követelmények mellett."
+        ]
+      },
+      "fa": {
+        "suitability": 2,
+        "best_option": "Rétegelt ragasztott kőris (szálirányba rendezett, vízálló ragasztással)",
+        "strengths": [
+          "Szálirányban jó fajlagos szilárdság és rugalmasság, ami a váz rezgéscsillapításához kedvező.",
+          "Megújuló, könnyen megmunkálható alapanyag, kis sorozatban gazdaságosan előállítható."
+        ],
+        "weaknesses": [
+          "Nedvességre dagad és vetemedik, ezért a merevség és a méretstabilitás nem garantálható.",
+          "Az 1 kg alatti tömegcél nehezen teljesíthető, mivel a fa sűrűsége és a szükséges keresztmetszetek miatt a váz nehezebb lesz.",
+          "Kifáradási szilárdsága szórt és inhomogén, így a nagy terhelésű ciklikus igénybevételnél megbízhatatlan."
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 2,
+    "Part": "Váltó fogaskereke",
+    "Expected": "fém",
+    "A": {
+      "material": "fém",
+      "reasoning": "A teherautó sebességváltó fogaskerekének nagy nyomatékot, ütésszerű terhelést és kopást kell elviselnie, amit a fémek (például edzett ötvözött acél) szilárdsággal, szívóssággal és kopásállósággal, valamint 120 °C-ig stabil viselkedéssel teljesítenek. A nagy sorozatgyártás is jól illeszkedik a fém megmunkálási és hőkezelési technológiáihoz."
+    },
+    "B": {
+      "material": "fém",
+      "reasoning": "A sebességváltó fogaskerék nagy nyomatékot, ütésszerű terhelést és kopást visel olajban, ami nagy szilárdságot, szívósságot és kifáradásállóságot igényel, amit csak a fémek (felületileg edzett acél) biztosítanak, míg a 120 °C-os üzemi hő messze az ötvözött acélok tűréshatárán belül van. A polimer, kerámia, kompozit, elasztomer és fa ezek közül legalább egy kritikus követelménynél (szilárdság, ütésállóság, kopás vagy kis szívósság/merevség) alulmarad, így a fém a legjobb választás."
+    },
+    "C": {
+      "material": "fém",
+      "reasoning": "A fém (betétedzett ötvözött acél) kapta a legmagasabb alkalmassági pontszámot (9), és ez az egyetlen csoport, amely megbízhatóan bírja a nagy nyomatékot, az ütésszerű terhelést és a kopást, miközben a 120 °C-os olajos üzem messze hőállóságán belül van. A többi csoport (polimer, kerámia, kompozit 2 pont; elasztomer és fa 1 pont) mind alkalmatlan a szilárdsági, kopási vagy méretstabilitási követelmények miatt."
+    },
+    "TimeA": "00:00:02.0703892",
+    "TimeB": "00:00:02.5534217",
+    "TimeC": "00:00:06.9024004",
+    "BranchWallClock": "00:00:04.7389457",
+    "BranchSequential": "00:00:20.6568415",
+    "Analyses": {
+      "fém": {
+        "suitability": 9,
+        "best_option": "Betétedzett ötvözött acél (pl. 20MnCr5 vagy 16MnCr5), cementálva, felületen keményítve",
+        "strengths": [
+          "Nagy szilárdság és szívósság mellett kiváló kifáradási és ütésállóság a nagy nyomaték és ütésszerű terhelés elviseléséhez.",
+          "Felületi cementálással és edzéssel a fogfelület kopásállóvá tehető, miközben a mag szívós marad.",
+          "120 °C-os olajban üzemelve hőmérsékleti igénye messze a fém hőállóságán belül van, és a szénacélok korróziós kockázata olajkörnyezetben kicsi."
+        ],
+        "weaknesses": [
+          "A acél sűrűsége (kb. 7,8 g/cm³) nagy, ami növeli a sebességváltó tömegét.",
+          "A cementálás és hőkezelés plusz költséget és technológiai lépést jelent, bár nagy sorozatban ez gazdaságosan kezelhető.",
+          "A fogazat utómunkálata (köszörülés) szükséges a pontos méret és felület eléréséhez, ami nyújtja a gyártási időt."
+        ]
+      },
+      "polimer": {
+        "suitability": 2,
+        "best_option": "Töltőanyaggal erősített PA66 (üvegszálas poliamid), olajálló és kopásálló kivitelben, de még így is csak korlátozottan alkalmas",
+        "strengths": [
+          "Nagy sorozatban fröccsöntéssel rendkívül olcsón és pontosan gyárthatók a bonyolult fogprofilok.",
+          "Csendes, kenőolajban jól üzemeltethető, és a fémfogaskerekeknél kisebb a tömeg."
+        ],
+        "weaknesses": [
+          "Szilárdsága és merevsége messze elmarad a fémekétől, így az ütésszerű nyomatékterhelést nem bírja megfelelő biztonsággal.",
+          "Tartós terhelés alatt kúszik, a fogak deformálódhatnak és a fogazati pontosság romlik, ami a sebességváltóban nem elfogadható."
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "szilícium-nitrid (Si3N4)",
+        "strengths": [
+          "Kopásálló és kemény, ami a fogfelületek kopásánál előny.",
+          "Kémiailag stabil olajban, és a 120 °C-os üzemi hőmérséklet messze a hőállósága alatt van."
+        ],
+        "weaknesses": [
+          "Rideg, ezért az ütésszerű terhelés és a fogtő hajlító-húzó igénybevétele miatt hirtelen törhet.",
+          "Nehezen és drágán megmunkálható, a fogazat szinterelés előtti kialakítása pontatlan és költséges évi százezres sorozatnál."
+        ]
+      },
+      "kompozit": {
+        "suitability": 2,
+        "best_option": "Szénszál-erősítésű epoxigyanta (CFRP, autoklávos gyártás) – a csoporton belül a legjobb, de is alkalmatlan erre a fogaskerékre",
+        "strengths": [
+          "Kiváló fajlagos szilárdság és merevség, ami kis tömeget eredményez.",
+          "A szálirány tervezhető, így a fogérintkező terhelésnek megfelelő irányítás lehetséges."
+        ],
+        "weaknesses": [
+          "Ütésszerű terhelésre érzékeny, delamináció és rétegelválás léphet fel, ami nehezen észlelhető.",
+          "Kopásállósága és felületi keménysége a fogaskerék fém-acél követelményeihez képest gyenge, a fogfelület gyorsan kopna.",
+          "A 120 °C-os olajos üzemi hőmérséklet a gyanta korlátai közelébe esik, és évi százezres sorozathoz a gyártás túl drága és lassú."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 1,
+        "best_option": "Nincs alkalmas elasztomer típus; legjobb választás a csoporton belül a hőálló, olajálló HNBR vagy FKM, de ezek sem pótolják a fogaskereket.",
+        "strengths": [
+          "Olajálló típusok (NBR, FKM) elérhetők, így az olajos közeg nem bontaná le őket.",
+          "Fémbetéttel összevulkanizálva akár rezgéscsillapító csapágyazásként vagy nyomatékot csillapító tengelykapcsoló elemként hasznosíthatók."
+        ],
+        "weaknesses": [
+          "Nagy nyomaték és ütésszerű terhelés mellett deformálódik, nem képes teherhordó fogazat funkcióját ellátni.",
+          "Kopásállósága és fáradási szilárdsága messze elmarad a fémes fogaskerekekétől, élettartama rövid.",
+          "120 °C-on a legtöbb elasztomer öregedése gyorsul, ami a 100 ezres évi darabszámnál megbízhatatlanságot okoz."
+        ]
+      },
+      "fa": {
+        "suitability": 1,
+        "best_option": "Keményfa (pl. juhar vagy bükk) – a csoport legjobb választása is csak korlátozottan alkalmas",
+        "strengths": [
+          "Szálirányban jó fajlagos szilárdság",
+          "Megújuló és könnyen megmunkálható alapanyag"
+        ],
+        "weaknesses": [
+          "120 °C-os olajban nedvességre dagad, vetemedik és lágyul, mérettartása nem megfelelő",
+          "Ütésszerű nyomaték és tömeggyártás mellett a kopásállóság és a fáradási szilárdság elégtelen, a mérettűrés nem tartható"
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 2,
+    "Part": "Vágódeszka",
+    "Expected": null,
+    "A": {
+      "material": "fa",
+      "reasoning": "A fa vágódeszka kíméli a kések élét, mert puhább a késeknél, és a hagyományos keményfák (pl. juhar vagy dió) tartósak, esztétikusak és jól néznek ki a konyhapulton. Tisztítása megfelelő karbantartással (olajozás, nem mosogatógépes mosás) könnyen megoldható."
+    },
+    "B": {
+      "material": "fa",
+      "reasoning": "A vágódeszkához a fa kíméli a kések élét, esztétikus, és keményfából (pl. juhar, bükk) élelmiszer-érintkezésre is alkalmas; hátránya a nedvességérzékenység, amit felületkezeléssel (olaj, viasz) kell kezelni. A polimer könnyen tisztítható, de a kések élét jobban kopasztja, kevésbé esztétikus a konyhapulton."
+    },
+    "C": {
+      "material": "fa",
+      "reasoning": "A fa kapta a legmagasabb alkalmassági értéket (9), mert puha, rugalmas felülete kíméli a kések élét, esztétikus, és élelmiszer-érintkezésre alkalmas zárt pórusaival. Hátránya a nedvességérzékenység és a mosogatógépes tisztítás tilalma, ami kezelhető rendszeres olajozással."
+    },
+    "TimeA": "00:00:02.1028663",
+    "TimeB": "00:00:01.8917347",
+    "TimeC": "00:00:06.4665373",
+    "BranchWallClock": "00:00:04.5017103",
+    "BranchSequential": "00:00:19.3913652",
+    "Analyses": {
+      "fém": {
+        "suitability": 2,
+        "best_option": "rozsdamentes acél (pl. AISI 304 vagy 316)",
+        "strengths": [
+          "A rozsdamentes acél korrózióálló, higiénikus és könnyen tisztítható.",
+          "Nagy tartósságú és jól mutat a modern konyhapulton."
+        ],
+        "weaknesses": [
+          "A fém keménysége miatt gyorsan tompítja, károsítja a kések élét, ami a fő követelménnyel ellentétes.",
+          "Nagy sűrűsége miatt nehéz, kényelmetlen kezelni, és a csúszós, hideg felület nem praktikus vágáshoz."
+        ]
+      },
+      "polimer": {
+        "suitability": 7,
+        "best_option": "HDPE (nagy sűrűségű polietilén)",
+        "strengths": [
+          "Élelmiszer-érintkezésre alkalmas, vízálló és nem korrodál.",
+          "Viszonylag puha felülete kíméli a kések élét.",
+          "Olcsón, nagy sorozatban gyártható, és könnyen tisztítható."
+        ],
+        "weaknesses": [
+          "Vágás nyomán karcok és barázdák keletkeznek, amelyekben baktériumok maradhatnak meg.",
+          "Tartós terhelés alatt kúszik, és merevsége kisebb a fa vagy műanyag kompozitokénál.",
+          "Esztétikailag kevésbé prémium, és magas hőmérsékleten mosogatógépben deformálódhat."
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "cirkónium-oxid (ZrO2, a csoport legszívósabb anyaga, de így is rideg és a kések élét kíméli rosszul)",
+        "strengths": [
+          "Nem porózus felülete könnyen tisztítható, nem szívja magába a szagot vagy a folyadékot.",
+          "Nagyon kemény és kopásálló, így hosszú távon megőrzi a felületét."
+        ],
+        "weaknesses": [
+          "Rideg, leesésre vagy ütésre könnyen megreped vagy eltörik.",
+          "Kemény felülete károsítja és kicsorbítja a kések élét, ezért nem kíméli azokat."
+        ]
+      },
+      "kompozit": {
+        "suitability": 2,
+        "best_option": "Szénszál-erősítésű epoxi kompozit (CFRP)",
+        "strengths": [
+          "Kiváló fajlagos szilárdság és merevség, de a vágódeszkánál ez nem előny",
+          "Kémiailag és fizikailag ellenálló, a felülete sima maradhat"
+        ],
+        "weaknesses": [
+          "Drága és munkaigényes gyártás, indokolatlan egy egyszerű konyhai eszközhöz",
+          "Ütésre érzékeny, delamináció esetén a sérülés rejtve marad és nem javítható, ami higiéniai kockázat"
+        ]
+      },
+      "elasztomer": {
+        "suitability": 2,
+        "best_option": "Termoplasztikus elasztomer (TPE) vagy szilikon (VMQ), élelmiszerbiztos minőségben",
+        "strengths": [
+          "Rugalmas, puha felület, amely kíméli a kések élét",
+          "Élelmiszerbiztos típusokkal higiénikus és jól tisztítható"
+        ],
+        "weaknesses": [
+          "Nem szerkezeti anyag, a vágódeszkához szükséges merevséget és teherbírást nem nyújtja",
+          "Öregedés és kopás miatt hosszú távon élettartama korlátos, a vágási nyomok és felületi sérülések is gyorsan megjelennek"
+        ]
+      },
+      "fa": {
+        "suitability": 9,
+        "best_option": "Juhar (keményjuhar, Acer saccharum) élfa vagy végfa",
+        "strengths": [
+          "Kíméli a kések élét, mert puha és rugalmas keménység jellemzi a felületét",
+          "Esztétikus, meleg tapintású, jól mutat a konyhapulton",
+          "Élelmiszer-érintkezésre alkalmas, pórusai zártak és nem tartalmaznak káros anyagot"
+        ],
+        "weaknesses": [
+          "Nedvességre érzékeny, ezért rendszeres olajozás vagy viaszozás szükséges",
+          "Mosogatógépben nem tisztítható, mert vetemedik és repedezik"
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 3,
+    "Part": "Tömlőcsatlakozó",
+    "Expected": "polimer",
+    "A": {
+      "material": "polimer",
+      "reasoning": "A gyorscsatlakozó kis költségű (legfeljebb 100 Ft/db), nagy sorozatban gyártható, és a műanyagok (pl. poliamid vagy POM) jól bírják a vizet, az UV-sugárzást UV-stabilizátorral, a -10 és 40 °C közötti hőmérsékletet és a 6 bar nyomást. A rugós, kézzel pattintható nyelv is megvalósítható a polimer rugalmasságával, míg a fém drágább és korrodálhat, a kerámia pedig törékeny."
+    },
+    "B": {
+      "material": "polimer",
+      "reasoning": "A gyorscsatlakozó kézzel pattintható rugós nyelvet igényel, amit a polimer snap-fit kialakítással a legolcsóbban és nagy sorozatban (évi egymillió darab, legfeljebb 100 Ft/db) lehet fröccsöntéssel előállítani; a -10 és 40 °C közötti hőmérséklet, a víz és az UV-terhelés UV-stabilizált PA vagy POM típusokkal teljesíthető, a 6 bar nyomás pedig megfelelő falvastagsággal és műszaki műanyaggal biztosítható."
+    },
+    "C": {
+      "material": "polimer",
+      "reasoning": "A polimer (UV-stabilizált POM-C) kapta a legmagasabb alkalmassági pontszámot (8), és ez az egyetlen csoport, amely a fröccsöntéssel gazdaságosan teljesíti a 100 Ft-os darabárat, a rugós pattintós nyelvet és a víz- és UV-hatást egyszerre. Kúszás és UV-degradáció miatt adalékolás és méretezés szükséges, de ezek kezelhetők, míg a többi csoport alapvető akadályba ütközik."
+    },
+    "TimeA": "00:00:02.3778754",
+    "TimeB": "00:00:02.1834947",
+    "TimeC": "00:00:08.9030755",
+    "BranchWallClock": "00:00:06.7824683",
+    "BranchSequential": "00:00:27.0946051",
+    "Analyses": {
+      "fém": {
+        "suitability": 5,
+        "best_option": "Sárgaréz (CW617N, ólommentes, dezinkfikációnak ellenálló réz-cink ötvözet)",
+        "strengths": [
+          "Nagy nyomásbírás (6 bar) és jó szilárdság vékony falú, précíz menetes csatlakozóhoz is elegendő.",
+          "A sárgaréz nedves, napfényes környezetben is korrózióálló, ha dezinkfikációnak ellenálló minőséget választunk.",
+          "A -10 és 40 °C közötti hőmérséklet tartományban az anyag tulajdonságai stabilak, és a precíziós forgácsolás vagy kovácsolás jól megoldható."
+        ],
+        "weaknesses": [
+          "Darabonként 100 Ft-os költségkeretben a sárgaréz alapanyag és megmunkálás ára szinte nem fér bele az egymillió darabos sorozatba.",
+          "A rugós kézi rögzítő nyelvhez külön rugóacél vagy műanyag alkatrész kell, ami tovább növeli a költséget és az összeszerelési munkát.",
+          "A fém tömege és a réz-cink ötvözet nedvességre, kloridra való érzékenysége hosszú távon hátrány, és a fröccsöntött műanyag ennél sokkal olcsóbb és könnyebb megoldás."
+        ]
+      },
+      "polimer": {
+        "suitability": 8,
+        "best_option": "UV-stabilizált POM-C (poliacetál kopolimer)",
+        "strengths": [
+          "Fröccsöntéssel nagy sorozatban nagyon olcsón gyárthatók a bonyolult, integrált rugós nyelves alakok.",
+          "A POM rugalmas, fáradásálló és jól bírja a pattintós kötések ismétlődő igénybevételét.",
+          "Víz- és vegyszerálló, nem korrodál, és a -10 és 40 °C közötti hőmérséklettartományban stabil."
+        ],
+        "weaknesses": [
+          "Tartós terhelés alatt kúszik, ezért a 6 bar nyomás mellett a tömítő- és rögzítőerő idővel csökkenhet.",
+          "UV-stabilizálás nélkül napfény hatására gyorsan degradálódik, ezért az adalékolás kötelező.",
+          "Merevsége és szilárdsága jóval kisebb a fémekénél, így a kialakítást és a falvastagságot gondosan kell méretezni."
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "Alumínium-oxid (Al2O3) technikai kerámia",
+        "strengths": [
+          "Kiváló vegyi ellenállás, UV-álló és nem korrodál vízben és kertben",
+          "Jó kopásállóság és merevség a rugós rögzítő nyelv súrlódó felületeihez"
+        ],
+        "weaknesses": [
+          "Rideg: a rugós nyelv hajlítása és a kézi pattintás ütésszerű, törékeny alkatrészt eredményezne",
+          "Megmunkálása és szinterelése drága, így az évi egymillió darab 100 Ft-os darabárat gazdaságilag nem teszi lehetővé"
+        ]
+      },
+      "kompozit": {
+        "suitability": 1,
+        "best_option": "Szénszál-erősítésű epoxi (CFRP) – a csoport legjobb tagja is alkalmatlan erre a célra; ha mégis kompozit kellene, üvegszál-erősítésű poliamid vagy poliészter lenne reálisabb, de az sem a csoport erőssége.",
+        "strengths": [
+          "A nagy fajlagos szilárdság és merevség itt nem jelent előnyt, mert a gyorscsatlakozónál a tömeg nem kritikus szempont.",
+          "A szálirány-tervezhetőség és a jó kifáradási viselkedés a kerti csatlakozónál nem releváns."
+        ],
+        "weaknesses": [
+          "A darabár legfeljebb 100 Ft, az évi egymillió darab mellett a drága, munkaigényes laminálás és autokláv gyártás gazdaságilag kizárt.",
+          "Az ütésre érzékeny, delaminációra hajlamos szerkezet a kézzel pattintható rugós nyelv és a mindennapi kezelés mellett könnyen törik, sérülése pedig nehezen észlelhető.",
+          "A rugós, pattintós rögzítő nyelv sok ciklusos igénybevételt kap, a kompozit rétegelválása és a rugóként való kis alakváltozás nem megfelelő erre a funkcióra."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 5,
+        "best_option": "EPDM (peroxidosan vulkanizált, UV- és ózonstabilizált típus)",
+        "strengths": [
+          "Az EPDM kiváló időjárás-, UV- és ózonállósága miatt alkalmas folyamatos napfénynek és kültéri használatnak.",
+          "Rugalmas tömítőelemként (O-gyűrű, tömítőgyűrű) jól zárja a csatlakozást 6 bar nyomáson.",
+          "Fröccsöntéssel olcsón gyártható, és fémbetéttel összevulkanizálható, így illeszkedik az évi egymillió darabos, 100 Ft-os darabárhoz."
+        ],
+        "weaknesses": [
+          "A rugós rögzítő nyelv merev, rugalmas visszaállást igénylő szerkezeti elem, ezt elasztomerből nem lehet megbízhatóan megvalósítani.",
+          "Hosszú távon nyomás alatt maradó alakváltozás (compression set) csökkentheti a tömítés erejét.",
+          "Az öregedés korlátozza az élettartamot, ezért stabilizálás nélkül a tömítés idővel repedhet vagy keményedhet."
+        ]
+      },
+      "fa": {
+        "suitability": 1,
+        "best_option": "Keményfa (juhar vagy bükk), felületkezelve",
+        "strengths": [
+          "Megújuló, esztétikus, meleg tapintású anyag",
+          "Szálirányban jó fajlagos szilárdság"
+        ],
+        "weaknesses": [
+          "Nedvesség hatására dagad, vetemedik és rothadhat, ami a folyamatos víz- és napfénynek kitett locsolótömlő-csatlakozóhoz alkalmatlanná teszi",
+          "Évi egymillió darabos tömeggyártásban, pontos rugós rögzítő nyelv és 6 bar nyomásállóság mellett a mérettűrés és homogenitás nem megfelelő, a darabár 100 Ft-os korlátja pedig fa esetén nem tartható"
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 3,
+    "Part": "Hőelem-védőcső",
+    "Expected": "kerámia",
+    "A": {
+      "material": "kerámia",
+      "reasoning": "Az 1300 °C-os folyamatos üzemi hőmérséklet és az oxidáló légkör a fémeket és a polimereket egyaránt kizárja, a kompozitok és a fa pedig nem bírnák ezt a hőt. A kerámia (pl. alumínium-oxid vagy szilícium-karbid) kiváló hőállósága, oxidációs ellenállása és az alacsony mechanikai terhelés mellett elegendő szilárdsága miatt a legjobb választás a hőelem-védőcsőhöz."
+    },
+    "B": {
+      "material": "kerámia",
+      "reasoning": "Az 1300 °C-os folyamatos oxidáló légkör kizárja a polimert, elasztomert, fát és a legtöbb kompozitot, a fémek közül pedig csak speciális ötvözetek bírnák, de a ceramikus anyagok (pl. alumínium-oxid) stabilan és hosszú távon is ellenállnak ennek a hőmérsékletnek, a csekély mechanikai terhelés pedig elviseli a kerámia ridegségét."
+    },
+    "C": {
+      "material": "kerámia",
+      "reasoning": "A kerámia (99,7%-os Al2O3) értékelése a legmagasabb, 9-es, mert stabil marad 1300 °C körüli oxidáló légkörben, a lassú hőmérsékletváltozás miatt a hősokk kockázata alacsony, és az alig fellépő mechanikai terhelés mellett a ridegség kevéssé számít. A fém (FeCrAl) csak 5-ös, mert 1300 °C-on kúszásra és szemcsenövekedésre hajlamos, míg a polimer, a kompozit, az elasztomer és a fa mind 1-es, mivel hőtűrésük messze elmarad a követelménytől."
+    },
+    "TimeA": "00:00:02.0095765",
+    "TimeB": "00:00:02.2569877",
+    "TimeC": "00:00:08.0241666",
+    "BranchWallClock": "00:00:05.6488636",
+    "BranchSequential": "00:00:22.1039298",
+    "Analyses": {
+      "fém": {
+        "suitability": 5,
+        "best_option": "FeCrAl-ötvözet (pl. Kanthal APM)",
+        "strengths": [
+          "Oxidáló légkörben védő alumínium-oxid réteget képez, ami ellenáll a korróziónak.",
+          "Üzemi hőmérséklete elérheti a kb. 1300 °C-ot, ami megfelel a követelménynek.",
+          "A mechanikai terhelés alacsony, így a kúszási és szilárdsági gyengeségek kevésbé számítanak."
+        ],
+        "weaknesses": [
+          "Nagy hőmérsékleten kúszásra hajlamos, ezért hosszú távon deformálódhat.",
+          "Szobahőmérsékleten rideg, ezért nehéz megmunkálni és szerelés közben könnyen törhet.",
+          "Nagy hőmérsékleten szemcsenövekedés miatt tovább ridegedhet, ami csökkenti a megbízhatóságot."
+        ]
+      },
+      "polimer": {
+        "suitability": 1,
+        "best_option": "PEEK (a műszaki polimerek között is csak korlátozottan jöhet szóba; 1300 °C-on azonban már ez sem használható)",
+        "strengths": [
+          "Elektromosan szigetelő, így a hőelem-védőcső elektromos szempontból nem okoz problémát",
+          "Fröccsöntéssel olcsón gyártható bonyolult alak is"
+        ],
+        "weaknesses": [
+          "A polimerek hőállósága legfeljebb kb. 250 °C, az 1300 °C messze meghaladja ezt, a anyag megolvadna vagy elbomlana",
+          "Oxidáló légkörben a szerves polimerek égnek vagy oxidálódnak",
+          "Kúszásra hajlamos, és szilárdsága túl kicsi a kemencei körülményekhez"
+        ]
+      },
+      "kerámia": {
+        "suitability": 9,
+        "best_option": "Nagy tisztaságú (kb. 99,7%) alumínium-oxid (Al2O3) védőcső",
+        "strengths": [
+          "Az alumínium-oxid tartósan stabil 1300 °C körüli oxidáló légkörben, és jól ellenáll a kemencegázoknak.",
+          "A lassú hőmérsékletváltozás miatt a hősokk kockázata alacsony, ami a kerámia legnagyobb hátrányát csökkenti.",
+          "Az alkalmazásban alig fellépő mechanikai terhelés mellett a ridegség nem jelent komoly problémát, a kiváló kémiai és hőstabilitás pedig előnyt ad."
+        ],
+        "weaknesses": [
+          "Rideg anyag, ezért szerelés és karbantartás közben ütésre vagy hajlításra érzékeny.",
+          "A csőforma és a pontos méretek csak szinterelés előtt alakíthatók ki, a utólagos megmunkálás nehéz és drága.",
+          "Magas tisztaságú változata drágább, és a tömör szerkezet miatt a hőtehetetlensége nagyobb, ami lassíthatja a hőelem válaszidejét."
+        ]
+      },
+      "kompozit": {
+        "suitability": 1,
+        "best_option": "Szénszál-erősítésű epoxi kompozit (a csoporton belül a legjobb, de még így is alkalmatlan 1300 °C-ra)",
+        "strengths": [
+          "Kiváló fajlagos szilárdság és merevség, de ez a kritérium ehhez az alkalmazáshoz nem releváns.",
+          "Jó kifáradási viselkedés, de az alkatrészt alig éri mechanikai terhelés."
+        ],
+        "weaknesses": [
+          "A mátrixgyanta 120–200 °C körül elbomlik, így az 1300 °C-os környezetben azonnal károsodna.",
+          "Oxidáló légkörben a szénszál is elég, az anyag tönkremegy."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 1,
+        "best_option": "Szilikon (VMQ) – legjobb hőállóságú elasztomer, de 1300 °C-on sem ez, sem más elasztomer nem használható; a csoporton belül a legmagasabb szervizhőmérséklet is kb. 200–300 °C (FFKM/perfluorelasztomer kb. 325 °C).",
+        "strengths": [
+          "Rugalmas, tömítő és szigetelő funkció szempontjából a csoport lenne a megfelelő, ha a hőmérséklet nem lenne túl magas.",
+          "Oxidáló légkörben a szilikon jól ellenáll az oxidációnak."
+        ],
+        "weaknesses": [
+          "1300 °C messze meghaladja bármely elasztomer hőtűrését, az anyag azonnal elbomlana, elszenesedne vagy megolvadna.",
+          "A feladat nem rugalmas alakváltozást vagy tömítést igényel, hanem magas hőmérsékletű, szerkezeti-védő funkciót, amire az elasztomer nem való."
+        ]
+      },
+      "fa": {
+        "suitability": 1,
+        "best_option": "Keményfa (pl. juhar vagy bükk) – a csoporton belül sem alkalmas, legjobb opció is csak szerény",
+        "strengths": [
+          "Megújuló, könnyen megmunkálható anyag.",
+          "Alacsony hőmérsékleten jó fajlagos szilárdságot ad szálirányban."
+        ],
+        "weaknesses": [
+          "1300 °C-on a fa elszenesedik és elég, így a védőcső azonnal tönkremegy.",
+          "Oxidáló légkörben a fa nem tartós, a hőelemet nem védi meg."
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 3,
+    "Part": "Motortartó betét",
+    "Expected": "elasztomer",
+    "A": {
+      "material": "elasztomer",
+      "reasoning": "A rezgéscsillapító betétnek nagy rugalmas alakváltozással kell elnyelnie a motor rezgéseit, amire az elasztomerek (pl. gumi, vulkanizált szintetikus gumi) a legalkalmasabbak, és alacsony merevségük miatt jól szigetelnek. Olajálló, -30 és 100 °C közötti hőmérsékleten is használható típus (pl. NBR vagy FKM) választásával a tízéves élettartam és az olajpára elleni ellenállás is biztosítható."
+    },
+    "B": {
+      "material": "elasztomer",
+      "reasoning": "A rezgéscsillapító betétnek nagy rugalmas alakváltozással kell elnyelnie a motor rezgéseit, ami az elasztomer fő előnye, és fémbetéttel összevulkanizálva jól rögzíthető a motortartóba. Olajálló típus (pl. NBR vagy FKM) választásával kiállja az olajpárát, a -30 és 100 °C közötti üzemi hőmérséklet és a 10 éves élettartam is elérhető, így a többi anyagcsoport (fém, polimer, kerámia, kompozit, fa) nem ad jobb megoldást."
+    },
+    "C": {
+      "material": "elasztomer",
+      "reasoning": "Az elasztomer csoport kapta a legmagasabb alkalmassági értéket (8), mivel nagy rugalmas alakváltozással és jó csillapítással szigeteli el a motort, és olajálló típusai (HNBR, FKM) elviselik az olajpárát és a -30 és 100 °C közötti hőmérsékletet. A 10 éves élettartam a megfelelő típusválasztással és méretezéssel elérhető, míg a többi csoport (polimer 6, fém, kerámia, kompozit 2, fa 1) alapvető hiányosságai miatt kevésbé alkalmas."
+    },
+    "TimeA": "00:00:02.3259410",
+    "TimeB": "00:00:02.3649024",
+    "TimeC": "00:00:07.9998344",
+    "BranchWallClock": "00:00:05.6968301",
+    "BranchSequential": "00:00:25.5606707",
+    "Analyses": {
+      "fém": {
+        "suitability": 2,
+        "best_option": "Ausztenites rozsdamentes acél (pl. AISI 304)",
+        "strengths": [
+          "Ausztenites rozsdamentes acél kiváló korrózióállóságot ad olajpárás környezetben, és a -30 és 100 °C közötti üzemi tartományban megőrzi szilárdságát.",
+          "Nagy szilárdsága és kifáradási ellenállása hosszú távon, 10 éven át teherbíró szerkezetet biztosíthat."
+        ],
+        "weaknesses": [
+          "A fémek belső csillapítása általában alacsony, így rezgéselnyelésre alapvetően nem alkalmasak, az elszigetelést csak gumi vagy elasztomer tudja jól ellátni.",
+          "Merev fémrész a rezgést a karosszériára továbbítaná, ami ellentmond az elszigetelés céljának.",
+          "Nagy sűrűsége (kb. 7,9 g/cm³) tömeghátrányt jelent, és drágább is a polimer alternatíváknál."
+        ]
+      },
+      "polimer": {
+        "suitability": 6,
+        "best_option": "HNBR (hidrogénezett nitril-kaucsuk) elasztomer",
+        "strengths": [
+          "Elasztomerként nagy csillapítási képességgel nyeli el a rezgéseket és szigeteli el a karosszériát.",
+          "A HNBR jól ellenáll az olajnak és a -30 és 100 °C közötti hőmérsékletnek, így a feladathoz illeszkedik.",
+          "Nagy sorozatban fröccsöntéssel olcsón gyárthatók a bonyolult betétalakok."
+        ],
+        "weaknesses": [
+          "Tartós terhelés alatt kúszik és öregszik, ami a 10 éves élettartam szempontjából kockázat.",
+          "A műszaki termoplasztok (PA, POM) rugalmasságuk és csillapításuk miatt ehhez kevésbé alkalmasak, az olajnak kitett PA duzzad és degradálódik.",
+          "Merevsége és szilárdsága kisebb a fémekénél, ezért nagy terhelésnél méretezési nehézségek adódhatnak."
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "Cirkónium-oxid (ZrO2, különösen Y2O3-mal stabilizált) — legkevésbé rideg kerámia, de így is alkalmatlan",
+        "strengths": [
+          "Kiváló kopásállóság és vegyi ellenállás az olajpárával szemben.",
+          "Jó hőállóság, a -30 és 100 °C közötti tartomány messze a határain belül van."
+        ],
+        "weaknesses": [
+          "Rideg: a rezgéselnyelő funkcióhoz szükséges alakváltozás és energiaelnyelés gyakorlatilag hiányzik, ütés és húzás hatására hirtelen törik.",
+          "Nehezen és drágán gyártható, összetett alakú, precíziós betéthez a költség és a megmunkálhatóság is kedvezőtlen."
+        ]
+      },
+      "kompozit": {
+        "suitability": 2,
+        "best_option": "Szénszál-erősítésű epoxigyanta (CFRP) – a csoporton belül a legjobb választás, de így is rossz megoldás erre a feladatra",
+        "strengths": [
+          "Kiváló fajlagos szilárdság és merevség a kis tömeghez.",
+          "Irányfüggő tulajdonságok a szálirány terheléshez igazítható."
+        ],
+        "weaknesses": [
+          "A csillapítási feladathoz merev, rugalmas elnyelés helyett; a szénszál alapvetően nem gumirugalmas.",
+          "Ütésre érzékeny, a delamináció belülről nehezen ellenőrizhető, így 10 éves élettartam nem garantálható.",
+          "Az olajpára és a -30 és 100 °C közötti ciklikus hőterhelés degradálhatja a mátrixgyantát, és drága, munkaigényes gyártás nem indokolt tömegsorozatban."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 8,
+        "best_option": "FKM (fluorelasztomer) vagy HNBR; olajálló, hőtűrő, de költségesebb; alternatívaként olajálló NBR",
+        "strengths": [
+          "Nagy rugalmas alakváltozás és jó rezgéscsillapítás, fémbetéttel összevulkanizálható a motortartó betétként",
+          "Olajálló típusokkal (NBR, FKM, HNBR) az olajpára hosszú távon tolerálható, a -30 és 100 °C közötti tartomány jól lefedhető"
+        ],
+        "weaknesses": [
+          "Öregszik (hő, ózon, olaj), így 10 éves élettartam csak megfelelő típusválasztással és méretezéssel érhető el",
+          "Hőmérséklet-függő merevség és csillapítás, a standard NBR 100 °C közelében már korlátos élettartamú lehet"
+        ]
+      },
+      "fa": {
+        "suitability": 1,
+        "best_option": "Keményfa (pl. juhar vagy bükk) – a csoporton belül sem alkalmas, legjobb esetben is csak tömörfa-alapú, gyantázott vagy tömörített fa jöhetne szóba",
+        "strengths": [
+          "Megújuló, könnyű anyag, jó fajlagos szilárdság szálirányban.",
+          "Csillapítóképessége természetesen viszonylag jó a rezgések elnyelésére."
+        ],
+        "weaknesses": [
+          "Nem hőálló: -30 és 100 °C közötti üzemi tartományban repedés, vetemedés és méretváltozás várható.",
+          "Olajpára és nedvesség hatására dagad, rothadhat, így 10 éves élettartam nem biztosítható."
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 3,
+    "Part": "Versenyváz",
+    "Expected": "kompozit",
+    "A": {
+      "material": "kompozit",
+      "reasoning": "Egy 1 kg alatti tömegű, nagy merevségű és kifáradásálló versenykerékpár-váz legjobb anyaga a szénszálas kompozit, amely kiemelkedő fajlagos szilárdságot és merevséget biztosít kis tömegben. Mivel az ár másodlagos és a sorozat kicsi, a kompozit költsége és gyártási bonyolultsága is elfogadható."
+    },
+    "B": {
+      "material": "kompozit",
+      "reasoning": "Az 1 kg alatti tömeg, a nagy merevség és a kifáradásállóság együtt a szénszál-erősítésű kompozitot (kb. 1,6 g/cm³) teszi a legjobb választássá, mert kiemelkedő fajlagos szilárdságot és szálirányba tervezhető tulajdonságokat ad, ami a fémeknél és polimereknél nehezebben érhető el. A kis sorozat és a másodlagos szerep az árat és a munkaigényes gyártást elfogadhatóvá teszi, míg a fém, polimer, kerámia, elasztomer és fa a tömeg, a merevség vagy a teherbírás miatt kiesik."
+    },
+    "C": {
+      "material": "kompozit",
+      "reasoning": "A kompozit anyagcsoport kapta a legmagasabb értékelést (9), mert a szénszálas kompozit fajlagos merevsége és kifáradásállósága megfelel az 1 kg alatti tömeg- és merevségi célnak, a kis sorozat és a magasabb ár pedig elfogadható. A többi csoport (fém 4, polimer 3, kerámia 2, fa 2, elasztomer 1) egyaránt nem teljesíti kellő mértékben a tömeg- vagy merevségi követelményt."
+    },
+    "TimeA": "00:00:01.9549406",
+    "TimeB": "00:00:02.4929613",
+    "TimeC": "00:00:08.8502440",
+    "BranchWallClock": "00:00:06.7028206",
+    "BranchSequential": "00:00:27.5470701",
+    "Analyses": {
+      "fém": {
+        "suitability": 4,
+        "best_option": "Ti-6Al-4V titánötvözet (csőváz, szerkezeti csőként)",
+        "strengths": [
+          "Kiváló szilárdság/tömeg arány és jó kifáradásállóság, így dinamikus terhelésre alkalmas.",
+          "Korrózióálló, nedves közegben sem igényel külön védelmet."
+        ],
+        "weaknesses": [
+          "A fémek többsége nehezebb, így az 1 kg alatti tömeg nehezen érhető el; a kompozit ebben jobb.",
+          "A sűrűsége (~4,4 g/cm³) magasabb az alumíniumnál, és a merevsége is alacsonyabb az acélénál."
+        ]
+      },
+      "polimer": {
+        "suitability": 3,
+        "best_option": "Szénszálerősítésű epoxi (CFRP) kompozit, a tiszta polimerek közül egyik sem elég merev és szilárd a vázhoz",
+        "strengths": [
+          "A szénszálas epoxi sűrűsége kicsi, így az 1 kg alatti vázsúly elvileg elérhető.",
+          "Megfelelően rétegezett szénszálas szerkezet jó kifáradásállóságot és nagy fajlagos merevséget adhat."
+        ],
+        "weaknesses": [
+          "A fröccsöntött, erősítetlen műszaki műanyagok merevsége és szilárdsága messze elmarad a versenyvázhoz szükségestől.",
+          "Tartós terhelés alatt kúsznak, ami a váz geometriáját és merevségét idővel rontja.",
+          "A fröccsöntés olcsó nagy sorozatra való, de a kis sorozatú, csőszerű, nagy igénybevételű váz gyártására nem alkalmas."
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "szilícium-nitrid (Si3N4)",
+        "strengths": [
+          "Alacsony sűrűsége (~3,2 g/cm³) és magas merevsége (~300 GPa) a kerámiák között kedvező tömeg-merevség arányt ad.",
+          "Kopásállósága és felületi kifáradásállósága jó, a szilícium-nitrid a legszívósabb és legszilárdabb kerámiák közé tartozik."
+        ],
+        "weaknesses": [
+          "Rideg, ütésre és húzó-hajlító terhelésre hirtelen törik, ami útszéli ütésekkel és rázkódással egy versenyvázban elfogadhatatlan kockázat.",
+          "Repedésérzékenysége miatt a kifáradási élettartam szórása nagy, így a megbízhatóság nem igazolható kis sorozatban.",
+          "Csőszerű, vékonyfalú vázgeometria nehezen és drágán állítható elő szinterelés után megmunkálással, a végleges alakot szinterelés előtt kellene kialakítani."
+        ]
+      },
+      "kompozit": {
+        "suitability": 9,
+        "best_option": "Szénszál-erősítésű epoxigyanta (CFRP), egyirányú vagy szövet előimpregnált prepreg, autoklávos keményítéssel",
+        "strengths": [
+          "A szénszálas kompozit fajlagos merevsége és szilárdsága messze meghaladja a fémekét, így 1 kg alatti váz érhető el.",
+          "A szálirány célzott tervezésével a merevség a nyomaték- és terheléspályákra optimalizálható, a kifáradási viselkedés pedig kiváló."
+        ],
+        "weaknesses": [
+          "Ütésre érzékeny: a delamináció és a belső sérülés nehezen látható és nehezen javítható, ami biztonsági kockázat.",
+          "Drága anyag és munkaigényes autokláv-gyártás, ami csak kis sorozatban gazdaságos."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 1,
+        "best_option": "Nincs alkalmas elasztomer típus; legközelebbi jelölt a szilikon vagy FKM, de szerkezeti vázhoz egyik sem használható.",
+        "strengths": [
+          "Nagy rugalmas alakváltozást és rezgéscsillapítást biztosít, ami kerékpárnál a kényelmes ülés és kézi csillapítás szempontjából hasznos lehet."
+        ],
+        "weaknesses": [
+          "Nem teherhordó anyag, így a váz merevségi és szilárdsági követelményeit nem tudja teljesíteni.",
+          "Az 1 kg alatti tömegcélhoz és a nagy kifáradásállósághoz képest a gumiszerű anyagok nem megfelelőek, és öregedéssel élettartamuk korlátos."
+        ]
+      },
+      "fa": {
+        "suitability": 2,
+        "best_option": "Rétegelt, szálirányban laminált kőris (ragasztott keményfa-lamellák)",
+        "strengths": [
+          "Szálirányban jó fajlagos szilárdság és merevség, a kőris lökésállósága kedvező.",
+          "Jó rezgéscsillapítás, ami komfortos országúti vázat eredményezhet."
+        ],
+        "weaknesses": [
+          "Nedvességre érzékeny, dagadás, vetemedés és rothadás miatt a kifáradásállóság és méretstabilitás megbízhatatlan.",
+          "Az 1 kg alatti tömeg fa vázzal gyakorlatilag nem érhető el, a ragasztott illesztések és a rétegelt szerkezet is súlyt ad."
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 3,
+    "Part": "Váltó fogaskereke",
+    "Expected": "fém",
+    "A": {
+      "material": "fém",
+      "reasoning": "A teherautó sebességváltó fogaskerekei nagy nyomatékot és ütésszerű terhelést viselnek, ezért szívós, nagy szilárdságú acél (jellemzően cementált vagy nitridált ötvözött acél) szükséges. A fém jól bírja a kopást, a 120 °C-os olajhőmérsékletet, és sorozatgyártásban (évi százezer darab) gazdaságosan, precíz kovácsolással és köszörüléssel előállítható."
+    },
+    "B": {
+      "material": "fém",
+      "reasoning": "A sebességváltó fogaskerék nagy nyomatékot, ütésszerű terhelést és kopást visel olajban, 120 °C-ig, ami a fémek nagy szilárdságát, szívósságát és felületi edzéssel elérhető kopásállóságát követeli meg. Polimer, kerámia, kompozit, elasztomer és fa egyaránt elbukik legalább egy kritériumon (szilárdság, ütésállóság, kifáradás vagy kopás), míg az acél nagy sorozatban is gazdaságosan gyártható forgácsolással vagy kovácsolással."
+    },
+    "C": {
+      "material": "fém",
+      "reasoning": "A fém csoport 9-es alkalmassági értékelést kapott, mert ötvözött, cementált vagy nitridált acél biztosítja a nagy nyomaték és ütésszerű terhelés elviselését, miközben a felületi edzés kopásálló fogfelületet ad. A többi csoport mind 2 vagy annál alacsonyabb pontszámot kapott, a műanyag, kerámia és kompozit a terhelés, az ütésállóság vagy a gazdaságosság miatt, az elasztomer és a fa pedig alapvetően alkalmatlan."
+    },
+    "TimeA": "00:00:02.1571912",
+    "TimeB": "00:00:02.2416538",
+    "TimeC": "00:00:05.7773068",
+    "BranchWallClock": "00:00:03.4687928",
+    "BranchSequential": "00:00:18.5099758",
+    "Analyses": {
+      "fém": {
+        "suitability": 9,
+        "best_option": "Ötvözött, cementált vagy nitridált acél (például 16MnCr5 vagy 18CrNiMo7-6), kovácsolva, majd felületi edzéssel",
+        "strengths": [
+          "Nagy szilárdság és szívósság biztosítja a nyomaték és az ütésszerű terhelés elviselését.",
+          "Felületi edzéssel kopásálló fogfelület érhető el, miközben a mag szívós marad.",
+          "Nagy sorozatban kovácsolással és forgácsolással gazdaságosan gyártható."
+        ],
+        "weaknesses": [
+          "Sűrűsége magas (kb. 7,8 g/cm³), ami tömegkritikus helyen hátrány.",
+          "Szénacél esetén korrózióra hajlamos, ezért olajos környezetben is védelmet igényelhet."
+        ]
+      },
+      "polimer": {
+        "suitability": 2,
+        "best_option": "Műszaki műanyag, pl. üvegszálas PA66 vagy PEEK (a csoporton belül a legjobb, de még így is csak korlátozottan alkalmas)",
+        "strengths": [
+          "Nagy sorozatban fröccsöntéssel olcsón és pontosan gyártható a fogazat.",
+          "Csendes, kenőolajjal jól működő futás, a műszaki műanyagok kis súrlódása miatt."
+        ],
+        "weaknesses": [
+          "Nagy nyomaték és ütésszerű terhelés mellett a szilárdság és merevség messze elmarad a fémekétől, a fogak törhetnek.",
+          "Tartós terhelés alatt kúszik, ami a fogprofil és a játék változásához vezet, és 120 °C-os olajban a PA nedvességfelvétele és lágyulása is gond."
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "szilícium-nitrid (Si3N4)",
+        "strengths": [
+          "Kiváló kopásállóság és keménység a fogfelületen.",
+          "A szilícium-nitrid szívósabb a többi kerámiánál, ezért gördülő érintkezésnél jobban bírja a fáradást."
+        ],
+        "weaknesses": [
+          "Ridegsége miatt az ütésszerű nyomatékterhelés hirtelen töréshez vezethet.",
+          "Húzó- és hajlítófeszültségre érzékeny, a fogtő gyakran a kritikus pont.",
+          "A fogaskerék bonyolult geometriáját nehéz és drága szinterelés előtt vagy után pontosan kialakítani."
+        ]
+      },
+      "kompozit": {
+        "suitability": 2,
+        "best_option": "Szénszál-erősítésű epoxigyanta (CFRP, autoklávozott, egyirányú vagy kevert szövésű laminátum)",
+        "strengths": [
+          "Kiváló fajlagos szilárdság és merevség, így a tömegcsökkentés jelentős lehet.",
+          "A szálirány célzott tervezésével a fogtő és a fogfelület terhelése irányítható."
+        ],
+        "weaknesses": [
+          "Ütésszerű terhelésre érzékeny, a delamináció és a rétegelválás a fogfelület kopásánál és a fogtőnél is veszélyes, rejtett hibát okozhat.",
+          "Évi százezres sorozatban a drága, munkaigényes gyártás gazdaságtalan, a 120 °C-os olajhőmérséklet pedig a gyanta hőállóságának határán van, a fogfelület kopása pedig gyorsan tönkreteszi a profilt."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 1,
+        "best_option": "Nincs alkalmas elasztomer típus; legjobb választás a csoporton belül a nagy szilárdságú, olajálló HNBR vagy NBR lenne, de ezek is csak tömítésre, nem fogaskerékre valók.",
+        "strengths": [
+          "Olajálló típusok (NBR, FKM) ellenállnak a sebességváltó kenőolajának.",
+          "Olcsón gyárthatók, és fémbetéttel összevulkanizálhatók csillapító elemekhez."
+        ],
+        "weaknesses": [
+          "Nagy nyomaték és ütésszerű terhelés mellett deformálódik, nincs elég merevsége és kopásállósága fogaskerékhez.",
+          "Élettartama korlátos, öregedés és kopás miatt nem bírja a százezres sorozat terhelését."
+        ]
+      },
+      "fa": {
+        "suitability": 1,
+        "best_option": "Keményfa (pl. juhar vagy bükk), de csak mint nem alkalmas alternatíva; sebességváltó fogaskerékhez nem ajánlott.",
+        "strengths": [
+          "Megújuló, könnyű alapanyag, kis- és közepes sorozatban gazdaságos megmunkálás.",
+          "Szálirányban jó fajlagos szilárdság, esetleg ideiglenes prototípushoz elfogadható."
+        ],
+        "weaknesses": [
+          "120 °C-on és olajban nedvesség- és hőhatásra dagad, vetemedik, degradálódik, nem stabil.",
+          "Ütésszerű nagy nyomaték és kopás mellett fogfelületei gyorsan tönkremennek, mérettűrése nem tartható tömeggyártásban."
+        ]
+      }
+    }
+  },
+  {
+    "Repetition": 3,
+    "Part": "Vágódeszka",
+    "Expected": null,
+    "A": {
+      "material": "fa",
+      "reasoning": "A fa vágódeszka kíméli a kések élét, mert puhább a keménynél, és természetes szerkezete tartós használatot tesz lehetővé. Esztétikus megjelenése jól illik a konyhapulthoz, bár tisztításra és karbantartásra (olajozás, szárítás) figyelni kell."
+    },
+    "B": {
+      "material": "fa",
+      "reasoning": "A vágódeszkánál a késkímélés, az esztétikus megjelenés és a meleg tapintás a legfontosabb, amit a fa (különösen juhar vagy bükk) nyújt, és a fa kíméli a kések élét, szemben a fémmel, kerámiával és a rideg kompozittal. A nedvességre való érzékenységet felületkezeléssel (olaj, viasz) lehet kezelni, így a fa a legjobb kompromisszum a tartósság, tisztíthatóság és megjelenés között."
+    },
+    "C": {
+      "material": "fa",
+      "reasoning": "A fa kapta a legmagasabb alkalmassági pontszámot (8), mert kíméli a kések élét, meleg tapintású és esztétikus, a hátrányai (nedvességérzékenység, olajozás szükséges) kezelhetők. A polimer (7) a második legjobb, de fa nélkül a fém, kerámia, kompozit és elasztomer mind gyengébb, a kések élének védelme és a hosszú távú tartósság szempontjából egyaránt hátrányosak."
+    },
+    "TimeA": "00:00:01.8784329",
+    "TimeB": "00:00:02.3523803",
+    "TimeC": "00:00:06.3123832",
+    "BranchWallClock": "00:00:03.9499495",
+    "BranchSequential": "00:00:19.4030541",
+    "Analyses": {
+      "fém": {
+        "suitability": 2,
+        "best_option": "Rozsdamentes acél (pl. AISI 304)",
+        "strengths": [
+          "Korrózióálló és higiénikus, könnyen tisztítható, nedves közegben is tartós.",
+          "Modern, fényes megjelenése jól illik a konyhapulthoz."
+        ],
+        "weaknesses": [
+          "A kemény fémfelület tompítja és kikezdi a kések élét, ami a fő követelménnyel ellentétes.",
+          "Nagy sűrűsége miatt nehéz, és hővezetése miatt hideg, kellemetlen érzetet kelt munka közben."
+        ]
+      },
+      "polimer": {
+        "suitability": 7,
+        "best_option": "Polietilén nagy sűrűségű (HDPE) vagy polipropilén (PP), élelmiszer-érintkezésre alkalmas típus",
+        "strengths": [
+          "Élelmiszer-érintkezésre alkalmas típusok (PE, PP) elérhetők, vízállók és könnyen tisztíthatók.",
+          "Viszonylag puha felületük kíméli a kések élét a fémekhez vagy kerámiához képest.",
+          "Olcsón, fröccsöntéssel nagy sorozatban gyárthatók, színesen és formatervezve is jól mutatnak."
+        ],
+        "weaknesses": [
+          "Hőállóságuk korlátozott, forró edényt nem szabad rájuk tenni, és mosogatógépben deformálódhatnak.",
+          "Tartós terhelés alatt kúsznak és kopnak, a vágások nyomán érdes, bakteriumokat megtartó barázdák keletkezhetnek.",
+          "Merevségük és szilárdságuk kisebb, így vastagabb kivitel szükséges a stabilitáshoz."
+        ]
+      },
+      "kerámia": {
+        "suitability": 2,
+        "best_option": "Alumínium-oxid (Al2O3) kerámia",
+        "strengths": [
+          "Nagyon kemény, kopásálló felület, de a kések éle ettől gyorsabban tompulhat",
+          "Vegyileg stabil és nem szívja magába a szennyeződést, könnyen tisztítható"
+        ],
+        "weaknesses": [
+          "Rideg: leejtéskor vagy ütéskor könnyen megreped vagy eltörik",
+          "Keménysége miatt kíméli kevésbé a kések élét, mint a fa vagy műanyag deszka",
+          "Nehezen és drágán megmunkálható, a formázás szinterelés előtt történik, ami otthoni termékként indokolatlanul költséges"
+        ]
+      },
+      "kompozit": {
+        "suitability": 2,
+        "best_option": "Szénszál-erősítésű epoxi kompozit (CFRP) – a csoporton belül is ez lenne a legjobb, de még így is rossz választás erre a célra.",
+        "strengths": [
+          "Kiváló fajlagos szilárdság és merevség, ami a vágódeszka szempontjából nem releváns előny.",
+          "Jó kifáradási viselkedés, de a deszka mechanikai terhelése minimális."
+        ],
+        "weaknesses": [
+          "Ütésre érzékeny, a delamináció és a rétegelválás a kés-ütések hatására rejtetten károsodhat, és nehezen javítható.",
+          "Szénszál-erősítésű anyag kés alatt rideg, éles szálvégei és törmelékei élkárosító és egészségügyi kockázatot jelenthetnek, ráadásul a szálak a kés élét koptatják."
+        ]
+      },
+      "elasztomer": {
+        "suitability": 2,
+        "best_option": "Szilikon (VMQ) vagy – élelmiszerbiztos, hőálló változatként – a kevésbé elterjedt, de tisztításbarát termoplasztikus elasztomer; a csoport nem igazán való vágódeszkához.",
+        "strengths": [
+          "Rugalmas, ütéselnyelő felület, amely minimálisan károsítja a kések élét.",
+          "Élelmiszerbiztos típusokkal (pl. szilikon) mosogatógépben és forró vízben is tisztítható."
+        ],
+        "weaknesses": [
+          "Nem szerkezeti anyag: terhelés alatt deformálódik, így stabil vágófelületet nem ad.",
+          "Könnyen szennyeződik, karcolódik és öregedéssel, hő- és zsíros behatásra idővel romlik, ami rontja a tartósságot és a megjelenést."
+        ]
+      },
+      "fa": {
+        "suitability": 8,
+        "best_option": "Juhar (keményfa, pl. kemény juhar, Acer saccharum) élelmiszer-biztos, sűrű, zárt szerkezetű keményfa, amely kíméli a kések élét és jól tisztítható.",
+        "strengths": [
+          "Egyes keményfák, például a juhar és a bükk, élelmiszer-érintkezésre alkalmasak és kímélik a kések élét.",
+          "Meleg tapintású, esztétikus megjelenésű, jól illeszkedik a konyhai környezetbe.",
+          "Megújuló alapanyag, kis sorozatban gazdaságosan készíthető."
+        ],
+        "weaknesses": [
+          "Nedvességre érzékeny: dagadhat, vetemedhet, ezért rendszeres olajozás és felületkezelés szükséges.",
+          "Mosogatógépben nem tisztítható, és hosszan vízben állva rothadhat.",
+          "Mérettűrése és homogenitása korlátos, ezért minőségellenőrzés és válogatás kell."
+        ]
+      }
+    }
+  }
+]
