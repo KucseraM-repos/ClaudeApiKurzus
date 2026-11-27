@@ -157,9 +157,9 @@ A 9. fejezettől (61. lecke) a workflow-minták a `Workflows/` mappába kerülne
 | 65 | Agents and tools | ✅ | [65](lessons/65-agents-and-tools.md) |
 | 66 | Environment inspection | ✅ | [66](lessons/66-environment-inspection.md) |
 | 67 | Workflows vs agents | ✅ | [67](lessons/67-workflows-vs-agents.md) |
-| – | Kvíz: Quiz on Agents and Workflows | ✅ 87% (20/23, 2026-11-27) | |
+| – | Kvíz: Quiz on Agents and Workflows | ✅ kb. 75% (2026-11-27; emlékezetből, a pontos érték nincs feljegyezve) | |
 
 ### Záróvizsga
 | # | Lecke | Állapot | Jegyzet |
 |---|---|---|---|
-| – | Final Assessment | ⏳ | |
+| – | Final Assessment | ✅ 87% (20/23, 2026-11-27) | |
