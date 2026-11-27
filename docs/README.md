@@ -36,6 +36,8 @@ Az 5. fejezettől (33. lecke) a RAG építőkockái a `Rag/` mappában vannak. A
 
 A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`images/`), a 46. lecke adatai (`streaming.csv`) és a 41. lecke PDF-je (`earth.pdf`, a forrásmegjelöléssel és a `pdftotext`-tel kinyert `earth.txt` szöveggel). A 45. leckétől a `ClaudeChat` kérésre gyorsítótáraz (`cache: true`: töréspont az utolsó eszközön és a rendszerprompton; `cacheMessages: true`: a legutolsó üzeneten is), és külön számolja a gyorsítótárba írt és onnan olvasott tokeneket.
 
+A 9. fejezettől (61. lecke) a workflow-minták a `Workflows/` mappába kerülnek. Az első az evaluator-optimizer ciklus (`EvaluatorOptimizer.cs`): producer- és bírálófüggvényt kap, és nem függ a Claude-tól. A 61. lecke a 3. fejezet étrendes adathalmazán próbálja ki.
+
 ## Környezet és ismert eltérések
 
 - **Smart App Control:** a gépemen bekapcsolt Windows Smart App Control időnként letiltja a saját fordítású DLL-t (`FileLoadException`, 0x800711C7). A döntése fordításonként (hash-enként) gyakorlatilag kiszámíthatatlan. A csproj-ban lévő `PathMap` sem véd ellene. Ha előjön: apró forrásmódosítás, majd újrafordítás (a sima Rebuild ugyanazt a hash-t adja). Tartós megoldás a SAC kikapcsolása. Részletek: [03](lessons/03-making-a-request.md), [08](lessons/08-structured-data.md). A 25. leckénél már az alkalmazás exe-jét és a NuGet-csomag aláíratlan `Anthropic.dll`-jét is letiltotta, ezen az újrafordítás sem segített. **2026-11-23 óta a SAC ki van kapcsolva** ([25](lessons/25-sending-tool-results.md)).
@@ -148,8 +150,8 @@ A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`i
 ### 9. Agents and workflows
 | # | Lecke | Állapot | Jegyzet |
 |---|---|---|---|
-| 61 | Agents and workflows | ⏳ | |
-| 62 | Parallelization workflows | | |
+| 61 | Agents and workflows | ✅ | [61](lessons/61-agents-and-workflows.md) |
+| 62 | Parallelization workflows | ⏳ | |
 | 63 | Chaining workflows | | |
 | 64 | Routing workflows | | |
 | 65 | Agents and tools | | |

@@ -1,0 +1,406 @@
+{
+  "Output": {
+    "meals": [
+      {
+        "name": "Reggeli",
+        "foods": [
+          "zabpehely 80 g",
+          "tej 3,5% 300 ml",
+          "banán 1 db (120 g)",
+          "mogyoróvaj 20 g"
+        ],
+        "kcal": 712,
+        "protein_g": 26
+      },
+      {
+        "name": "Tízórai",
+        "foods": [
+          "görög joghurt 2% 250 g",
+          "müzli 40 g",
+          "friss áfonya 50 g"
+        ],
+        "kcal": 340,
+        "protein_g": 29
+      },
+      {
+        "name": "Ebéd",
+        "foods": [
+          "tofu 150 g",
+          "barna rizs főzve 300 g",
+          "párolt brokkoli 150 g",
+          "extra szűz olívaolaj 10 ml"
+        ],
+        "kcal": 653,
+        "protein_g": 32
+      },
+      {
+        "name": "Uzsonna",
+        "foods": [
+          "túró 5% 200 g",
+          "méz 15 g"
+        ],
+        "kcal": 286,
+        "protein_g": 31
+      },
+      {
+        "name": "Edzés utáni snack",
+        "foods": [
+          "banán 1 nagy (150 g)",
+          "tejsavófehérje-por 30 g"
+        ],
+        "kcal": 250,
+        "protein_g": 26
+      },
+      {
+        "name": "Vacsora",
+        "foods": [
+          "tempeh 120 g",
+          "quinoa főzve 180 g",
+          "párolt spenót 100 g",
+          "sült édesburgonya 200 g",
+          "napraforgómag 30 g"
+        ],
+        "kcal": 824,
+        "protein_g": 43
+      },
+      {
+        "name": "Esti snack",
+        "foods": [
+          "görög joghurt 2% 150 g",
+          "dió 20 g"
+        ],
+        "kcal": 226,
+        "protein_g": 18
+      }
+    ],
+    "total_kcal": 3291,
+    "total_protein_g": 205
+  },
+  "Accepted": true,
+  "Attempts": [
+    {
+      "Round": 1,
+      "Output": {
+        "meals": [
+          {
+            "name": "Reggeli",
+            "foods": [
+              "zabpehely 80 g",
+              "tej 3,5% 300 ml",
+              "banán 1 db (120 g)",
+              "mogyoróvaj 20 g"
+            ],
+            "kcal": 715,
+            "protein_g": 27
+          },
+          {
+            "name": "Tízórai",
+            "foods": [
+              "görög joghurt 2% 250 g",
+              "müzli 40 g",
+              "friss áfonya 50 g"
+            ],
+            "kcal": 430,
+            "protein_g": 29
+          },
+          {
+            "name": "Ebéd",
+            "foods": [
+              "tofu 150 g",
+              "barna rizs főzve 200 g",
+              "párolt brokkoli 150 g",
+              "extra szűz olívaolaj 10 ml"
+            ],
+            "kcal": 577,
+            "protein_g": 35
+          },
+          {
+            "name": "Uzsonna",
+            "foods": [
+              "túró 5% 200 g",
+              "méz 15 g"
+            ],
+            "kcal": 286,
+            "protein_g": 32
+          },
+          {
+            "name": "Vacsora",
+            "foods": [
+              "tempeh 120 g",
+              "quinoa főzve 180 g",
+              "párolt spenót 100 g",
+              "sült édesburgonya 200 g",
+              "napraforgómag 15 g"
+            ],
+            "kcal": 728,
+            "protein_g": 41
+          },
+          {
+            "name": "Esti snack",
+            "foods": [
+              "görög joghurt 2% 150 g",
+              "dió 20 g"
+            ],
+            "kcal": 231,
+            "protein_g": 18
+          }
+        ],
+        "total_kcal": 2967,
+        "total_protein_g": 182
+      },
+      "Verdict": {
+        "Accepted": false,
+        "Issues": [
+          "[bíráló] A Tízórai étkezés kalóriaértéke (430 kcal) túlzónak tűnik: 250 g 2%-os görög joghurt (kb. 150-190 kcal), 40 g müsli (kb. 150-160 kcal) és 50 g áfonya (kb. 30 kcal) együtt kb. 350-380 kcal, tehát az eltérés meghaladja a 15%-ot; javítandó a 430 kcal újraszámolásával vagy a müsli mennyiségének/energiatartalmának pontosításával. Az Uzsonna fehérjeértéke (32 g) is magas: 200 g 5%-os túró kb. 26-28 g fehérjét ad, így a 32 g kb. 15-20%-kal túlbecsült, 28 g körüli érték lenne reálisabb."
+        ]
+      }
+    },
+    {
+      "Round": 2,
+      "Output": {
+        "meals": [
+          {
+            "name": "Reggeli",
+            "foods": [
+              "zabpehely 80 g",
+              "tej 3,5% 300 ml",
+              "banán 1 db (120 g)",
+              "mogyoróvaj 20 g"
+            ],
+            "kcal": 715,
+            "protein_g": 27
+          },
+          {
+            "name": "Tízórai",
+            "foods": [
+              "görög joghurt 2% 250 g",
+              "müzli 40 g",
+              "friss áfonya 50 g"
+            ],
+            "kcal": 330,
+            "protein_g": 29
+          },
+          {
+            "name": "Ebéd",
+            "foods": [
+              "tofu 150 g",
+              "barna rizs főzve 200 g",
+              "párolt brokkoli 150 g",
+              "extra szűz olívaolaj 10 ml"
+            ],
+            "kcal": 577,
+            "protein_g": 35
+          },
+          {
+            "name": "Uzsonna",
+            "foods": [
+              "túró 5% 200 g",
+              "méz 15 g"
+            ],
+            "kcal": 285,
+            "protein_g": 27
+          },
+          {
+            "name": "Vacsora",
+            "foods": [
+              "tempeh 120 g",
+              "quinoa főzve 180 g",
+              "párolt spenót 100 g",
+              "sült édesburgonya 200 g",
+              "napraforgómag 15 g"
+            ],
+            "kcal": 728,
+            "protein_g": 41
+          },
+          {
+            "name": "Esti snack",
+            "foods": [
+              "görög joghurt 2% 150 g",
+              "dió 20 g"
+            ],
+            "kcal": 231,
+            "protein_g": 18
+          }
+        ],
+        "total_kcal": 2866,
+        "total_protein_g": 177
+      },
+      "Verdict": {
+        "Accepted": false,
+        "Issues": [
+          "[bíráló] A fehérjebevitel (177 g, kb. 2,4 g/kg) megfelelő, de az energiamennyiség (2866 kcal) gyakorlatilag fenntartó szintű. A 182 cm-es, 74 kg-os maratonra készülő férfi becsült fenntartó energiaigénye edzéssel együtt kb. 2900-3000 kcal, így izomépítéshez nincs pozitív energiaegyensúly. Javítás: napi kb. 3100-3300 kcal-ra kell emelni. Például az ebédhez 100 g száraz súlyú barna rizs (főzve kb. 300 g) plusz 1 evőkanál olívaolaj, a vacsorához 30 g napraforgómag, és edzés utáni 1 nagy banán vagy 30 g müzli a szénhidrátpótláshoz. Az edzés előtti/utáni szénhidrát-időzítés hiánya is hiba a futó célnál."
+        ]
+      }
+    },
+    {
+      "Round": 3,
+      "Output": {
+        "meals": [
+          {
+            "name": "Reggeli",
+            "foods": [
+              "zabpehely 80 g",
+              "tej 3,5% 300 ml",
+              "banán 1 db (120 g)",
+              "mogyoróvaj 20 g"
+            ],
+            "kcal": 712,
+            "protein_g": 26
+          },
+          {
+            "name": "Tízórai",
+            "foods": [
+              "görög joghurt 2% 250 g",
+              "müzli 40 g",
+              "friss áfonya 50 g"
+            ],
+            "kcal": 340,
+            "protein_g": 29
+          },
+          {
+            "name": "Ebéd",
+            "foods": [
+              "tofu 150 g",
+              "barna rizs főzve 300 g",
+              "párolt brokkoli 150 g",
+              "extra szűz olívaolaj 10 ml"
+            ],
+            "kcal": 653,
+            "protein_g": 32
+          },
+          {
+            "name": "Uzsonna",
+            "foods": [
+              "túró 5% 200 g",
+              "méz 15 g"
+            ],
+            "kcal": 286,
+            "protein_g": 26
+          },
+          {
+            "name": "Edzés utáni snack",
+            "foods": [
+              "banán 1 nagy (150 g)",
+              "tejsavófehérje-por 30 g"
+            ],
+            "kcal": 250,
+            "protein_g": 26
+          },
+          {
+            "name": "Vacsora",
+            "foods": [
+              "tempeh 120 g",
+              "quinoa főzve 180 g",
+              "párolt spenót 100 g",
+              "sült édesburgonya 200 g",
+              "napraforgómag 30 g"
+            ],
+            "kcal": 824,
+            "protein_g": 43
+          },
+          {
+            "name": "Esti snack",
+            "foods": [
+              "görög joghurt 2% 150 g",
+              "dió 20 g"
+            ],
+            "kcal": 226,
+            "protein_g": 18
+          }
+        ],
+        "total_kcal": 3291,
+        "total_protein_g": 200
+      },
+      "Verdict": {
+        "Accepted": false,
+        "Issues": [
+          "[bíráló] Az Uzsonna fehérjetartalma (26 g) túl alacsony: 200 g 5%-os túró szokásos értéke kb. 30-33 g fehérje, vagyis kb. 20%-os az eltérés. A kalória (286 kcal) reális. Javítás: az uzsonna fehérjeértékét kb. 31-33 g-ra kell módosítani, és a napi összesített fehérjét (200 g) ennek megfelelően újra kell számolni (kb. 205-207 g)."
+        ]
+      }
+    },
+    {
+      "Round": 4,
+      "Output": {
+        "meals": [
+          {
+            "name": "Reggeli",
+            "foods": [
+              "zabpehely 80 g",
+              "tej 3,5% 300 ml",
+              "banán 1 db (120 g)",
+              "mogyoróvaj 20 g"
+            ],
+            "kcal": 712,
+            "protein_g": 26
+          },
+          {
+            "name": "Tízórai",
+            "foods": [
+              "görög joghurt 2% 250 g",
+              "müzli 40 g",
+              "friss áfonya 50 g"
+            ],
+            "kcal": 340,
+            "protein_g": 29
+          },
+          {
+            "name": "Ebéd",
+            "foods": [
+              "tofu 150 g",
+              "barna rizs főzve 300 g",
+              "párolt brokkoli 150 g",
+              "extra szűz olívaolaj 10 ml"
+            ],
+            "kcal": 653,
+            "protein_g": 32
+          },
+          {
+            "name": "Uzsonna",
+            "foods": [
+              "túró 5% 200 g",
+              "méz 15 g"
+            ],
+            "kcal": 286,
+            "protein_g": 31
+          },
+          {
+            "name": "Edzés utáni snack",
+            "foods": [
+              "banán 1 nagy (150 g)",
+              "tejsavófehérje-por 30 g"
+            ],
+            "kcal": 250,
+            "protein_g": 26
+          },
+          {
+            "name": "Vacsora",
+            "foods": [
+              "tempeh 120 g",
+              "quinoa főzve 180 g",
+              "párolt spenót 100 g",
+              "sült édesburgonya 200 g",
+              "napraforgómag 30 g"
+            ],
+            "kcal": 824,
+            "protein_g": 43
+          },
+          {
+            "name": "Esti snack",
+            "foods": [
+              "görög joghurt 2% 150 g",
+              "dió 20 g"
+            ],
+            "kcal": 226,
+            "protein_g": 18
+          }
+        ],
+        "total_kcal": 3291,
+        "total_protein_g": 205
+      },
+      "Verdict": {
+        "Accepted": true,
+        "Issues": []
+      }
+    }
+  ]
+}
