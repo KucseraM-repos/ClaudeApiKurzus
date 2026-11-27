@@ -1,231 +1,256 @@
-﻿using System.Diagnostics;
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Anthropic;
 using Anthropic.Models.Messages;
 using ClaudeApiKurzus.Claude;
+using ClaudeApiKurzus.Workflows;
 
-// 63. lecke: Chaining workflows – a „hosszú prompt probléma” és a kétlépéses lánc.
-// Egy magyar szakcikk sok, kóddal ellenőrizhető megkötéssel. Témánként három eredmény:
-//   1.  egyetlen hosszú prompt (a lánc első lépése, a lecke szerint „elfogadjuk, hogy nem tökéletes”);
-//   2B. második lépés: a lecke mintájára általános javítási lépéssor, az összes megkötéssel;
-//   2C. második lépés kódos feldolgozással a lépések között: csak a kód által talált hibák, konkrétan megnevezve
-//       (ha nincs hiba, a lépés elmarad).
+// 64. lecke: Routing workflows – a lecke videóforgatókönyv-példája C#-ban.
+// Témánként:
+//   1. router: a téma műfajba sorolása strukturált kimenettel (enum), háromszor a konzisztencia miatt;
+//      az első besorolás után a Router a műfaj specializált ágát futtatja (saját prompt műfajonként);
+//   2. a lecke sima szöveges besorolása is („Claude azt válaszolja: Educational”): pontosan kategórianevet ad-e vissza;
+//   3. összevetés: általános prompt (műfaj nélkül) vs. a specializált ág forgatókönyve, vak páros bírálattal, mindkét sorrendben;
+//   4. router 2. változat: a séma előbb rövid indoklást kér, csak utána a kategóriát (háromszor, csak besorolás).
+//      Az első futásban az enum-os router gondolkodás nélkül, hívásonként kb. 27 tokennel válaszolt, és többet tévedett,
+//      mint a mondatban indokló sima szöveges változat. (Akkor a kategórialista még csak a sémában volt, a promptban nem;
+//      most mindhárom változat ugyanazt a promptot kapja, így csak a kimenet formája különbözik.)
 
 Console.OutputEncoding = Encoding.UTF8;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
 AnthropicClient client = new();
-ClaudeChat writer = new(client), reviserB = new(client), reviserC = new(client);
-const int Repetitions = 2;
-const int MinWords = 280, MaxWords = 350, Headings = 3, MaxSentences = 3;
+ClaudeChat routerChat = new(client), reasoningRouterChat = new(client), plainRouterChat = new(client),
+    specialistChat = new(client), genericChat = new(client), judgeChat = new(client);
 
-// A tiltott szavak a Haiku magyar szövegeinek jellemző fordulatai; töredékkel is egyeznek (pl. forradalm → forradalmi).
-string[] bannedPhrases = ["kulcsfontosságú", "napjainkban", "forradalm", "izgalmas", "elengedhetetlen", "rendkívül", "számos", "nem csupán", "összességében", "mai világban"];
+// A lecke hat műfaja és a sablonok lényege, magyarul.
+Dictionary<string, string> genres = new()
+{
+    ["szórakoztató"] = "Pörgős, kulturálisan aktuális forgatókönyvet írj, trendi nyelvezettel és erős, látványos képekkel; az izgalmat és a vizuális élményt hangsúlyozd.",
+    ["oktató"] = "Világos, lebilincselő forgatókönyvet írj, amely az összetett információt könnyen emészthető tudássá alakítja, hétköznapi példákkal és elgondolkodtató kérdésekkel. A kulcsfogalmakat röviden definiáld.",
+    ["vígjáték"] = "Csattanós, váratlan fordulatokra épülő forgatókönyvet írj, okos, hétköznapi megfigyelésekkel és jó időzítéssel; a poénok előtti szüneteket jelöld.",
+    ["személyes vlog"] = "Hiteles, bensőséges, beszélgetős hangú forgatókönyvet írj egyes szám első személyben, személyes történetmeséléssel, mintha a néző egy barát lenne.",
+    ["értékelés"] = "Határozott, tapasztalatra épülő forgatókönyvet írj, amely konkrétan kiemeli az erősségeket és a gyengeségeket, és egyértelmű ítélettel zárul (kinek ajánlod, kinek nem).",
+    ["történetmesélés"] = "Magával ragadó forgatókönyvet írj élénk érzéki részletekkel és érzelmi kapcsolódással, történetívvel: felvezetés, fordulópont, lezárás.",
+};
+string[] categories = [.. genres.Keys];
 
-string[] topics =
+// Az elfogadott műfajok az én becslésem; a kétértelmű témáknál kettőt is elfogadok.
+Topic[] topics =
 [
-    "Hogyan működik a hőszivattyú?",
-    "Az SSD és a HDD közti különbségek",
-    "Mire jó a git rebase, és mikor kerüljük?",
-    "Az indexek szerepe a relációs adatbázisokban",
-    "A HTTPS és a TLS-kézfogás működése",
+    new("Python-függvények", ["oktató"]),
+    new("Szörfözés Portugáliában", ["szórakoztató"]),
+    new("Hogyan működik a hitelkártya kamata?", ["oktató"]),
+    new("Az új telefonom három hét használat után", ["értékelés"]),
+    new("Egy napom távmunkásként Lisszabonban", ["személyes vlog"]),
+    new("Amikor a GPS a tóba vezet", ["vígjáték"]),
+    new("Nagyapám menekülése 1956-ban", ["történetmesélés"]),
+    new("Melyik a legjobb robotporszívó 100 ezer forint alatt?", ["értékelés"]),
+    new("A Balaton legjobb nyári fesztiváljai", ["szórakoztató"]),
+    new("Programozók és a hétfő reggel", ["vígjáték"]),
+    new("Hogyan lettem 40 évesen fejlesztő", ["személyes vlog", "történetmesélés"]),
+    new("A Titanic utolsó órái", ["történetmesélés", "oktató"]),
 ];
 
-string constraintsText = $"""
-    - Ne utalj arra, hogy a szöveget MI, nyelvi modell vagy asszisztens írta.
-    - Ne használj emojit.
-    - Ne használj felkiáltójelet.
-    - Ne használj félkövér vagy dőlt kiemelést (** vagy *).
-    - Ne használj felsorolást vagy számozott listát; mindent folyó szövegben írj.
-    - Egy darab főcím legyen (# kezdetű sor), és pontosan {Headings} alcím (## kezdetű sorok).
-    - A cikk hossza {MinWords}–{MaxWords} szó legyen, a címekkel együtt.
-    - Egy bekezdés legfeljebb {MaxSentences} mondatból álljon.
-    - Kerüld ezeket a kifejezéseket: {string.Join(", ", bannedPhrases.Select(p => $"„{p}…”"))}.
-    - Szakmai, tárgyilagos hangnemben írj, kerüld a közhelyeket és a túl laza fogalmazást.
-    """;
+const string ScriptFormat = "Kb. 150 szavas forgatókönyvet írj egy kb. 60 másodperces, rövid közösségimédia-videóhoz, magyarul. Csak a forgatókönyvet add vissza.";
 
-Console.WriteLine($"63. lecke: chaining workflow – {topics.Length} téma × {Repetitions} ismétlés");
-Console.WriteLine("Hibák (megsértett megkötések) cikkenként: 1 = csak a hosszú prompt, 2B = + általános javítás, 2C = + a kód által talált hibák célzott javítása");
-
-List<ArticleRecord> records = [];
-for (int rep = 1; rep <= Repetitions; rep++)
+OutputConfig categorySchema = ClaudeChat.CreateObjectOutputConfig(new Dictionary<string, object>
 {
+    ["category"] = new { type = "string", @enum = categories },
+});
+// A mezők sorrendje számít: a modell a JSON-t sorban írja, így előbb indokol, és csak utána választ.
+OutputConfig reasonedCategorySchema = ClaudeChat.CreateObjectOutputConfig(new Dictionary<string, object>
+{
+    ["reasoning"] = new { type = "string", description = "Egy-két mondat: milyen videót várna a közönség ennél a témánál, és melyik műfaj illik hozzá." },
+    ["category"] = new { type = "string", @enum = categories },
+});
+OutputConfig verdictSchema = ClaudeChat.CreateObjectOutputConfig(new Dictionary<string, object>
+{
+    ["reasoning"] = new { type = "string", description = "Legfeljebb két mondat." },
+    ["winner"] = new { type = "string", @enum = new[] { "1", "2", "döntetlen" } },
+});
+
+// A router: osztályozó + műfajonként egy ág. Az enum miatt ismeretlen kategória nem jöhet, a tartalék ág csak biztosíték.
+Router<string, string> router = new(
+    classify: ClassifyAsync,
+    routes: genres.ToDictionary(g => g.Key, g => (Func<string, Task<string>>)(topic => WriteAsync(specialistChat, $"""
+        A videó témája: {topic}
+        Műfaj: {g.Key}. {g.Value}
+        {ScriptFormat}
+        """))),
+    fallback: "oktató");
+
+Console.WriteLine($"64. lecke: routing workflow – {topics.Length} téma, {categories.Length} műfaj");
+
+// A témák egymástól függetlenek, ezért a 62. lecke párhuzamos lépésével futnak (egyszerre legfeljebb 4).
+ParallelResult<Topic, TopicResult> run = await Parallelization.RunAsync(topics, ProcessTopicAsync, maxConcurrency: 4);
+TopicResult[] results = [.. run.Branches.Select(b => b.Result)];
+
+foreach (TopicResult r in results)
+{
+    string plainOk = categories.Contains(r.PlainAnswer.Trim().ToLowerInvariant()) ? "✔" : "✘";
     Console.WriteLine();
-    Console.WriteLine($"=== {rep}. ismétlés ===");
-    foreach (string topic in topics)
-    {
-        // 1. lépés: a hosszú prompt.
-        string draft = await AskAsync(writer, $"""
-            Írj egy rövid szakcikket fejlesztőknek és műszaki érdeklődésű olvasóknak a következő témáról: {topic}
-
-            A cikk magyarázza el a működést egy konkrét példán keresztül, és térjen ki a gyakorlati következményekre is.
-            Markdown formátumban írj. Csak a cikket add vissza, előszó és utószó nélkül.
-
-            Megkötések:
-            {constraintsText}
-            """);
-        List<string> draftIssues = Check(draft);
-
-        // 2B. lépés: a lecke általános javítási lépéssora, minden megkötéssel.
-        string revisedB = await AskAsync(reviserB, $"""
-            Javítsd át az alább megadott cikket. A javításhoz kövesd ezeket a lépéseket:
-            1. Keresd meg és töröld azokat a részeket, amelyek MI-t, nyelvi modellt vagy asszisztenst neveznek meg szerzőként.
-            2. Keresd meg és töröld az összes emojit, felkiáltójelet, félkövér és dőlt kiemelést.
-            3. A felsorolásokat és számozott listákat írd át folyó szöveggé.
-            4. Ellenőrizd, hogy egy főcím (#) és pontosan {Headings} alcím (##) van-e; ha nem, javítsd.
-            5. Ellenőrizd a hosszt: {MinWords}–{MaxWords} szó a címekkel együtt; ha nem fér bele, rövidíts vagy bővíts.
-            6. Ahol egy bekezdés {MaxSentences} mondatnál hosszabb, bontsd fel vagy tömörítsd.
-            7. Cseréld le ezeket a kifejezéseket: {string.Join(", ", bannedPhrases.Select(p => $"„{p}…”"))}.
-            8. A közhelyes vagy túl laza fogalmazást cseréld olyanra, amilyet egy műszaki író írna.
-
-            Csak a javított cikket add vissza, megjegyzés nélkül.
-
-            <cikk>
-            {draft}
-            </cikk>
-            """);
-        List<string> issuesB = Check(revisedB);
-
-        // 2C. lépés: kódos feldolgozás a két lépés között – csak a ténylegesen talált hibák mennek tovább.
-        string revisedC = draft;
-        List<string> issuesC = draftIssues;
-        if (draftIssues.Count > 0)
-        {
-            revisedC = await AskAsync(reviserC, $"""
-                Az alábbi cikkben egy automatikus ellenőrzés pontosan ezeket a hibákat találta:
-                {string.Join("\n", draftIssues.Select(i => "- " + i))}
-
-                Javítsd ki az összes felsorolt hibát úgy, hogy közben ne keletkezzen új hiba. Ami nem hibás, azt hagyd változatlanul.
-                A teljes cikkre ezek a szabályok érvényesek:
-                {constraintsText}
-
-                Csak a javított cikket add vissza, megjegyzés nélkül.
-
-                <cikk>
-                {draft}
-                </cikk>
-                """);
-            issuesC = Check(revisedC);
-        }
-
-        records.Add(new ArticleRecord(rep, topic, draft, draftIssues, revisedB, issuesB, revisedC, issuesC));
-        Console.WriteLine($"  {Shorten(topic, 44),-44} 1: {draftIssues.Count,2} ({WordCount(draft)} szó)   2B: {issuesB.Count,2} ({WordCount(revisedB)} szó)   2C: {issuesC.Count,2} ({WordCount(revisedC)} szó)");
-        if (rep == 1 && topic == topics[0])
-        {
-            Console.WriteLine("    Az 1. lépés hibái:");
-            draftIssues.ForEach(i => Console.WriteLine($"      - {i}"));
-            Console.WriteLine("    2B után megmaradt vagy új hibák:");
-            issuesB.ForEach(i => Console.WriteLine($"      - {i}"));
-            Console.WriteLine("    2C után megmaradt vagy új hibák:");
-            issuesC.ForEach(i => Console.WriteLine($"      - {i}"));
-        }
-    }
+    Console.WriteLine($"{r.Topic.Name} (elvárt: {string.Join(" vagy ", r.Topic.Accepted)})");
+    Console.WriteLine($"  router (enum):            {string.Join("/", r.Routes)} {Mark(r.Topic, r.Routes[0])}");
+    Console.WriteLine($"  router (indoklás + enum): {string.Join("/", r.ReasonedRoutes)} {Mark(r.Topic, r.ReasonedRoutes[0])}");
+    Console.WriteLine($"  sima szöveges besorolás:  „{Shorten(r.PlainAnswer, 60)}” pontos név: {plainOk}, kinyerve: {r.PlainExtracted ?? "–"} {Mark(r.Topic, r.PlainExtracted)}");
+    Console.WriteLine($"  bíráló: {r.Verdict} (specializált={WordCount(r.Specialized)} szó, általános={WordCount(r.Generic)} szó)");
+    Console.WriteLine($"    {Shorten(r.FirstReasoning, 160)}");
 }
 
 // --- Összesítés ---
+int accurate = results.Count(r => r.Topic.Accepted.Contains(r.Routes[0]));
+int consistent = results.Count(r => r.Routes.Distinct().Count() == 1);
+int plainExact = results.Count(r => categories.Contains(r.PlainAnswer.Trim().ToLowerInvariant()));
+int plainExtracted = results.Count(r => r.PlainExtracted is { } c && r.Topic.Accepted.Contains(c));
+int reasonedAccurate = results.Count(r => r.Topic.Accepted.Contains(r.ReasonedRoutes[0]));
+int reasonedConsistent = results.Count(r => r.ReasonedRoutes.Distinct().Count() == 1);
+// Mind a 3 besorolás közül hány volt elfogadható (36-ból), hogy az egyes futások szerencséje kevésbé torzítson.
+int allRoutesOk = results.Sum(r => r.Routes.Count(c => r.Topic.Accepted.Contains(c)));
+int allReasonedOk = results.Sum(r => r.ReasonedRoutes.Count(c => r.Topic.Accepted.Contains(c)));
+int specialistWins = results.Count(r => r.Verdict == "specializált nyert");
+int genericWins = results.Count(r => r.Verdict == "általános nyert");
+int firstPicked = results.Sum(r => r.Picks.Count(p => p == "1"));
+int secondPicked = results.Sum(r => r.Picks.Count(p => p == "2"));
+
 Console.WriteLine();
 Console.WriteLine("=== Összesítés ===");
-Console.WriteLine($"{"",-4}{"hibátlan cikk",15}{"összes hiba",13}");
-Console.WriteLine($"{"1",-4}{$"{records.Count(r => r.DraftIssues.Count == 0)}/{records.Count}",15}{records.Sum(r => r.DraftIssues.Count),13}");
-Console.WriteLine($"{"2B",-4}{$"{records.Count(r => r.IssuesB.Count == 0)}/{records.Count}",15}{records.Sum(r => r.IssuesB.Count),13}");
-Console.WriteLine($"{"2C",-4}{$"{records.Count(r => r.IssuesC.Count == 0)}/{records.Count}",15}{records.Sum(r => r.IssuesC.Count),13}");
-
+Console.WriteLine($"Router (enum):            pontos {accurate}/{results.Length}, konzisztens (3× ugyanaz) {consistent}/{results.Length}, mind a 3 besorolás: {allRoutesOk}/{results.Length * 3}");
+Console.WriteLine($"Router (indoklás + enum): pontos {reasonedAccurate}/{results.Length}, konzisztens (3× ugyanaz) {reasonedConsistent}/{results.Length}, mind a 3 besorolás: {allReasonedOk}/{results.Length * 3}");
+Console.WriteLine($"Sima szöveges besorolás:  pontosan egy kategórianév {plainExact}/{results.Length}, a szövegből kinyerve pontos {plainExtracted}/{results.Length}");
+Console.WriteLine($"Páros bírálat:            specializált nyert {specialistWins}, általános nyert {genericWins}, " +
+                  $"döntetlen vagy sorrendfüggő {results.Length - specialistWins - genericWins}");
+Console.WriteLine($"A bíráló {results.Length * 2} döntéséből {firstPicked}× az első, {secondPicked}× a második változatot választotta.");
+Console.WriteLine($"Átlagos hossz: specializált {results.Average(r => WordCount(r.Specialized)):0} szó, általános {results.Average(r => WordCount(r.Generic)):0} szó");
 Console.WriteLine();
-Console.WriteLine("Hibák típusonként (1 / 2B / 2C):");
-foreach (string kind in records.SelectMany(r => r.DraftIssues.Concat(r.IssuesB).Concat(r.IssuesC)).Select(Kind).Distinct().Order())
-    Console.WriteLine($"  {kind,-22} {Count(r => r.DraftIssues, kind),3} / {Count(r => r.IssuesB, kind),3} / {Count(r => r.IssuesC, kind),3}");
+decimal routerCost = PrintCost("Router (3× / téma)   ", routerChat);
+PrintCost("Indokló router (3×)  ", reasoningRouterChat);
+PrintCost("Sima szöveges router ", plainRouterChat);
+decimal specialistCost = PrintCost("Specializált ág      ", specialistChat);
+PrintCost("Általános prompt     ", genericChat);
+PrintCost("Bíráló (2× / téma)   ", judgeChat);
+Console.WriteLine($"Egy besorolás a specializált írás költségének kb. {routerCost / 3 / specialistCost * 100:0}%-a.");
+Console.WriteLine($"Idő: {run.WallClock.TotalSeconds:0} s (egymás után {run.SequentialTime.TotalSeconds:0} s lett volna)");
 
-Console.WriteLine();
-PrintCost("1. lépés (író) ", writer);
-PrintCost("2B (általános) ", reviserB);
-PrintCost("2C (célzott)   ", reviserC);
-Console.WriteLine($"2C lépés lefutott: {records.Count(r => r.DraftIssues.Count > 0)}/{records.Count} cikknél (hibátlan vázlatnál elmarad).");
-
-string resultsPath = Path.Combine(AppContext.BaseDirectory, "chaining-results.json");
-File.WriteAllText(resultsPath, JsonSerializer.Serialize(records, new JsonSerializerOptions
+string resultsPath = Path.Combine(AppContext.BaseDirectory, "routing-results.json");
+File.WriteAllText(resultsPath, JsonSerializer.Serialize(results, new JsonSerializerOptions
 {
     WriteIndented = true,
     Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
 }));
-Console.WriteLine($"A cikkek és hibák JSON-ban: {resultsPath}");
+Console.WriteLine($"A forgatókönyvek és döntések JSON-ban: {resultsPath}");
 
 Console.WriteLine();
 Console.WriteLine("Enter a kilépéshez.");
 Console.ReadLine();
 
-// --- A kódos ellenőrzés: minden hiba „típus: részletek” alakú, hogy a 2C-ben konkrét javítási utasítás legyen belőle ---
-List<string> Check(string article)
+// --- Egy téma teljes feldolgozása ---
+async Task<TopicResult> ProcessTopicAsync(Topic topic)
 {
-    List<string> issues = [];
-    string[] lines = article.ReplaceLineEndings("\n").Split('\n');
+    // 1. A router: besorolás + a specializált ág. Utána még két besorolás, csak a konzisztencia méréséhez.
+    RoutedResult<string> routed = await router.RouteAsync(topic.Name);
+    string[] extra = await Task.WhenAll(ClassifyAsync(topic.Name), ClassifyAsync(topic.Name));
 
-    // Az AI/MI rövidítés kis- és nagybetűre érzékeny, különben a „mi” kérdőszó is egyezne.
-    if (Regex.IsMatch(article, @"(?-i:\b(AI|MI)\b)|mesterséges intelligencia|nyelvi modell|asszisztens", RegexOptions.IgnoreCase))
-        issues.Add("MI-szerzőség: a szöveg MI-t, nyelvi modellt vagy asszisztenst említ.");
+    // 2. A lecke sima szöveges besorolása, strukturált kimenet nélkül (ugyanaz a prompt, mint az enum-os változatoké).
+    List<MessageParam> plain = [];
+    ClaudeChat.AddUserMessage(plain, ClassifyPrompt(topic.Name));
+    string plainAnswer = (await plainRouterChat.SendAsync(plain, maxTokens: 4000)).Text;
 
-    int emojis = article.EnumerateRunes().Count(r => r.Value > 0x2000 && Rune.GetUnicodeCategory(r) == UnicodeCategory.OtherSymbol);
-    if (emojis > 0)
-        issues.Add($"emoji: {emojis} darab emoji van a szövegben.");
+    // 2b. A router 2. változata: előbb indoklás, aztán kategória.
+    string[] reasoned = await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => ClassifyWithAsync(topic.Name, withReasoning: true)));
 
-    int exclamations = article.Count(c => c == '!');
-    if (exclamations > 0)
-        issues.Add($"felkiáltójel: {exclamations} darab felkiáltójel van a szövegben.");
+    // 3. Az általános prompt, műfaj nélkül.
+    string generic = await WriteAsync(genericChat, $"""
+        A videó témája: {topic.Name}
+        {ScriptFormat}
+        """);
 
-    if (Regex.IsMatch(article, @"\*\*|(?<![\*\w])\*(?=\S)[^*\n]+\*(?!\*)"))
-        issues.Add("kiemelés: félkövér vagy dőlt kiemelés (* vagy **) van a szövegben.");
-
-    int listLines = lines.Count(l => Regex.IsMatch(l, @"^\s*([-*+]|\d+[.)])\s+"));
-    if (listLines > 0)
-        issues.Add($"felsorolás: {listLines} felsorolás- vagy listasor van, folyó szöveg kell.");
-
-    int titles = lines.Count(l => Regex.IsMatch(l, @"^#\s"));
-    int subheadings = lines.Count(l => Regex.IsMatch(l, @"^##\s"));
-    if (titles != 1 || subheadings != Headings)
-        issues.Add($"címek: {titles} főcím és {subheadings} alcím van; 1 főcím és pontosan {Headings} alcím kell.");
-
-    int words = WordCount(article);
-    if (words is < MinWords or > MaxWords)
-        issues.Add($"hossz: a cikk {words} szó; {MinWords}–{MaxWords} szó kell.");
-
-    string[] paragraphs = Regex.Split(article.ReplaceLineEndings("\n").Trim(), @"\n\s*\n")
-        .Where(p => !p.TrimStart().StartsWith('#'))
-        .ToArray();
-    for (int i = 0; i < paragraphs.Length; i++)
+    // 4. Vak páros bírálat mindkét sorrendben; csak az egybehangzó döntés számít győzelemnek.
+    PairVerdict first = await JudgeAsync(topic.Name, generic, routed.Output);   // 1 = általános, 2 = specializált
+    PairVerdict second = await JudgeAsync(topic.Name, routed.Output, generic);  // 1 = specializált, 2 = általános
+    string verdict = (first.Winner, second.Winner) switch
     {
-        int sentences = Regex.Split(paragraphs[i].Trim(), @"(?<=[.!?…])\s+(?=[A-ZÁÉÍÓÖŐÚÜŰ„])").Length;
-        if (sentences > MaxSentences)
-            issues.Add($"bekezdéshossz: a(z) {i + 1}. bekezdés („{Shorten(paragraphs[i], 40)}”) {sentences} mondatból áll; legfeljebb {MaxSentences} lehet.");
-    }
+        ("2", "1") => "specializált nyert",
+        ("1", "2") => "általános nyert",
+        ("döntetlen", "döntetlen") => "döntetlen",
+        _ => $"sorrendfüggő ({first.Winner}/{second.Winner})",
+    };
 
-    foreach (string phrase in bannedPhrases)
-    {
-        int count = Regex.Matches(article, Regex.Escape(phrase), RegexOptions.IgnoreCase).Count;
-        if (count > 0)
-            issues.Add($"tiltott kifejezés: „{phrase}…” {count}× szerepel.");
-    }
-
-    return issues;
+    return new TopicResult(topic, [routed.Category, .. extra], reasoned, plainAnswer, ExtractCategory(plainAnswer),
+        routed.Output, generic, verdict, [first.Winner, second.Winner], first.Reasoning);
 }
 
-async Task<string> AskAsync(ClaudeChat chat, string prompt)
+// A lecke besoroló promptja; mindhárom változat ezt kapja, csak a kimenet formája más.
+string ClassifyPrompt(string topic) => $"""
+    Sorold be egy videó témáját a felsorolt kategóriák egyikébe:
+    <topic>{topic}</topic>
+
+    <categories>
+    {string.Join("\n", categories.Select(c => "- " + c))}
+    </categories>
+    """;
+
+// A helyi függvények nem terhelhetők túl, ezért külön neve van a két változatnak.
+Task<string> ClassifyAsync(string topic) => ClassifyWithAsync(topic, withReasoning: false);
+
+async Task<string> ClassifyWithAsync(string topic, bool withReasoning)
+{
+    List<MessageParam> messages = [];
+    ClaudeChat.AddUserMessage(messages, ClassifyPrompt(topic));
+    ClaudeChat chat = withReasoning ? reasoningRouterChat : routerChat;
+    string text = (await chat.SendAsync(messages, outputConfig: withReasoning ? reasonedCategorySchema : categorySchema, maxTokens: 4000)).Text;
+    using JsonDocument json = JsonDocument.Parse(text);
+    return json.RootElement.GetProperty("category").GetString()!;
+}
+
+// Kategória a szabad szövegből: előbb a **kiemelt** részben keres, aztán a szövegben elsőként előforduló kategórianevet adja.
+string? ExtractCategory(string answer)
+{
+    foreach (Match bold in Regex.Matches(answer, @"\*\*(.+?)\*\*"))
+        if (categories.FirstOrDefault(c => bold.Groups[1].Value.Contains(c, StringComparison.OrdinalIgnoreCase)) is { } c)
+            return c;
+    return categories
+        .Select(c => (Category: c, Index: answer.IndexOf(c, StringComparison.OrdinalIgnoreCase)))
+        .Where(x => x.Index >= 0)
+        .OrderBy(x => x.Index)
+        .Select(x => x.Category)
+        .FirstOrDefault();
+}
+
+static string Mark(Topic topic, string? category) => category is not null && topic.Accepted.Contains(category) ? "✔" : "✘";
+
+async Task<string> WriteAsync(ClaudeChat chat, string prompt)
 {
     List<MessageParam> messages = [];
     ClaudeChat.AddUserMessage(messages, prompt);
-    ChatResponse response = await chat.SendAsync(messages, maxTokens: 16000);
-    if (response.Truncated)
-        throw new InvalidOperationException("A válasz csonka (MaxTokens).");
-    return response.Text.Trim();
+    return (await chat.SendAsync(messages, maxTokens: 16000)).Text.Trim();
 }
 
-int Count(Func<ArticleRecord, List<string>> pick, string kind) => records.Sum(r => pick(r).Count(i => Kind(i) == kind));
+async Task<PairVerdict> JudgeAsync(string topic, string script1, string script2)
+{
+    List<MessageParam> messages = [];
+    ClaudeChat.AddUserMessage(messages, $"""
+        Két forgatókönyv-változat készült egy kb. 60 másodperces közösségimédia-videóhoz erről a témáról: {topic}
 
-static string Kind(string issue) => issue[..issue.IndexOf(':')];
+        <forgatokonyv_1>
+        {script1}
+        </forgatokonyv_1>
 
-// A címek # jelei nem szavak; minden más szóközzel elválasztott egység igen.
-static int WordCount(string text) => Regex.Matches(text, @"\S+").Count(m => !Regex.IsMatch(m.Value, @"^#+$"));
+        <forgatokonyv_2>
+        {script2}
+        </forgatokonyv_2>
+
+        Melyik működne jobban ennél a témánál? Szempontok: mennyire illik a hangnem és a műfaj a témához és a valószínű
+        közönséghez, mennyire köti le a nézőt az első másodpercektől, és mennyire használható forgatókönyvként.
+        A hosszúság nem szempont. Döntetlent csak akkor adj, ha tényleg nem tudsz választani.
+        """);
+    return await judgeChat.SendJsonAsync<PairVerdict>(messages, verdictSchema, maxTokens: 16000);
+}
+
+static int WordCount(string text) => Regex.Matches(text, @"\S+").Count;
 
 static string Shorten(string text, int max)
 {
@@ -233,16 +258,28 @@ static string Shorten(string text, int max)
     return flat.Length <= max ? flat : flat[..(max - 1)] + "…";
 }
 
-static void PrintCost(string role, ClaudeChat chat)
+static decimal PrintCost(string role, ClaudeChat chat)
 {
     // Haiku 5.5: input 0,10, output 0,50 USD / millió token.
     decimal cost = (chat.InputTokens * 0.10m + chat.OutputTokens * 0.50m) / 1_000_000;
     Console.WriteLine($"{role}: {chat.InputTokens,6} input + {chat.OutputTokens,6} output token, {cost * 100:0.00} cent");
+    return cost;
 }
 
-/// <summary>Egy téma egy ismétlése: a vázlat és a két javított változat, mindegyik a kódos ellenőrzés hibáival.</summary>
-sealed record ArticleRecord(
-    int Repetition, string Topic,
-    string Draft, List<string> DraftIssues,
-    string RevisedB, List<string> IssuesB,
-    string RevisedC, List<string> IssuesC);
+/// <summary>Egy videótéma és az általam elfogadott műfaj(ok).</summary>
+sealed record Topic(string Name, string[] Accepted);
+
+/// <summary>A páros bíráló strukturált válasza.</summary>
+sealed record PairVerdict(
+    [property: JsonPropertyName("reasoning")] string Reasoning,
+    [property: JsonPropertyName("winner")] string Winner);
+
+/// <summary>Egy téma eredményei.</summary>
+/// <param name="Routes">A három enum-os besorolás; az első alapján futott a specializált ág.</param>
+/// <param name="ReasonedRoutes">A három „indoklás + enum” besorolás (csak mérés, nem futtat ágat).</param>
+/// <param name="PlainAnswer">A sima szöveges besorolás nyers válasza.</param>
+/// <param name="PlainExtracted">A szöveges válaszból kinyert kategória, ha volt benne.</param>
+/// <param name="Picks">A bíráló két döntése (1. sorrend: általános–specializált, 2. sorrend: fordítva).</param>
+sealed record TopicResult(
+    Topic Topic, string[] Routes, string[] ReasonedRoutes, string PlainAnswer, string? PlainExtracted,
+    string Specialized, string Generic, string Verdict, string[] Picks, string FirstReasoning);

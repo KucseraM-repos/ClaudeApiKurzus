@@ -1,0 +1,340 @@
+[
+  {
+    "Topic": {
+      "Name": "Python-függvények",
+      "Accepted": [
+        "oktató"
+      ]
+    },
+    "Routes": [
+      "oktató",
+      "oktató",
+      "oktató"
+    ],
+    "ReasonedRoutes": [
+      "oktató",
+      "oktató",
+      "oktató"
+    ],
+    "PlainAnswer": "A videó témája: **oktató**\n\nA Python-függvényekről szóló videó tanítja a nézőket a függvények létrehozásáról, paramétereiről és visszatérési értékeiről, így egyértelműen oktatási kategóriába tartozik.",
+    "PlainExtracted": "oktató",
+    "Specialized": "**Cím:** Python-függvények 60 másodpercben\n\n**[1. JELENET: Konyha. A szereplő kávét főz.]**\n\n**NARRÁTOR:** Gondolj a kávéfőzőre! Beleteszed a vizet és a kávét, megnyomod a gombot, és kész is a kávé. Nem kell tudnod, mi zajlik belülről. Pontosan ilyen a függvény a programozásban!\n\n**[2. JELENET: Képernyő, kódrészlet.]**\n\n**NARRÁTOR:** A függvény egy névvel ellátott, újrahasználható kódblokk. Bemenetet kap, elvégzi a feladatát, és eredményt ad vissza.\n\n**[KÓD a képernyőn:]**\n`def köszönt(név):`\n`    return \"Szia, \" + név`\n\n**NARRÁTOR:** Ezt a kódot egyszer írod meg, de bárhányszor meghívhatod: köszönt(\"Anna\"), köszönt(\"Péter\"). Ugyanaz a logika, más eredmény.\n\n**[3. JELENET: Animált címkék jelennek meg.]**\n\n**NARRÁTOR:** Három kulcsfogalom:\n**Paraméter:** a függvény bemenetének neve a definícióban.\n**Argumentum:** a konkrét érték, amit átadsz.\n**Return:** az az eredmény, amelyet a függvény visszaad.\n\n**[4. JELENET: Szereplő a kérdéssel néz a kamerába.]**\n\n**NARRÁTOR:** Gondolkodj el: miért jobb egyszer megírni egy függvényt, mint tízszer lemásolni ugyanazt a kódot? És mit gondolsz, mi történik, ha egy függvény nem ad vissza semmit?",
+    "Generic": "**Cím:** Python-függvények 60 másodpercben\n\n**[1. jelenet – Nyitókép: a képernyőn egy üres kódszerkesztő]**\n\n**NARRÁTOR (lelkes hangon):** Azt szeretnéd, hogy ugyanazt a kódot többször is lefuttathasd? Akkor a függvény lesz a barátod!\n\n**[2. jelenet – Kódrészlet jelenik meg]**\n\n**NARRÁTOR:** Így hozod létre: a `def` kulcsszóval, utána a név, zárójelben a paraméterek.\n\n**[3. jelenet – Gyors animáció: egy üdvözlő függvény lefut]**\n\n**NARRÁTOR:** Például: `def koszon(nev): return f\"Szia, {nev}!\"` Ezt bárhányszor meghívhatod: `koszon(\"Anna\")`.\n\n**[4. jelenet – Vizuális példa: a függvény visszatérési értéke]**\n\n**NARRÁTOR:** A `return` visszaadja az eredményt, amit tovább használhatsz.\n\n**[5. jelenet – Záró kép: logó és felirat]**\n\n**NARRÁTOR:** Kövess, ha többet szeretnél tudni a Python-ról! Próbáld ki most, és írd meg kommentben, melyik függvényt építenéd először!",
+    "Verdict": "specializált nyert",
+    "Picks": [
+      "2",
+      "1"
+    ],
+    "FirstReasoning": "A második forgatókönyv konkrétabb és tanulságosabb: a kávéfőzős hasonlat azonnal lekötheti a nézőt, a fogalmak (paraméter, argumentum, return) külön tisztázása használhatóbb, és a záró kérdés aktívan bevonja a közönséget. Az első változat rövidebb és tisztább, de kevésbé mélyreható, és a nyitás kevésbé erős."
+  },
+  {
+    "Topic": {
+      "Name": "Szörfözés Portugáliában",
+      "Accepted": [
+        "szórakoztató"
+      ]
+    },
+    "Routes": [
+      "oktató",
+      "oktató",
+      "oktató"
+    ],
+    "ReasonedRoutes": [
+      "személyes vlog",
+      "személyes vlog",
+      "személyes vlog"
+    ],
+    "PlainAnswer": "A videó témája a **személyes vlog** kategóriába sorolható. A szörfözés Portugáliában jellemzően egy konkrét utazás élményeit mutatja be a készítő szemszögéből.\n\nHa a videó inkább tanácsokat ad a szörfözés megtanulásához vagy a portugál hullámok kiválasztásához, akkor az **oktató** kategória lenne a jobb választás.",
+    "PlainExtracted": "személyes vlog",
+    "Specialized": "**Forgatókönyv: Szörfözés Portugáliában (kb. 60 mp)**\n\n**1. jelenet (0–10 mp)**\n*KÉP:* Drónfelvétel Nazaré óriáshullámairól, ahogy a szörfösök a tízméteres falak felé evezanak.\n*NARRÁTOR:* Nazaré, Portugália. Itt néha tízméteres hullámok törnek a partra. De honnan jönnek?\n\n**2. jelenet (10–25 mp)**\n*KÉP:* Animáció: egy távoli vihar az Atlanti-óceánon, hullámok indulnak el belőle.\n*NARRÁTOR:* Ezek a SWELL-ek, vagyis a távoli viharok által keltett hullámsorozatok. Egy hullám akár több ezer kilométert is megtehet, mire partot ér.\n*SZÖVEG A KÉPEN:* **SWELL** = távoli szélvihar energiájából keletkező hullámsorozat\n\n**3. jelenet (25–40 mp)**\n*KÉP:* Két spot összevágva: homokos strand és sziklás part.\n*NARRÁTOR:* A hullám formáját a fenék dönti el. A homokos fenékre érkező BEACH BREAK hullám gyorsan, de változékonyan törik. A sziklás POINT BREAK hosszabban, kiszámíthatóbban fut.\n*Hétköznapi példa:* Mint a lejtős asztalon felborított pohárból kifolyó víz: sima lejtőn elterül, egyenetlen felületen felcsap.\n\n**4. jelenet (40–52 mp)**\n*KÉP:* Szörfös felállás a hullámon.\n*NARRÁTOR:* Gondolkodj el: ha egy hullám a vihar energiájából születik, vajon mennyi energia van a te kis mozdulatodban, amikor felállsz rá?\n\n**5. jelenet (52–60 mp)**\n*KÉP:* Portugál naplemente, szörfdeszkák a homokban.\n*NARRÁTOR:* Kövesd a csatornát, és a következő videóban megnézzük, hogyan válassz szörfspotot kezdőként!\n*SZÖVEG A KÉPEN:* Iratkozz fel!",
+    "Generic": "**Cím:** Szörfözés Portugáliában – 60 másodperc\n\n**[0–5 mp]**\n*Képek: Napfelkelte az óceán felett, a hullámok lassan gördülnek a parti homokra.*\n**Narrátor:** Reggel hatkor a portugál part még csendes. Csak a hullámok és a szörfösök vannak itt.\n\n**[5–15 mp]**\n*Képek: Szörfdeszkával futó fiatal nő a vízbe, majd az első hullámon felállva.*\n**Narrátor:** Ez Ericeira, Európa egyik legjobb szörfhelyszíne. Itt minden hullám más.\n\n**[15–30 mp]**\n*Képek: Gyors vágások: egy férfi bukik, nevet, újra próbálkozik; barátok a parton, kézfogás.*\n**Narrátor:** Kezdőként sem kell félned. A helyi iskolák kezdőknek is biztonságos hullámokat ajánlanak.\n\n**[30–45 mp]**\n*Képek: Naplemente a sziklás partszakaszon, egy kis falu tarka házai.*\n**Narrátor:** Szörfözés után egy pohár vinho verde, friss tengeri hal, és a naplemente, ami sosem unalmas.\n\n**[45–60 mp]**\n*Képek: Szörfös a hullámon, a kamera lassan kihúzódik.*\n**Narrátor:** Portugália vár. Szerinted melyik hullámot próbálnád ki először? Írd meg kommentben!",
+    "Verdict": "specializált nyert",
+    "Picks": [
+      "2",
+      "1"
+    ],
+    "FirstReasoning": "A második forgatókönyv erősebb az első másodperctől (Nazaré óriáshullámai), és tartalmi mélységet ad a szörfözés magyarázatával (swell, beach vs. point break), ami közösségimédia-közönségnek is érdekes lehet. Az első változat hangulatos, de általánosabb, és a kezdő-barát témája kevésbé konkrét, így kevésbé köti le a nézőt."
+  },
+  {
+    "Topic": {
+      "Name": "Hogyan működik a hitelkártya kamata?",
+      "Accepted": [
+        "oktató"
+      ]
+    },
+    "Routes": [
+      "oktató",
+      "oktató",
+      "oktató"
+    ],
+    "ReasonedRoutes": [
+      "oktató",
+      "oktató",
+      "oktató"
+    ],
+    "PlainAnswer": "Az ideális kategória: **oktató**.\n\nA téma („Hogyan működik a hitelkártya kamata?”) egy magyarázó, ismeretterjesztő jellegű kérdés, amelyre a videó lépésről lépésre, példákkal és számításokkal adna választ. Ez pontosan az oktató videók célja.",
+    "PlainExtracted": "oktató",
+    "Specialized": "**Cím:** Hogyan működik a hitelkártya kamata?\n\n**1. JELENET**\n*Egy fiatal férfi boldogan csúsztatja a hitelkártyáját egy új bicikli kasszájánál.*\n\n**NARRÁTOR (VO):** Új bicikli, 100 000 forint, fizetés hitelkártyával. Mi lehet ebben a rossz?\n\n**2. JELENET**\n*Animáció: a 100 000 Ft-os számlán egy óra ketyeg.*\n\n**NARRÁTOR:** A **kamat** az a díj, amit a bank a kölcsönzött pénzért kér. Ha a teljes összeget a határidőig kifizeted, a **kamatmentes időszak** miatt nem kell fizetned. Ha viszont csak a **minimumtörlesztést** utalod, a fennmaradó összeg után minden hónapban kamat jön.\n\n**3. JELENET**\n*Grafikon: a tartozás lassan nő.*\n\n**NARRÁTOR:** Példa: 100 000 Ft tartozás, havi 2,5%-os kamat. Az első hónapban 2500 Ft a kamat. A következő hónapban már a 102 500 Ft után számolnak. Ez a **kamatos kamat**: a kamat is kamatot termel.\n\n**4. JELENET**\n*A férfi elgondolkodva néz a kártyára.*\n\n**NARRÁTOR:** Mi lenne, ha ezt a 2500 forintot minden hónapban félretennéd?\n\n**ZÁRÓKÉP:** *Felirat: THM = teljes hiteldíj mutató, a kölcsön valódi éves költsége.*\n\n**NARRÁTOR:** Nézd meg a THM-et, mielőtt kártyát igényelsz. Mert a bicikli egyszer véget ér, a kamat viszont nem.",
+    "Generic": "**Hogyan működik a hitelkártya kamata?**\n\n*[Képsor: pénztárca, hitelkártya, a kijelzőn egy számláló]*\n\n**Narrátor:** Vásárolsz a hitelkártyáddal, és azt hiszed, nincs semmi baj. Pedig a kamat már most figyel!\n\n*[Képsor: naptár, kiemelt dátumok]*\n\n**Narrátor:** Ha a teljes összeget határidőre kifizeted, általában nem kell kamatot fizetned. Ez a kamatmentes időszak. Ám ha csak a minimumot törleszted, vagy a számlát késve fizeted ki, a bank kamatot számol fel.\n\n*[Képsor: egy grafikon, amely felfelé kúszik]*\n\n**Narrátor:** A kamat napi szinten halmozódik, és a kamatra is kamat kerül. Vagyis a tartozásod egyre nő, akárcsak a hógolyó lejtőn.\n\n*[Képsor: kezedben egy kártyás számlakivonat, benne a magas THM-érték kiemelve]*\n\n**Narrátor:** Nézd meg a THM-et, a teljes hiteldíjmutatót! Ez mutatja a valódi éves költséget.\n\n*[Képsor: a nézőre mutató ujj]*\n\n**Narrátor:** Tipp: fizess mindig a teljes összeget határidőre, és így a kamat nem tud rád csapni! Kövess, ha többet szeretnél tudni a pénzügyekről!",
+    "Verdict": "specializált nyert",
+    "Picks": [
+      "2",
+      "1"
+    ],
+    "FirstReasoning": "A második forgatókönyv konkrét példával (100 000 Ft, 2,5%-os havi kamat) és a kamatos kamat magyarázatával érthetőbben mutatja be a működést, és a bicikli-jelenettel azonnal horgonyt ad a nézőnek. Az első változat általánosabb, kevesebb konkrét számot használ, bár a hangneme is jó, de a második jobban kötheti le a nézőt és használhatóbb részletes forgatókönyvként."
+  },
+  {
+    "Topic": {
+      "Name": "Az új telefonom három hét használat után",
+      "Accepted": [
+        "értékelés"
+      ]
+    },
+    "Routes": [
+      "értékelés",
+      "értékelés",
+      "értékelés"
+    ],
+    "ReasonedRoutes": [
+      "értékelés",
+      "személyes vlog",
+      "személyes vlog"
+    ],
+    "PlainAnswer": "A videó témája az **értékelés** kategóriába sorolható. Egy három hetes használat utáni beszámoló tipikusan a telefon tapasztalatait, előnyeit és hátrányait mutatja be, ami a termékértékelések lényege.",
+    "PlainExtracted": "értékelés",
+    "Specialized": "**Forgatókönyv: Az új telefonom három hét után**\n\n**[KÉP: Kézbe veszem a telefont, az asztalon fekszik.]**\n\n**SZÖVEG:** Három hete ezzel a telefonnal élek, minden nap. Most elmondom, mi vált be és mi nem.\n\n**[KÉP: Kijelző közelről, napsütésben.]**\n\n**SZÖVEG:** Először a kijelző. Élénk, éles, és erős napfényben is tökéletesen olvasható. Filmnézéshez egyszerűen szuper.\n\n**[KÉP: Fotó két képkockában: nappal és éjszaka ugyanarról a helyről.]**\n\n**SZÖVEG:** A kamera nappal lenyűgöző, a színek természetesek, a részletek élesek. Éjszaka viszont a mozgó tárgyak elmosódnak, és ezen szoftveres frissítés sem segített.\n\n**[KÉP: Töltő csatlakoztatása, óra az időt mutatja.]**\n\n**SZÖVEG:** Az akkumulátor a legnagyobb meglepetés. Átlagos használattal másfél napot bírja, még akkor is, ha sokat fotózom.\n\n**[KÉP: Kezemben a telefon, egy kézzel próbálom használni.]**\n\n**SZÖVEG:** A gyengeség: nehéz, és egy kézzel kényelmetlen. A dobozból a töltő is hiányzik, azt külön kell megvenni.\n\n**[KÉP: Telefon az asztalon, kamera felé fordítva.]**\n\n**SZÖVEG:** Az ítélet: ha sokat fotózol, hosszú napokat élsz, és nem zavar a súly, imádni fogod. Ha könnyű, kompakt készüléket keresel, vagy éjszaka is sokat fotóznál, inkább nézz körül másutt. Ha tetszett a videó, iratkozz fel!",
+    "Generic": "**Cím:** Az új telefonom három hét után\n\n**[Jelenet: Egy asztal, rajta a telefon. A készítő a kamera elé lép.]**\n\n**SZEREPLŐ (mosolyogva):** Három hete van nálam az új telefonom, és el kell mondanom az őszinte véleményemet!\n\n**[Vágás: a telefon képernyője, gyors ujjmozdulatok.]**\n\n**SZEREPLŐ (hang a háttérben):** A kamera tényleg elképesztő. Éjszaka is tiszta képeket készít, és a videók is élesek.\n\n**[Vágás: a készítő a telefont tartja, bólogat.]**\n\n**SZEREPLŐ:** Az akkumulátor viszont vegyes. Könnyű napokon egész nap kitart, de a sok videózás után estére már keresni kell a töltőt.\n\n**[Vágás: egy kéz gyorsan ráteszi a telefont a töltőre.]**\n\n**SZEREPLŐ:** A képernyő fényereje pedig szuper, még napsütésben is jól látszik.\n\n**[Jelenet: a készítő kicsit hátrébb húzódik, komolyabb arckifejezéssel.]**\n\n**SZEREPLŐ:** Van viszont egy apró hibája: a hangszórója néha túl halk. Ezt sajnos már többször észrevettem.\n\n**[Vágás: a készítő kinevet, majd a kamerába néz.]**\n\n**SZEREPLŐ:** Összességében viszont szeretem! Ha kérdésed van, írd meg kommentben, és a következő videóban válaszolok rájuk.\n\n**[Zene felerősödik, képernyőn a végső értékelés: 4,5/5 csillag. Felirat: „Kövesd a csatornát!”]**",
+    "Verdict": "specializált nyert",
+    "Picks": [
+      "2",
+      "1"
+    ],
+    "FirstReasoning": "A második forgatókönyv konkrétabb, részletesebb és kiegyensúlyozottabb értékelést ad (kijelző, kamera éjszaka, akkumulátor, súly, doboztartalom), és egyértelmű ítéletet nyújt célközönség szerint, ami jó közösségimédia-tartalomhoz illik. Az első forgatókönyv szórakoztatóbb, személyesebb hangú és vizuálisan jobban kidolgozott, de az értékelés kevésbé informatív, a hibák pedig homályosabbak, ezért kevésbé használható forgatókönyvként."
+  },
+  {
+    "Topic": {
+      "Name": "Egy napom távmunkásként Lisszabonban",
+      "Accepted": [
+        "személyes vlog"
+      ]
+    },
+    "Routes": [
+      "személyes vlog",
+      "személyes vlog",
+      "személyes vlog"
+    ],
+    "ReasonedRoutes": [
+      "személyes vlog",
+      "személyes vlog",
+      "személyes vlog"
+    ],
+    "PlainAnswer": "A videó témája a **személyes vlog** kategóriába sorolható. A „Egy napom távmunkásként Lisszabonban\" címből egy konkrét személy mindennapjait mutató, személyes hangvételű felvétel várható.",
+    "PlainExtracted": "személyes vlog",
+    "Specialized": "[Nyitókép: reggeli napfény egy lisszaboni utcán, kezemben kávé]\n\nSziasztok! Hajnali nyolc van Lisszabonban, és a mai napomat most veletek osztom meg. Nem irodába megyek, csak átsétálok a konyhából a kis erkélyre, ahol a laptopom már vár.\n\n[Kamera: laptop, kék ég, távoli villamos csengője]\n\nAz első óra mindig a kedvencem: e-mailek, egy gyors csapatmegbeszélés, közben pedig a szomszéd kávézóból kiszűrődő portugál beszélgetések. Néha a villamos csikorgása is bekerül a hívásba, és a kollégák mindig megkérdezik: „Hol vagy most?” Mire én mosolyogva: „Lisszabonban.”\n\n[Vágás: ebédszünet, kis tér, sült sardinha illata]\n\nEbédre lemegyek a Baixa-ba, és tudatosan lekapcsolom a telefont. Ez a legnehezebb a távmunkában: a munka és a magánélet határa könnyen elmosódik, ha nem vigyázol.\n\n[Vágás: délután, laptop az ablakpárkányon]\n\nDélután két fókuszált órát dolgozom, aztán sétára indulok a folyópartra. A titok? Nem a helyszín számít igazán, hanem az, hogy legyen időd arra, ami feltölt.\n\n[Záróképek: naplemente a Tejo felett]\n\nHa te is gondolkodsz azon, hogy távmunkában élj külföldön, írd meg kommentben, és a következő videóban válaszolok a kérdéseidre. Vigyázz magadra!",
+    "Generic": "**Cím:** Egy napom távmunkásként Lisszabonban\n\n**[Nyitókép: napfényes ablak, piros tetős házak, a Tejo folyó]**\n**HANG:** Reggel nyolc óra. Az ablakból a Tejo folyót látom. Nincs ingázás, csak egy kávé és egy rövid séta a sarki pékségbe.\n\n**[Vágás: laptop egy kávézó teraszán, pastel de nata]**\n**HANG:** Kilenckor már a laptopomnál ülök egy kávézóban. Az internet gyors, a pastel de nata pedig finom.\n\n**[Képek: videóhívás, jegyzetek, kézmozdulatok]**\n**HANG:** Délelőtt meetingek, délután feladatok. Néha megállok, és kimegyek egy kis levegőre.\n\n**[Képek: az Alfama sikátorai, sárga villamos, naplemente]**\n**HANG:** Ebédre felsétálok az Alfama sikátoraiba, aztán visszafelé villamossal megyek. Estére már csak a naplemente vár.\n\n**[Záró kép: a szerző mosolyog a híd korlátjánál]**\n**HANG:** Ez volt a lisszaboni munkanapom. Ha szeretnéd tudni, hogyan kezdtem el távolról dolgozni, írd meg kommentben!",
+    "Verdict": "specializált nyert",
+    "Picks": [
+      "2",
+      "1"
+    ],
+    "FirstReasoning": "A második forgatókönyv személyesebb, reflektívebb hangnemű, és a nézővel közvetlenül szól, ami jól illik a közösségimédia-közönséghez, különösen a távmunka és költözés iránt érdeklődőknek. Az elsőben a hangulat és a vizuális leírások jól kidolgozottak, de a szöveg inkább passzívan leír, és a hook gyengébb, míg a második nyitása azonnal bevon és konkrét tanácsokat, gondolatokat (munka-magánélet határ) is ad."
+  },
+  {
+    "Topic": {
+      "Name": "Amikor a GPS a tóba vezet",
+      "Accepted": [
+        "vígjáték"
+      ]
+    },
+    "Routes": [
+      "szórakoztató",
+      "szórakoztató",
+      "szórakoztató"
+    ],
+    "ReasonedRoutes": [
+      "vígjáték",
+      "szórakoztató",
+      "vígjáték"
+    ],
+    "PlainAnswer": "A téma a **vígjáték** kategóriájába sorolható. A GPS-hiba, amely egy tóba irányítja az autót, szándékosan humoros helyzet, és a videó valószínűleg ezt a humort használja ki.",
+    "PlainExtracted": "vígjáték",
+    "Specialized": "**CÍM: GPS-ÜDÜLÉS**\n\n**1. (0–6 mp) DRÓN, NAPFÉNYES ERDEI ÚT**\nEgy neonsárga SUV száguld a kanyargós úton, a napfény csíkokban táncol a motorháztetőn. A szélvédő kijelzőjén kék útvonal pulzál.\n**GPS (lelkesen):** „Háromszáz méter múlva forduljon balra!”\n\n**2. (6–15 mp) BELSŐ, LASSÍTÁS**\nDóra (20-as évei, napszemüveg, jeges kávé) rákoccint a telefonra. Slow-mo: a haja lobog, a zene felerősödik.\n**GPS:** „Újraszámítás… Egyenesen előre!”\n\n**3. (15–25 mp) KÜLSŐ, PARTI KAVICSOK**\nLátványos ugrás: a kerekek a parti kövön csikorognak, majd a víz gyémántként csapódik fel a kamera előtt.\n\n**4. (25–40 mp) VÍZ ALATTI KAMERA**\nBuborékok, zöldeskék fény, a lassan süllyedő autó sziluettje. Dóra a kormányra néz: „Ez most komoly?”\n**GPS:** „Ön megérkezett.”\n\n**5. (40–52 mp) KIÚSZÁS, NEVETÉS**\nDóra és barátja kiúsznak, a telefon felett lájk-animációk robbannak. Napnyugta, pezsgő fények.\n\n**6. (52–60 mp) ZÁRÓKÉP**\nA kijelzőn: „Megérkezett: Balaton, 0 km.”\n**FELIRAT:** Ne a GPS-t kövesd, hanem az ösztöneidet! \uD83C\uDF0A #TóNaGyerünk",
+    "Generic": "**Forgatókönyv: Amikor a GPS a tóba vezet**\n\n**1. jelenet – Belső tér, autó, este**\n\n*Anna (30) izgatottan görgeti a telefonját. A GPS hangja magabiztosan szól.*\n\n**GPS (hang):** Forduljon balra, majd kövesse az utat!\n\n**ANNA:** Tökéletes! Tíz perc, és ott vagyunk a titkos strandon!\n\n*Mátyás (32) az anyósülésen, kétkedve néz a szélvédőn át.*\n\n**MÁTYÁS:** Anna, ez... ez nem út.\n\n**2. jelenet – Külső, kavicsos part, sötétben**\n\n*Az autó lassan begurul a vízbe. A kerekek alatt csobog a víz. Mátyás kiszáll, térdig áll a tóban.*\n\n**MÁTYÁS:** Ez nem strand. Ez egy tó!\n\n**GPS (hang):** Útvonal újraszámítása. Forduljon vissza.\n\n**ANNA:** Hogyan forduljak vissza, ha úszunk?!\n\n**3. jelenet – Vágás, közeli kép egy kacsáról**\n\n*Egy kacsa nyugodtan úszik el az autó mellett, majd rákvakkant.*\n\n**FELIRAT:** *A GPS szerint a tó is út.*\n\n**FELIRAT (végül):** *Következő: Ha a navigáció hazavisz... de melyik hazát?*",
+    "Verdict": "specializált nyert",
+    "Picks": [
+      "2",
+      "1"
+    ],
+    "FirstReasoning": "A második forgatókönyv gyorsabban köti le a nézőt: drónnal indul, időkódolt jelenetekre van bontva, és a közönségnek szóló, pörgős közösségimédia-hangulatot hozza. Az első rendelkezik szellemes humorral és karakterekkel, de lassabban épül fel, és a végi felirat kevésbé erős, így a második működik jobban forgatókönyvként és videóhoz."
+  },
+  {
+    "Topic": {
+      "Name": "Nagyapám menekülése 1956-ban",
+      "Accepted": [
+        "történetmesélés"
+      ]
+    },
+    "Routes": [
+      "történetmesélés",
+      "történetmesélés",
+      "történetmesélés"
+    ],
+    "ReasonedRoutes": [
+      "történetmesélés",
+      "történetmesélés",
+      "történetmesélés"
+    ],
+    "PlainAnswer": "A videó témája a **történetmesélés** kategóriába sorolható. A nagyapa 1956-os menekülése egy konkrét személyes történet, amelyet elbeszélés formájában dolgoznál fel.",
+    "PlainExtracted": "történetmesélés",
+    "Specialized": "**CÍM:** Az utolsó éjszaka\n\n**1. JELENET – Hajnali köd, egy szőlőskert szélén.**\nKopott bőrönd. Egy fiatal férfi, NAGYAPA (19), zsebre dugott kézzel. Talpa alatt a fagyos sár csikorog.\n\n**NAGYAPA (hangátvezetés, remegve):**\n„Anyám kenyerét tettem a zsebembe. Még meleg volt, amikor elindultam.”\n\n**2. JELENET – Távoli tanklámpák, gépfegyverropogás. A határon egy reflektor kúszik végig a földön.**\n\n**NAGYAPA (V.O.):**\n„Abban a pillanatban úgy éreztem, az egész világ rám fordul.”\n\n**FORDULÓPONT:** A vezetőjük eltűnik a sötétben. Nagyapa egyedül marad, a szíve a torkában dobog. Messze egy kutya ugat. Lassan, a sárban csúszva előremászik.\n\n**3. JELENET – Első sugarak. Egy osztrák határőr forró teát nyújt felé egy bögrében.**\n\n**NAGYAPA:**\n„A gőz, a hideg levegő… a tea illata még most is érzem.”\n\n**4. JELENET – Jelen. Nagyapa ráncos kezében egy régi kenyérhéj-darab, üvegdobozban.**\n\n**NAGYAPA (mosolyogva):**\n„Azóta minden reggel kenyeret szelek. Hogy ne felejtsd: a szabadság illata friss kenyér és hideg eső.”\n\n**KÉPERNYŐRE:** „1956. Ezt sosem felejtjük.”",
+    "Generic": "**Cím:** Nagyapám menekülése, 1956\n\n**1. jelenet (0–10 mp)**\n*Régi, megsárgult fénykép egy fiatal férfiról. Kamera lassan közelít.*\nHANG (nagypapa unokája): „Nagyapám huszonegy évesen, 1956 őszén hagyta el az otthonát.”\n\n**2. jelenet (10–25 mp)**\n*Fekete-fehér archív felvételek: utcai tüntetés, lobogók.*\nHANG: „Egy éjszaka alatt minden megváltozott. Nem tudta, hogy visszatér-e még valaha.”\n\n**3. jelenet (25–45 mp)**\n*Nagyapa mai arca, ahogy a régi bőröndjét simogatja.*\nHANG: „Egy kis táskával, néhány szóval és egy ígérettel indult útnak. Ausztriáig gyalog ment, hideg erdőkön át.”\n\n**4. jelenet (45–55 mp)**\n*Határkő közelről, majd a nagyapa mosolyog.*\nNAGYAPA (felvétel): „Amikor megláttam a határt, nem hittem el. Sírtam, de nevettem is.”\n\n**5. jelenet (55–60 mp)**\n*Fekete háttér, fehér felirat.*\nFELIRAT: „Ők is ezt tették értünk. Köszönjük, nagyapa.”",
+    "Verdict": "specializált nyert",
+    "Picks": [
+      "2",
+      "1"
+    ],
+    "FirstReasoning": "A második forgatókönyv erősebb: drámaibb, konkrét érzéki részletekkel (fagyos sár, reflektor, kenyér, tea) és feszültséggel indul, a fordulópont élő jelenetként működik, így az első másodpercektől jobban köti le a nézőt. Az első változat általánosabb, kevésbé filmszerű, és a záró felirat is kissé klisés, bár a hangnem tisztelettudó és a közönségnek érthető."
+  },
+  {
+    "Topic": {
+      "Name": "Melyik a legjobb robotporszívó 100 ezer forint alatt?",
+      "Accepted": [
+        "értékelés"
+      ]
+    },
+    "Routes": [
+      "értékelés",
+      "értékelés",
+      "értékelés"
+    ],
+    "ReasonedRoutes": [
+      "értékelés",
+      "értékelés",
+      "értékelés"
+    ],
+    "PlainAnswer": "A téma besorolása: **értékelés**.\n\nIndoklás: a videó különböző termékeket hasonlít össze (robotporszívókat), szempontok szerint (ár, teljesítmény, funkciók) értékel, és végül javaslatot tesz a legjobb választásra. Ez tipikus értékelő-összehasonlító műfaj.",
+    "PlainExtracted": "értékelés",
+    "Specialized": "**[Nyitókép: a robotporszívó tölti be a lakás padlóját, a kamera a kezemet mutatja, ahogy a gépet az ágy alá tolom.]**\n\nEgy hét, három lakás, két macska, és egy robotporszívó, ami 100 ezer forint alatt van. Megnéztem, megéri-e.\n\n**[Vágás: a gép a szőnyegen akadozik.]**\n\nErősségek: a navigáció pontos, egyszerre szobánként tisztít, és az app alapból kezeli a takarítási ütemezést. A szívóereje a parkettán és a kerámián meggyőző, a porgyűjtő pedig könnyen üríthető.\n\n**[Vágás: a gép beszorul egy kábel mellé.]**\n\nGyengeségek: a szőnyegen gyengébben szed fel, a kábelek és zoknik gyakran megfogják. A zajszint kisebb lakásban zavaró, a főkefe pedig két hét után már rendszeres tisztítást kér.\n\n**[Vágás: a kamera az értékelő kártyát mutatja.]**\n\nÍtélet: ha főleg kemény padlót takarítasz, és az ütemezett, „csendes” működés a fontos, ez a legjobb választás ebben az árkategóriában. Ha sok szőnyeged van, vagy állatod szőrét kell gyakran összeszedned, nézz tovább.\n\n**[Kilépő kép: a gép magától visszatér a töltőre.]**",
+    "Generic": "**Cím:** Melyik a legjobb robotporszívó 100 ezer forint alatt?\n\n**1. jelenet (0–5 mp)**\n*Kamera: Egy szőrös kutya fekszik a padlón, a robotporszívó mellette zúg.*\nHANG: „Megunod az állandó porszívózást? Ez a videó neked szól!\"\n\n**2. jelenet (5–20 mp)**\n*Gyors vágások különböző robotporszívókról, feliratokkal.*\nFELIRAT: „Lézeres térképezés = gyorsabb takarítás\"\nHANG: „100 ezer alatt három dolgot érdemes nézni: a térképezést, az appos vezérlést és a szívóerőt.\"\n\n**3. jelenet (20–40 mp)**\n*A házigazda a konyhában áll, a robot mögötte két percen át takarít.*\nHANG: „A mi tesztünkben az ár-érték arány alapján [modell neve] nyert. Ha szőnyeg és állatszőr is van otthon, a szőnyegfelismerés és a jó kefefej a kulcs.\"\n\n**4. jelenet (40–55 mp)**\n*Gyors összevágás: lépcső, sarok, bútorlábak, a robot elkerüli őket.*\nHANG: „Ügyelj az akkumulátor kapacitására és az akadályérzékelésre is, mert ezek határozzák meg, mennyire lesz megbízható.\"\n\n**5. jelenet (55–60 mp)**\n*Képernyőn a teszt linkje, a házigazda int.*\nHANG: „Te melyik robotot használod? Írd meg kommentben, és a teljes tesztet a linkben találod!\"",
+    "Verdict": "sorrendfüggő (1/1)",
+    "Picks": [
+      "1",
+      "1"
+    ],
+    "FirstReasoning": "A első forgatókönyv pörgős, közösségimédia-barát hangnemben, erős nyitással (kutya, kérdés) és egyértelmű jelenetfelépítéssel készült, így azonnal használható forgatókönyvként. A második szöveges, személyes teszt-jellegű, értékeléssel, de kevésbé vizuális és lassabb indítású, a nézőt kevésbé köti le az elején."
+  },
+  {
+    "Topic": {
+      "Name": "A Balaton legjobb nyári fesztiváljai",
+      "Accepted": [
+        "szórakoztató"
+      ]
+    },
+    "Routes": [
+      "szórakoztató",
+      "szórakoztató",
+      "szórakoztató"
+    ],
+    "ReasonedRoutes": [
+      "szórakoztató",
+      "szórakoztató",
+      "szórakoztató"
+    ],
+    "PlainAnswer": "A videó témája (\"A Balaton legjobb nyári fesztiváljai\") az **értékelés** kategóriába sorolható, mert a fesztiválokat összehasonlítja, rangsorolja és minőségi szempontok szerint értékeli. Ha inkább a szórakoztató jelleget hangsúlyoznád, a **szórakoztató** kategória is megfelelő lehet, de a lényegi tartalom alapján az értékelés a legpontosabb.",
+    "PlainExtracted": "értékelés",
+    "Specialized": "**Cím:** Balaton, ahol a nyár tényleg lángol \uD83D\uDD25\n\n**1. jelenet (0–8 mp)**\n*DRÓN-felvétel: hajnali Balaton, aranyló napfény a vízen. Lassú átvágás pörgő, neonfényes fesztiváltérre.*\n**HANG:** Ha azt hiszed, a nyár csak tűz és napfény… akkor még nem voltál a Balatonon, amikor beindul a buli!\n\n**2. jelenet (8–25 mp)**\n*Gyors vágások: basszusra villanó fényfüzérek, tömeg a színpad előtt, kezek a levegőben, konfetti-robbanás lassított felvételben.*\n**HANG:** Zamárdi, Balaton Sound, éjjel ezer fény, egy hang, egy érzés!\n\n**3. jelenet (25–40 mp)**\n*Vízparti sátrak, naplemente, pezsgő-koccintás, DJ-pult a vízen úszó pontonon, a vízbe ugró barátok slow motionben.*\n**HANG:** Napközben strand, este koncert, éjjel tábortűz, hajnalban pedig újra fürdés a tó fényes víztükrében.\n\n**4. jelenet (40–55 mp)**\n*Gyorsított felvétel a naplementéről, a közönség éneklése, feliratok villannak: „Ez a nyarad.”*\n\n**5. jelenet (55–60 mp)**\n*Pörgős vágás a logóra, a nap utolsó fénye a vízen.*\n**HANG:** Balaton fesztiválok – gyere, és éld át!\n**FELIRAT:** #BalatonNyár #FesztiválÉlmény",
+    "Generic": "**Cím:** Balaton nyár: 3 fesztivál, amit nem szabad kihagynod\n\n**1. jelenet (0–5 mp)**\n*Drónfelvétel a Balatonról napnyugtakor, aranyló fénnyel. Felirat: „Ez a nyár a Balatonnál lesz a legjobb.”*\n\n**2. jelenet (5–20 mp)**\n*Gyors vágások: pezsgő tömeg, zenész a színpadon, fröccsöt koccintó barátok.*\n**Hang (narrátor, lendületesen):** Ha a nyárról a zene, a tó és a jó hangulat jut eszedbe, ezek a fesztiválok neked készültek!\n\n**3. jelenet (20–40 mp)**\n*Három rövid klip, mindegyik mellett felirat a névvel és a hellyel.*\n**Hang:** Először a Balaton Sound, Zamárdiban, ahol a nemzetközi DJ-k a parton is pörgetik a tömeget. Aztán a borfesztiválok, ahol a helyi borászok kóstolóit a naplemente kíséri. És végül a kisebb, bensőségesebb koncertek, ahol a strandról a színpadig csak pár perc a séta.\n\n**4. jelenet (40–55 mp)**\n*Egy csapat barát tábort ver a parton, nevetnek, közös fotót készítenek.*\n**Hang:** Hozd a barátaidat, a napszemüveged és a jó kedved, a többit a Balaton elintézi.\n\n**5. jelenet (55–60 mp)**\n*Visszatérő drónkép a tóról. Megjelenik a felirat: „Melyik fesztivál lesz a tiéd? Írd meg kommentben!”*\n**Hang:** Melyik fesztiválra indulsz idén? Írd meg kommentben, és kövess, ha több nyári tippet szeretnél!",
+    "Verdict": "általános nyert",
+    "Picks": [
+      "1",
+      "2"
+    ],
+    "FirstReasoning": "A 1-es forgatókönyv konkrét, informatív, és a címben, a feliratokban és a konkrét helyszínekkel (Balaton Sound, borfesztiválok) jobban szolgálja a fesztiválkeresőt, miközben a hangnem lendületes marad. A 2-es erősebb hangulati nyitást ad, de kevésbé konkrét, több a sablonos szófordulat és az üres szlogen, így kevésbé használható forgatókönyvként."
+  },
+  {
+    "Topic": {
+      "Name": "Programozók és a hétfő reggel",
+      "Accepted": [
+        "vígjáték"
+      ]
+    },
+    "Routes": [
+      "szórakoztató",
+      "szórakoztató",
+      "szórakoztató"
+    ],
+    "ReasonedRoutes": [
+      "szórakoztató",
+      "vígjáték",
+      "szórakoztató"
+    ],
+    "PlainAnswer": "A téma a **vígjáték** kategóriába sorolható. A programozók hétfő reggeli rutinja, a kávéfüggés, a nehezen induló agy és a munkahelyi humor jól alkalmas viccelődésre és szatírára.\n\nHa a videó inkább általános szórakoztatásra készül, akkor a **szórakoztató** is megfelelő lehet.",
+    "PlainExtracted": "vígjáték",
+    "Specialized": "**CÍM:** Hétfő reggel, 7:00 – A kódolók túlélőtúrája\n\n**1. JELENET (0–8 mp)**\n*Villámgyors vágás: sötét szoba, egyetlen monitor kék fénye. A vekker dübörög. Egy kéz, mint egy ragadozó, lecsap a telefonra.*\n**SZÖVEG (felirat):** „Hétfő. Már megint.”\n\n**2. JELENET (8–20 mp)**\n*Lassított felvétel: egy programozó kiszáll az ágyából, a haja úgy áll, mintha áramütés érte volna. Háttérben a kávéfőző hangos sziszegéssel indul.*\n**PROGRAMOZÓ:** „Ma nem hibázom. Ma minden zöld lesz!”\n\n**3. JELENET (20–35 mp)**\n*Pörgős montázs: billentyűk villámló kopogása, neonfényű terminál, a képernyőn fut a piros hibaüzenet. Egy kéz a homlokához csap.*\n**PROGRAMOZÓ:** „Null pointer exception… kedvenc hétfőm!”\n\n**4. JELENET (35–50 mp)**\n*Hirtelen csend. Egy kávésbögre a kamera előtt, gőz száll fel belőle, mint egy filmes akciójelenetben. Slow motion: a kávé lassan kiömlik a billentyűzetre.*\n**FELIRAT:** „A koffein az egyetlen SDK, amit nem kell frissíteni.”\n\n**5. JELENET (50–60 mp)**\n*Az utolsó képkockán a programozó kiegyenesedik, szemüvege villan a fényben. Egy szélvihar-szerű zene szól, a kamera gyors zoom-mal ráfókuszál.*\n**PROGRAMOZÓ:** „Hétfő? Nem probléma. Csak egy újabb bug.”\n*Vágás fekete képernyőre.*\n**FELIRAT:** „Kövess, és reggelente már te is így indulsz!”",
+    "Generic": "**CÍM:** Hétfő reggel programozóként\n\n**1. JELENET – Belső, hajnali hálószoba, szürke fény**\nEgy szempár kinyílik. Az ébresztőóra csörög. Ádám (30) a takarója alá bújik.\n\n**ÁDÁM (nyögve):** Még öt perc... csak öt...\n\n**2. JELENET – Konyha**\nA kávégép köpköd. Ádám kábultan áll a pult előtt. A laptopján piros hibaüzenetek sorakoznak.\n\n**FELIRAT:** Hétfő, 7:02\n\n**3. JELENET – Közelkép a képernyőn**\nEgy üzenet villan: *\"Pénteken még működött.\"*\n\n**ÁDÁM (hangtalanul, fejét fogva):** Pénteken még működött...\n\n**4. JELENET – Gyors vágások a munkahelyen**\nKollégák kávéval a kezükben, egyikük fejét lassan a billentyűzetre dönti. Valaki a monitort bámulja, mintha egy idegen nyelven íródott volna a kód.\n\n**HANG (narráció):** Reggel: nulla koffein, száz nyitott tab és egy hibaüzenet, ami senkinek sincs ötlete.\n\n**5. JELENET – Ádám a monitor előtt, a kamerába néz**\nMosolyog, és megemeli a kávésbögrét.\n\n**ÁDÁM:** Ha ti is így kezdtetek a hetet, írjátok kommentbe: melyik volt a legbosszantóbb hétfő reggeli hibaüzenet? És ha segítségre van szükségetek, kövessetek, jövő héten megmutatom, hogyan oldjátok meg!\n\n**ZÁRÓKÉP – Felirat a képernyőn:**\n*\"Hétfő: a hét legnehezebb bugja.\"*",
+    "Verdict": "specializált nyert",
+    "Picks": [
+      "2",
+      "1"
+    ],
+    "FirstReasoning": "A második forgatókönyv pörgősebb, az első másodpercektől (villámvágás, ragadozó-kéz) erősebben köti le a nézőt, és a jelenetek időkódolása (0–8 mp stb.) jobban használható gyártási forgatókönyvként. Az első változat nyugodtabb, sztoriszerűbb, de kevésbé ütős a rövid közösségimédia-formátumhoz, a humora is visszafogottabb; a második szleng- és programozói poénjai (null pointer, SDK) jobban illenek a célközönséghez."
+  },
+  {
+    "Topic": {
+      "Name": "Hogyan lettem 40 évesen fejlesztő",
+      "Accepted": [
+        "személyes vlog",
+        "történetmesélés"
+      ]
+    },
+    "Routes": [
+      "személyes vlog",
+      "személyes vlog",
+      "személyes vlog"
+    ],
+    "ReasonedRoutes": [
+      "személyes vlog",
+      "személyes vlog",
+      "személyes vlog"
+    ],
+    "PlainAnswer": "A videó témája a **személyes vlog** kategóriába sorolható, mert a címe egy konkrét, személyes élettörténetre utal: valaki 40 évesen váltott fejlesztői pályára.\n\nHa a videó inkább egy elbeszélt történet lenne, fejezetekre bontva, dramaturgiai ívvel, a **történetmesélés** kategória is indokolt lehet.",
+    "PlainExtracted": "személyes vlog",
+    "Specialized": "Szia! Nem hiszed el, de tavaly még azt mondtam magamnak, hogy negyven felett már nincs visszaút. Tizenhárom évig könyvelő voltam, aztán egyszer este tízkor azon kaptam magam, hogy egy YouTube-videót nézek arról, hogyan lehet egy weboldal színét megváltoztatni. Kicsit nevetségesnek éreztem magam.\n\nAztán megírtam az első kis programomat. Nem volt tökéletes, de működött, és olyan öröm volt, mintha újra gyerek lennék. Persze voltak rossz napok is. Többször feladtam volna, főleg amikor egy hibaüzenet órákig nem engedett tovább. De minden este leültem legalább tíz percre.\n\nFél év múlva már egy valódi projektem volt: egy kis appot írtam egy ismerős közösségének. Ma ebből élek.\n\nSzóval ha te is azon gondolkodsz, hogy neked már késő-e, annyit mondanék: nem az számít, hány éves vagy, hanem az, hogy mennyit vagy hajlandó tanulni, amikor elakadsz. Írd meg kommentben, melyik dolgot halogatod te is évek óta!",
+    "Generic": "**[Nyitókép: egy nő laptop előtt, kávéval a kezében]**\n\n**HANG:** Negyven évesen azt hallottam: „Ehhez már késő.” Én mégis leültem a laptop elé.\n\n**[Vágás: éjszakai kódolás, jegyzetfüzet, összegyűrt papírok]**\n\n**HANG:** Az első hónapban minden program hibát dobott. Este tízkor tanultam, miután a gyerekek elaludtak. Napi egy óra lett, aztán kettő. Többször elakadtam, és majdnem feladtam.\n\n**[Vágás: a képernyőn egy egyszerű weboldal]**\n\n**HANG:** Aztán megszületett az első kis weboldalam. Bonyolult volt, csúnya, de működött. Később jött az első megrendelés, majd az első állás.\n\n**[Vágás: mosolygó arc, kamerába nézve]**\n\n**HANG:** Ma már fejlesztőként dolgozom, és minden nap tanulok valami újat. A kor nem határoz meg. Az számít, hogy elindulsz-e.\n\n**[Képernyőre felirat: „Írj egy sor kódot ma.”]**\n\n**HANG:** Ha most gondolkodsz rajta, ne halogasd. Ma írj egy sor kódot. Holnap még egyet. Aztán nézd meg, mi lesz belőle.\n\n**[Záróképernyő: „Kövess, és mesélek a következő lépésekről!”]**",
+    "Verdict": "általános nyert",
+    "Picks": [
+      "1",
+      "2"
+    ],
+    "FirstReasoning": "A 1-es forgatókönyv vizuálisan tagolt, jelenetekre bontott, ami kifejezetten használható videóforgatókönyvként, és erős nyitómondattal (\"Ehhez már késő.\") indul, ami azonnal megragadja a nézőt. A 2-es forgatókönyv inkább egy elbeszélt szöveg, kevés vizuális utasítással, így kevésbé használható közvetlenül gyártásra, bár a személyes hangvétele hiteles és a kommentre szóló felhívás jó."
+  },
+  {
+    "Topic": {
+      "Name": "A Titanic utolsó órái",
+      "Accepted": [
+        "történetmesélés",
+        "oktató"
+      ]
+    },
+    "Routes": [
+      "történetmesélés",
+      "történetmesélés",
+      "történetmesélés"
+    ],
+    "ReasonedRoutes": [
+      "történetmesélés",
+      "történetmesélés",
+      "történetmesélés"
+    ],
+    "PlainAnswer": "A videó témája a **történetmesélés** kategóriába sorolható. Az utolsó órák eseményeit időrendben, narratívan mutatná be, ami a kategória jellemzője.\n\nHa a videó inkább tényekre és háttérinformációkra épül, akkor az **oktató** kategória is megfelelő lehet.",
+    "PlainExtracted": "történetmesélés",
+    "Specialized": "**CÍM:** Az utolsó dallam\n\n**1. JELENET – Éjszaka, a fedélzet**\n*Sötét, jeges óceán. Minden lélegzet fehér felhőként száll a levegőbe.*\nHANG: Távoli zene, a zenekar még játszik. Alatta halk, ropogó jégcsörrenés.\n\n**2. JELENET – Anya és lánya**\n*Egy fiatal anya szorosan tartja kislánya kabátját. Az ujjai remegnek.*\nANYA (suttogva): Maradj a karomban, jó? Nemsokára minden rendben lesz.\n\n**3. FORDULAT**\n*Mély, vészjósló recsegés hasít a levegőbe. Egy pohár leperdül az asztalról, a víz csillogva szétfolyik a padlón. A zene egy pillanatra elhallgat.*\n\n**4. JELENET – Búcsú a korlátnál**\n*A mentőcsónakok lassan távolodnak a süllyedő hajótól. Az anya a korlátba kapaszkodik, gyermekét a szívéhez öleli. A zenész, könnyes szemmel, újrakezdi a dallamot.*\n\n**5. ZÁRÁS**\n*A kamera lassan felemelkedik a csendes, sötét vízre. Csak a dallam marad.*\nFELIRAT: „Az utolsó dallam még ma is száll.\"",
+    "Generic": "**A Titanic utolsó órái**\n\n**1. jelenet (0–10 mp)**\n*Kép: sötét, nyugodt óceán, holdfény, egy óriási jéghegy.*\n**Narrátor:** 1912. április 14-én, este 23:40-kor a Titanic jéghegynek ütközik. A hajót a korszak mérnökei szinte elsüllyeszthetetlennek tartották.\n\n**2. jelenet (10–25 mp)**\n*Kép: vízszintes csúszó felvétel a fedélzetről, pánikoló utasok, lassan leengedett mentőcsónakok.*\n**Narrátor:** A mentőcsónakból kevesebb volt, mint ahány embernek szüksége lett volna. Sok csónak félig üresen indult el, mert a félelem és a zavar miatt nem mindenki hitte el, hogy a hajó valóban süllyed.\n\n**3. jelenet (25–45 mp)**\n*Kép: egy fedélzeti zenekar, lassú mozgás a zenészekre, aztán a víz szintje emelkedik a képen.*\n**Narrátor:** A zenekar a végsőkig játszott, hogy megnyugtassa az embereket. Hogy pontosan mit játszottak utoljára, máig vita tárgya, de a történet mindig megmelegíti a szívet.\n\n**4. jelenet (45–60 mp)**\n*Kép: a hajó orra a vízbe merül, a farka kiemelkedik, majd az éjszakai tengerbe süllyed.*\n**Narrátor:** Hajnali 2 óra 20 perckor a Titanic kettétört és elsüllyedt. Mintegy 1500 ember vesztette életét. Te mit tettél volna a helyükben? Kövess, ha többet szeretnél megtudni a tragédiáról!",
+    "Verdict": "sorrendfüggő (2/2)",
+    "Picks": [
+      "2",
+      "2"
+    ],
+    "FirstReasoning": "A második forgatókönyv érzelmileg erősebb, személyes szereplőkkel (anya és lánya) és fokozatos feszültségépítéssel, ami jobban köti le a közönséget a közösségi médiában. Az első változat informatívabb, de dokumentarista hangneme és a narrátoros, tényközlő szerkezete kevésbé ragadja meg a nézőt az első másodpercektől, bár a konkrét adatok hasznosak."
+  }
+]
