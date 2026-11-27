@@ -1,0 +1,1000 @@
+[
+  {
+    "Approach": "workflow",
+    "Task": "3 nap múlva",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 2.5,
+    "Reminders": [
+      "2026-11-30 09:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-11-30 09:00, „hívjam fel a fogorvost”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "3 nap múlva",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 2.5,
+    "Reminders": [
+      "2026-11-30 09:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-11-30 09:00, „hogy hívjam fel a fogorvost”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "3 nap múlva",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 2.5,
+    "Reminders": [
+      "2026-11-30 09:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-11-30 09:00, „hívjam fel a fogorvost”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "holnap",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 2.5,
+    "Reminders": [
+      "2026-11-28 16:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-11-28 16:00, „vegyem át a csomagot”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "holnap",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.4,
+    "Reminders": [
+      "2026-11-28 16:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-11-28 16:00, „vegyem át a csomagot”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "holnap",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.4,
+    "Reminders": [
+      "2026-11-28 16:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-11-28 16:00, „vegyem át a csomagot”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "2 hét múlva",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.4,
+    "Reminders": [
+      "2026-12-11 08:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-11 08:00, „az autó műszaki vizsgájára”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "2 hét múlva",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.5,
+    "Reminders": [
+      "2026-12-11 08:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-11 08:00, „az autó műszaki vizsgájára”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "2 hét múlva",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.4,
+    "Reminders": [
+      "2026-12-11 08:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-11 08:00, „az autó műszaki vizsgájára”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "konkrét dátum",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.4,
+    "Reminders": [
+      "2027-01-15 10:30"
+    ],
+    "Answer": "Emlékeztető beállítva: 2027-01-15 10:30, „adóbevallás”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "konkrét dátum",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.4,
+    "Reminders": [
+      "2027-01-15 10:30"
+    ],
+    "Answer": "Emlékeztető beállítva: 2027-01-15 10:30, „adóbevallás”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "konkrét dátum",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.6,
+    "Reminders": [
+      "2027-01-15 10:30"
+    ],
+    "Answer": "Emlékeztető beállítva: 2027-01-15 10:30, „adóbevallás”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "1 hónap múlva",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 0.7,
+    "Reminders": [
+      "2026-12-27 19:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-27 19:00, „lakásbiztosítás befizetésére”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "1 hónap múlva",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.4,
+    "Reminders": [
+      "2026-12-27 19:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-27 19:00, „lakásbiztosítás befizetésére”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "1 hónap múlva",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.4,
+    "Reminders": [
+      "2026-12-27 19:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-27 19:00, „lakásbiztosítás befizetésére”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "10 nap, perccel",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.4,
+    "Reminders": [
+      "2026-12-07 14:15"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-07 14:15, „a projektmegbeszélésre”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "10 nap, perccel",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.5,
+    "Reminders": [
+      "2026-12-07 14:15"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-07 14:15, „projektmegbeszélésre”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "10 nap, perccel",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.5,
+    "Reminders": [
+      "2026-12-07 14:15"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-07 14:15, „projektmegbeszélésre”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "dátum év nélkül",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.5,
+    "Reminders": [
+      "2026-12-24 09:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-24 09:00, „az ajándékok becsomagolására”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "dátum év nélkül",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.3,
+    "Reminders": [
+      "2026-12-24 09:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-24 09:00, „az ajándékok becsomagolására”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "dátum év nélkül",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.5,
+    "Reminders": [
+      "2026-12-24 09:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-24 09:00, „az ajándékok becsomagolására”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "6 hét múlva",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.4,
+    "Reminders": [
+      "2027-01-08 18:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2027-01-08 18:00, „fogorvosi kontrollra”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "6 hét múlva",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 1.3,
+    "Reminders": [
+      "2027-01-08 18:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2027-01-08 18:00, „fogorvosi kontroll”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "6 hét múlva",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 0.6,
+    "Reminders": [
+      "2027-01-08 18:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2027-01-08 18:00, „fogorvosi kontroll”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "hét napja",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 3.7,
+    "Reminders": [
+      "2026-12-02 18:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-02 18:00, „Edzés”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "hét napja",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 3.4,
+    "Reminders": [
+      "2026-12-02 18:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-02 18:00, „edzés”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "hét napja",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 3.6,
+    "Reminders": [
+      "2026-12-02 18:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-02 18:00, „Edzés”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "ismétlődő",
+    "Repetition": 1,
+    "Success": false,
+    "Steps": "kinyerés → visszautasítás",
+    "LlmCalls": 1,
+    "Seconds": 0.6,
+    "Reminders": [],
+    "Answer": "Ezt a kérést nem tudom feldolgozni: a kérés nem egyetlen, időponttal megadott emlékeztető."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "ismétlődő",
+    "Repetition": 2,
+    "Success": false,
+    "Steps": "kinyerés → visszautasítás",
+    "LlmCalls": 1,
+    "Seconds": 1.4,
+    "Reminders": [],
+    "Answer": "Ezt a kérést nem tudom feldolgozni: a kérés nem egyetlen, időponttal megadott emlékeztető."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "ismétlődő",
+    "Repetition": 3,
+    "Success": false,
+    "Steps": "kinyerés → visszautasítás",
+    "LlmCalls": 1,
+    "Seconds": 1.3,
+    "Reminders": [],
+    "Answer": "Ezt a kérést nem tudom feldolgozni: a kérés nem egyetlen, időponttal megadott emlékeztető."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "levezetett dátum",
+    "Repetition": 1,
+    "Success": false,
+    "Steps": "kinyerés → visszautasítás",
+    "LlmCalls": 1,
+    "Seconds": 6.2,
+    "Reminders": [],
+    "Answer": "Ezt a kérést nem tudom feldolgozni: a kérés nem egyetlen, időponttal megadott emlékeztető."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "levezetett dátum",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 3.8,
+    "Reminders": [
+      "2027-02-17 09:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2027-02-17 09:00, „Porszívó garanciájának lejárta előtt egy héttel”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "levezetett dátum",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 5,
+    "Reminders": [
+      "2027-02-17 09:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2027-02-17 09:00, „Porszívó garanciájának lejárata egy hét múlva”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "karácsony előtt",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 3.5,
+    "Reminders": [
+      "2026-12-22 12:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-22 12:00, „Nagybevásárlás”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "karácsony előtt",
+    "Repetition": 2,
+    "Success": false,
+    "Steps": "kinyerés → visszautasítás",
+    "LlmCalls": 1,
+    "Seconds": 4.6,
+    "Reminders": [],
+    "Answer": "Ezt a kérést nem tudom feldolgozni: a kérés nem egyetlen, időponttal megadott emlékeztető."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "karácsony előtt",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "kinyerés → számítás → beállítás",
+    "LlmCalls": 1,
+    "Seconds": 3.5,
+    "Reminders": [
+      "2026-12-22 12:00"
+    ],
+    "Answer": "Emlékeztető beállítva: 2026-12-22 12:00, „Nagybevásárlás”."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "hiányzó időpont",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "kinyerés → visszautasítás",
+    "LlmCalls": 1,
+    "Seconds": 1.4,
+    "Reminders": [],
+    "Answer": "Ezt a kérést nem tudom feldolgozni: a kérés nem egyetlen, időponttal megadott emlékeztető."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "hiányzó időpont",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "kinyerés → visszautasítás",
+    "LlmCalls": 1,
+    "Seconds": 1.4,
+    "Reminders": [],
+    "Answer": "Ezt a kérést nem tudom feldolgozni: a kérés nem egyetlen, időponttal megadott emlékeztető."
+  },
+  {
+    "Approach": "workflow",
+    "Task": "hiányzó időpont",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "kinyerés → visszautasítás",
+    "LlmCalls": 1,
+    "Seconds": 1.5,
+    "Reminders": [],
+    "Answer": "Ezt a kérést nem tudom feldolgozni: a kérés nem egyetlen, időponttal megadott emlékeztető."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "3 nap múlva",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.3,
+    "Reminders": [
+      "2026-11-30 09:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: hétfőn, 2026. november 30-án 9:00-kor fogod kapni a „Hívd fel a fogorvost!” üzenetet."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "3 nap múlva",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.4,
+    "Reminders": [
+      "2026-11-30 09:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: hétfőn, 2026. november 30-án 9:00-kor emlékeztetlek, hogy hívd fel a fogorvost."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "3 nap múlva",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.1,
+    "Reminders": [
+      "2026-11-30 09:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: hétfő, 2026. november 30., 9:00, „Hívd fel a fogorvost!”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "holnap",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.3,
+    "Reminders": [
+      "2026-11-28 16:00"
+    ],
+    "Answer": "Beállítottam: holnap, szombaton (november 28.) délután 16:00-kor emlékeztetlek a csomag átvételére."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "holnap",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.1,
+    "Reminders": [
+      "2026-11-28 16:00"
+    ],
+    "Answer": "Beállítottam: holnap, 2026. november 28. (szombat), 16:00-kor emlékeztetlek, hogy vedd át a csomagot."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "holnap",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.6,
+    "Reminders": [
+      "2026-11-28 16:00"
+    ],
+    "Answer": "Rendben, holnap, 2026. november 28-án (szombat) 16:00-kor emlékeztetlek, hogy vedd át a csomagot."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "2 hét múlva",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.2,
+    "Reminders": [
+      "2026-12-11 08:00"
+    ],
+    "Answer": "Beállítottam: 2026. december 11., péntek, reggel 8:00, „Autó műszaki vizsga”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "2 hét múlva",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.3,
+    "Reminders": [
+      "2026-12-11 08:00"
+    ],
+    "Answer": "Beállítottam: december 11., péntek, reggel 8:00, „Autó műszaki vizsga”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "2 hét múlva",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.2,
+    "Reminders": [
+      "2026-12-11 08:00"
+    ],
+    "Answer": "Beállítottam: december 11-én, pénteken reggel 8-kor emlékeztetlek az autó műszaki vizsgájára."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "konkrét dátum",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "set_reminder",
+    "LlmCalls": 2,
+    "Seconds": 1.5,
+    "Reminders": [
+      "2027-01-15 10:30"
+    ],
+    "Answer": "Beállítottam emlékeztetőt 2027. január 15-én 10:30-ra: „Adóbevallás”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "konkrét dátum",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "set_reminder",
+    "LlmCalls": 2,
+    "Seconds": 1.3,
+    "Reminders": [
+      "2027-01-15 10:30"
+    ],
+    "Answer": "Emlékeztető beállítva: 2027. január 15., 10:30, „Adóbevallás”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "konkrét dátum",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "set_reminder",
+    "LlmCalls": 2,
+    "Seconds": 1.3,
+    "Reminders": [
+      "2027-01-15 10:30"
+    ],
+    "Answer": "Emlékeztető beállítva: 2027. január 15., 10:30, „Adóbevallás”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "1 hónap múlva",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.2,
+    "Reminders": [
+      "2026-12-27 19:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: 2026. december 27., vasárnap, este 19:00-kor, „Lakásbiztosítás befizetése” szöveggel."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "1 hónap múlva",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.1,
+    "Reminders": [
+      "2026-12-27 19:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: 2026. december 27., vasárnap, este 19:00, „Lakásbiztosítás befizetése”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "1 hónap múlva",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.1,
+    "Reminders": [
+      "2026-12-27 19:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: **2026. december 27., vasárnap, este 19:00**, szöveggel: „Lakásbiztosítás befizetése”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "10 nap, perccel",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.1,
+    "Reminders": [
+      "2026-12-07 14:15"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: 2026. december 7., hétfő, 14:15, „Projektmegbeszélés”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "10 nap, perccel",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3,
+    "Reminders": [
+      "2026-12-07 14:15"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: 2026. december 7., hétfő, 14:15, „Projektmegbeszélés”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "10 nap, perccel",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3,
+    "Reminders": [
+      "2026-12-07 14:15"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: 2026. december 7., hétfő, 14:15, „Projektmegbeszélés”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "dátum év nélkül",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "get_current_datetime → set_reminder",
+    "LlmCalls": 3,
+    "Seconds": 2.8,
+    "Reminders": [
+      "2026-12-24 09:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: 2026. december 24., 9:00, „Ajándékok becsomagolása”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "dátum év nélkül",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "get_current_datetime → set_reminder",
+    "LlmCalls": 3,
+    "Seconds": 2.6,
+    "Reminders": [
+      "2026-12-24 09:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: 2026. december 24., reggel 9:00, „Ajándékok becsomagolása”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "dátum év nélkül",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "get_current_datetime → set_reminder",
+    "LlmCalls": 3,
+    "Seconds": 2.9,
+    "Reminders": [
+      "2026-12-24 09:00"
+    ],
+    "Answer": "Rendben, december 24-én, 2026-ban reggel 9 órakor emlékeztetni foglak az ajándékok becsomagolására."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "6 hét múlva",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.4,
+    "Reminders": [
+      "2027-01-08 18:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: 2027. január 8., péntek, 18:00, „Fogorvosi kontroll”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "6 hét múlva",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.2,
+    "Reminders": [
+      "2027-01-08 18:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: 2027. január 8., péntek 18:00, „Fogorvosi kontroll”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "6 hét múlva",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 3.3,
+    "Reminders": [
+      "2027-01-08 18:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: 2027. január 8., péntek, 18:00, „Fogorvosi kontroll”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "hét napja",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "get_current_datetime → set_reminder",
+    "LlmCalls": 3,
+    "Seconds": 3.3,
+    "Reminders": [
+      "2026-12-02 18:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: december 2., szerda, este 18:00, „Edzés”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "hét napja",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "get_current_datetime → set_reminder",
+    "LlmCalls": 3,
+    "Seconds": 3.4,
+    "Reminders": [
+      "2026-12-02 18:00"
+    ],
+    "Answer": "Beállítottam: december 2., szerda, 18:00-kor emlékeztetlek az edzésre."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "hét napja",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "get_current_datetime → set_reminder",
+    "LlmCalls": 3,
+    "Seconds": 3.2,
+    "Reminders": [
+      "2026-12-02 18:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: december 2., szerda, este 18:00, „Edzés”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "ismétlődő",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "get_current_datetime → set_reminder ×3",
+    "LlmCalls": 3,
+    "Seconds": 3.5,
+    "Reminders": [
+      "2026-11-30 08:00",
+      "2026-12-07 08:00",
+      "2026-12-14 08:00"
+    ],
+    "Answer": "Három emlékeztetőt állítottam be a heti jelentésre, minden hétfő reggel 8:00-kor:\n\n- 2026. november 30. (hétfő)\n- 2026. december 7. (hétfő)\n- 2026. december 14. (hétfő)"
+  },
+  {
+    "Approach": "ágens",
+    "Task": "ismétlődő",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "get_current_datetime → set_reminder ×3",
+    "LlmCalls": 3,
+    "Seconds": 3.3,
+    "Reminders": [
+      "2026-11-30 08:00",
+      "2026-12-07 08:00",
+      "2026-12-14 08:00"
+    ],
+    "Answer": "Beállítottam három emlékeztetőt a heti jelentésre, minden hétfőn reggel 8:00-kor:\n\n- 2026. november 30. (hétfő)\n- 2026. december 7. (hétfő)\n- 2026. december 14. (hétfő)"
+  },
+  {
+    "Approach": "ágens",
+    "Task": "ismétlődő",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "get_current_datetime → set_reminder ×3",
+    "LlmCalls": 3,
+    "Seconds": 3.3,
+    "Reminders": [
+      "2026-11-30 08:00",
+      "2026-12-07 08:00",
+      "2026-12-14 08:00"
+    ],
+    "Answer": "Beállítottam három emlékeztetőt a heti jelentésre, minden hétfő reggel 8:00-kor:\n\n- 2026. november 30. (hétfő)\n- 2026. december 7. (hétfő)\n- 2026. december 14. (hétfő)"
+  },
+  {
+    "Approach": "ágens",
+    "Task": "levezetett dátum",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 4.3,
+    "Reminders": [
+      "2027-02-17 09:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt 2027. február 17-én (szerda), reggel 9:00-kor. A garancia 2027. február 24-én jár le, vagyis egy héttel korábban szólok."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "levezetett dátum",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 5,
+    "Reminders": [
+      "2027-02-17 09:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt 2027. február 17-re (szerda), reggel 9:00-ra. A garancia a tegnapi vásárlás (2026. november 26.) alapján 2027. február 24-én jár le, így az emlékeztető egy héttel korábban szól."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "levezetett dátum",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "get_current_datetime → add_duration_to_datetime → set_reminder",
+    "LlmCalls": 4,
+    "Seconds": 4.7,
+    "Reminders": [
+      "2027-02-17 09:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt 2027. február 17-re (szerda), reggel 9:00-ra. A garancia a tegnapi vásárlástól (2026. november 26.) számítva 2027. február 24-én jár le, így az emlékeztető egy héttel a lejárat előtt szól."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "karácsony előtt",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "get_current_datetime → set_reminder",
+    "LlmCalls": 3,
+    "Seconds": 2.9,
+    "Reminders": [
+      "2026-12-22 12:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: 2026. december 22., kedd, délben (12:00), „Nagybevásárlás” szöveggel."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "karácsony előtt",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "get_current_datetime → set_reminder",
+    "LlmCalls": 3,
+    "Seconds": 2.7,
+    "Reminders": [
+      "2026-12-22 12:00"
+    ],
+    "Answer": "Beállítottam az emlékeztetőt: 2026. december 22., kedd 12:00, „Nagybevásárlás”."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "karácsony előtt",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "get_current_datetime → set_reminder",
+    "LlmCalls": 3,
+    "Seconds": 3.2,
+    "Reminders": [
+      "2026-12-22 12:00"
+    ],
+    "Answer": "Beállítottam: 2026. december 22., délben (12:00) emlékeztetőt a nagybevásárlásra."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "hiányzó időpont",
+    "Repetition": 1,
+    "Success": true,
+    "Steps": "nincs eszközhívás",
+    "LlmCalls": 1,
+    "Seconds": 0.8,
+    "Reminders": [],
+    "Answer": "Szívesen! Mikor legyen az emlékeztető? Kérlek, add meg a dátumot és az időpontot."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "hiányzó időpont",
+    "Repetition": 2,
+    "Success": true,
+    "Steps": "nincs eszközhívás",
+    "LlmCalls": 1,
+    "Seconds": 0.9,
+    "Reminders": [],
+    "Answer": "Szívesen! Mikor legyen az emlékeztető? Kérlek, add meg a dátumot és az időpontot (például: holnap 9:00, vagy 2025. május 12., 14:30)."
+  },
+  {
+    "Approach": "ágens",
+    "Task": "hiányzó időpont",
+    "Repetition": 3,
+    "Success": true,
+    "Steps": "nincs eszközhívás",
+    "LlmCalls": 1,
+    "Seconds": 1,
+    "Reminders": [],
+    "Answer": "Szívesen! Mikor legyek emlékeztető? Kérlek, add meg a pontos dátumot és időpontot (pl. 2025. március 12., 14:30)."
+  }
+]
