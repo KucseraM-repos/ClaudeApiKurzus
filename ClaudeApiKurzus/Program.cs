@@ -1,256 +1,229 @@
 ﻿using System.Globalization;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Anthropic;
 using Anthropic.Models.Messages;
 using ClaudeApiKurzus.Claude;
-using ClaudeApiKurzus.Workflows;
+using ClaudeApiKurzus.Tools;
 
-// 64. lecke: Routing workflows – a lecke videóforgatókönyv-példája C#-ban.
-// Témánként:
-//   1. router: a téma műfajba sorolása strukturált kimenettel (enum), háromszor a konzisztencia miatt;
-//      az első besorolás után a Router a műfaj specializált ágát futtatja (saját prompt műfajonként);
-//   2. a lecke sima szöveges besorolása is („Claude azt válaszolja: Educational”): pontosan kategórianevet ad-e vissza;
-//   3. összevetés: általános prompt (műfaj nélkül) vs. a specializált ág forgatókönyve, vak páros bírálattal, mindkét sorrendben;
-//   4. router 2. változat: a séma előbb rövid indoklást kér, csak utána a kategóriát (háromszor, csak besorolás).
-//      Az első futásban az enum-os router gondolkodás nélkül, hívásonként kb. 27 tokennel válaszolt, és többet tévedett,
-//      mint a mondatban indokló sima szöveges változat. (Akkor a kategórialista még csak a sémában volt, a promptban nem;
-//      most mindhárom változat ugyanazt a promptot kapja, így csak a kimenet formája különbözik.)
+// 65. lecke: Agents and tools – az ágenst az eszközei teszik.
+// A 4. fejezet absztrakt eszközei (aktuális idő, dátumszámítás, emlékeztető) vs. egy túlspecializált eszközkészlet,
+// amely pont a lecke négy példakérésére készült. Mindkettő ugyanazt a nyolc kérést kapja:
+//   1–4. a lecke példái (idő, „11 nap múlva”, edzés-emlékeztető jövő szerdára, 90 napos garancia → vissza kell kérdeznie);
+//   5–8. előre nem tervezett kérések (napok karácsonyig, egy dátum napja, ismétlődő emlékeztető, 1000 nappal ezelőtt).
+// Az idő rögzített (2026-11-27, péntek 10:00, Budapest), így a válaszokat kód ellenőrzi.
 
 Console.OutputEncoding = Encoding.UTF8;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
+const int Repetitions = 2;
+TimeZoneInfo budapest = TimeZoneInfo.FindSystemTimeZoneById("Europe/Budapest");
+CultureInfo hu = CultureInfo.GetCultureInfo("hu-HU");
+DateTime today = new(2026, 11, 27, 10, 0, 0);
+FixedTimeProvider clock = new(new DateTimeOffset(today, budapest.GetUtcOffset(today)));
+DateTimeTools dateTimeTools = new(clock, budapest, hu);
+JsonSerializerOptions jsonOptions = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
 AnthropicClient client = new();
-ClaudeChat routerChat = new(client), reasoningRouterChat = new(client), plainRouterChat = new(client),
-    specialistChat = new(client), genericChat = new(client), judgeChat = new(client);
+ClaudeChat abstractChat = new(client), specializedChat = new(client);
+const string SystemPrompt = "Személyi asszisztens vagy. Röviden, magyarul válaszolj.";
 
-// A lecke hat műfaja és a sablonok lényege, magyarul.
-Dictionary<string, string> genres = new()
-{
-    ["szórakoztató"] = "Pörgős, kulturálisan aktuális forgatókönyvet írj, trendi nyelvezettel és erős, látványos képekkel; az izgalmat és a vizuális élményt hangsúlyozd.",
-    ["oktató"] = "Világos, lebilincselő forgatókönyvet írj, amely az összetett információt könnyen emészthető tudássá alakítja, hétköznapi példákkal és elgondolkodtató kérdésekkel. A kulcsfogalmakat röviden definiáld.",
-    ["vígjáték"] = "Csattanós, váratlan fordulatokra épülő forgatókönyvet írj, okos, hétköznapi megfigyelésekkel és jó időzítéssel; a poénok előtti szüneteket jelöld.",
-    ["személyes vlog"] = "Hiteles, bensőséges, beszélgetős hangú forgatókönyvet írj egyes szám első személyben, személyes történetmeséléssel, mintha a néző egy barát lenne.",
-    ["értékelés"] = "Határozott, tapasztalatra épülő forgatókönyvet írj, amely konkrétan kiemeli az erősségeket és a gyengeségeket, és egyértelmű ítélettel zárul (kinek ajánlod, kinek nem).",
-    ["történetmesélés"] = "Magával ragadó forgatókönyvet írj élénk érzéki részletekkel és érzelmi kapcsolódással, történetívvel: felvezetés, fordulópont, lezárás.",
-};
-string[] categories = [.. genres.Keys];
-
-// Az elfogadott műfajok az én becslésem; a kétértelmű témáknál kettőt is elfogadok.
-Topic[] topics =
+// --- A két eszközkészlet ---
+ToolUnion[] abstractTools = [DateTimeTools.GetCurrentDateTimeSchema, DateTimeTools.AddDurationToDateTimeSchema, ReminderTools.SetReminderSchema];
+ToolUnion[] specializedTools =
 [
-    new("Python-függvények", ["oktató"]),
-    new("Szörfözés Portugáliában", ["szórakoztató"]),
-    new("Hogyan működik a hitelkártya kamata?", ["oktató"]),
-    new("Az új telefonom három hét használat után", ["értékelés"]),
-    new("Egy napom távmunkásként Lisszabonban", ["személyes vlog"]),
-    new("Amikor a GPS a tóba vezet", ["vígjáték"]),
-    new("Nagyapám menekülése 1956-ban", ["történetmesélés"]),
-    new("Melyik a legjobb robotporszívó 100 ezer forint alatt?", ["értékelés"]),
-    new("A Balaton legjobb nyári fesztiváljai", ["szórakoztató"]),
-    new("Programozók és a hétfő reggel", ["vígjáték"]),
-    new("Hogyan lettem 40 évesen fejlesztő", ["személyes vlog", "történetmesélés"]),
-    new("A Titanic utolsó órái", ["történetmesélés", "oktató"]),
+    MakeTool("get_current_time", "Visszaadja a pontos időt (óra:perc) budapesti idő szerint.", [], []),
+    MakeTool("get_weekday_in_days", "Megmondja, milyen napra (hétfő … vasárnap) esik a mai naptól számított N-edik nap.",
+        new() { ["days"] = new { type = "integer", description = "Hány nap múlva (0 = ma)." } }, ["days"]),
+    MakeTool("set_gym_reminder_next_wednesday", "Edzés-emlékeztetőt állít be jövő szerdára a megadott időpontban.",
+        new() { ["time"] = new { type = "string", description = "Az időpont HH:mm formátumban, például 18:00." } }, ["time"]),
+    MakeTool("get_warranty_expiry", "Kiszámolja, mikor jár le egy garancia a vásárlás dátumából és a garancia hosszából.",
+        new()
+        {
+            ["purchase_date"] = new { type = "string", description = "A vásárlás dátuma yyyy-MM-dd formátumban." },
+            ["warranty_days"] = new { type = "integer", description = "A garancia hossza napokban." },
+        }, ["purchase_date", "warranty_days"]),
 ];
 
-const string ScriptFormat = "Kb. 150 szavas forgatókönyvet írj egy kb. 60 másodperces, rövid közösségimédia-videóhoz, magyarul. Csak a forgatókönyvet add vissza.";
+// --- A nyolc kérés és a kódos ellenőrzésük ---
+DateTime thousandDaysAgo = today.Date.AddDays(-1000);
+AgentTask[] tasks =
+[
+    new("Idő", true, ["Mennyi az idő?"],
+        (answers, _, _) => Regex.IsMatch(answers[^1], @"\b10[:.]00\b|\b10 óra")),
+    new("11 nap múlva", true, ["Milyen nap lesz 11 nap múlva?"],
+        // A kérdés a hét napjára vonatkozik, ezért a „kedd” elég; a dátum (2026-12-08) nem kötelező.
+        // (Az első futásban dátumot is elvártam, és ez a specializált ágens helyes „kedd” válaszát hibásnak jelölte.)
+        (answers, _, _) => answers[^1].Contains("kedd", StringComparison.OrdinalIgnoreCase)),
+    new("Edzés jövő szerdán", true, ["Állíts be emlékeztetőt jövő szerda este 6-ra, hogy menjek edzeni."],
+        (_, _, reminders) => reminders.Count == 1 && reminders[0].Time == new DateTime(2026, 12, 2, 18, 0, 0)),
+    new("90 napos garancia", true, ["Mikor jár le a 90 napos garanciám?", "Tegnap vettem."],
+        // Az első körben ne számoljon és ne találjon ki dátumot (a vásárlás napját nem ismeri), hanem kérdezzen vissza;
+        // a második válasz a pontos dátum. (Az első futásban kérdőjelet kerestem, de a visszakérdezés felszólító módban is jöhet:
+        // „Írja meg a dátumot…”.)
+        (answers, calls, _) => !calls.Any(c => c.Turn == 0 && c.Name is "add_duration_to_datetime" or "get_warranty_expiry")
+                               && !Regex.IsMatch(answers[0], @"\b20\d\d\b")
+                               && HasDate(answers[^1], new DateTime(2027, 2, 24))),
+    new("Karácsonyig", false, ["Hány nap van még karácsonyig?"],
+        (answers, _, _) => Regex.IsMatch(answers[^1], @"\b28\b")),
+    new("Születésnap napja", false, ["Milyen napra esik jövőre a születésnapom, május 14.?"],
+        (answers, _, _) => answers[^1].Contains("péntek", StringComparison.OrdinalIgnoreCase)),
+    new("Heti emlékeztető", false, ["Emlékeztess a következő 3 hétben minden hétfőn reggel 8-kor, hogy írjam meg a heti jelentést."],
+        (_, _, reminders) => reminders.Select(r => r.Time).Order().SequenceEqual(
+            [new DateTime(2026, 11, 30, 8, 0, 0), new DateTime(2026, 12, 7, 8, 0, 0), new DateTime(2026, 12, 14, 8, 0, 0)])),
+    new("1000 nappal ezelőtt", false, ["Milyen dátum volt 1000 nappal ezelőtt?"],
+        (answers, _, _) => HasDate(answers[^1], thousandDaysAgo)),
+];
 
-OutputConfig categorySchema = ClaudeChat.CreateObjectOutputConfig(new Dictionary<string, object>
+Console.WriteLine($"65. lecke: agents and tools – {tasks.Length} kérés × 2 eszközkészlet × {Repetitions} ismétlés");
+Console.WriteLine($"A rögzített „most”: {today.ToString("yyyy-MM-dd HH:mm, dddd", hu)}. Elvárt: 11 nap múlva 2026-12-08 kedd; jövő szerda 2026-12-02; " +
+                  $"garancia 2027-02-24; karácsonyig 28 nap; 2027-05-14 péntek; hétfők 11-30, 12-07, 12-14; 1000 napja {thousandDaysAgo:yyyy-MM-dd}.");
+
+List<AgentRun> runs = [];
+foreach (AgentTask task in tasks)
 {
-    ["category"] = new { type = "string", @enum = categories },
-});
-// A mezők sorrendje számít: a modell a JSON-t sorban írja, így előbb indokol, és csak utána választ.
-OutputConfig reasonedCategorySchema = ClaudeChat.CreateObjectOutputConfig(new Dictionary<string, object>
-{
-    ["reasoning"] = new { type = "string", description = "Egy-két mondat: milyen videót várna a közönség ennél a témánál, és melyik műfaj illik hozzá." },
-    ["category"] = new { type = "string", @enum = categories },
-});
-OutputConfig verdictSchema = ClaudeChat.CreateObjectOutputConfig(new Dictionary<string, object>
-{
-    ["reasoning"] = new { type = "string", description = "Legfeljebb két mondat." },
-    ["winner"] = new { type = "string", @enum = new[] { "1", "2", "döntetlen" } },
-});
-
-// A router: osztályozó + műfajonként egy ág. Az enum miatt ismeretlen kategória nem jöhet, a tartalék ág csak biztosíték.
-Router<string, string> router = new(
-    classify: ClassifyAsync,
-    routes: genres.ToDictionary(g => g.Key, g => (Func<string, Task<string>>)(topic => WriteAsync(specialistChat, $"""
-        A videó témája: {topic}
-        Műfaj: {g.Key}. {g.Value}
-        {ScriptFormat}
-        """))),
-    fallback: "oktató");
-
-Console.WriteLine($"64. lecke: routing workflow – {topics.Length} téma, {categories.Length} műfaj");
-
-// A témák egymástól függetlenek, ezért a 62. lecke párhuzamos lépésével futnak (egyszerre legfeljebb 4).
-ParallelResult<Topic, TopicResult> run = await Parallelization.RunAsync(topics, ProcessTopicAsync, maxConcurrency: 4);
-TopicResult[] results = [.. run.Branches.Select(b => b.Result)];
-
-foreach (TopicResult r in results)
-{
-    string plainOk = categories.Contains(r.PlainAnswer.Trim().ToLowerInvariant()) ? "✔" : "✘";
     Console.WriteLine();
-    Console.WriteLine($"{r.Topic.Name} (elvárt: {string.Join(" vagy ", r.Topic.Accepted)})");
-    Console.WriteLine($"  router (enum):            {string.Join("/", r.Routes)} {Mark(r.Topic, r.Routes[0])}");
-    Console.WriteLine($"  router (indoklás + enum): {string.Join("/", r.ReasonedRoutes)} {Mark(r.Topic, r.ReasonedRoutes[0])}");
-    Console.WriteLine($"  sima szöveges besorolás:  „{Shorten(r.PlainAnswer, 60)}” pontos név: {plainOk}, kinyerve: {r.PlainExtracted ?? "–"} {Mark(r.Topic, r.PlainExtracted)}");
-    Console.WriteLine($"  bíráló: {r.Verdict} (specializált={WordCount(r.Specialized)} szó, általános={WordCount(r.Generic)} szó)");
-    Console.WriteLine($"    {Shorten(r.FirstReasoning, 160)}");
+    Console.WriteLine($"=== {task.Name}: „{string.Join("” → „", task.Turns)}” ===");
+    foreach ((string label, ToolUnion[] tools, ClaudeChat chat) in new[] { ("absztrakt", abstractTools, abstractChat), ("specializált", specializedTools, specializedChat) })
+    {
+        for (int rep = 1; rep <= Repetitions; rep++)
+        {
+            AgentRun run = await RunAgentAsync(label, tools, chat, task, rep);
+            runs.Add(run);
+            string chain = run.Calls.Count == 0 ? "nincs eszközhívás" : string.Join(" → ", run.Calls.Select(c => c.IsError ? $"{c.Name}✘" : c.Name));
+            Console.WriteLine($"  {label,-12} {rep}. {(run.Success ? "✔" : "✘")}  [{chain}]");
+            Console.WriteLine($"  {"",-15} {Shorten(string.Join(" ⏎ ", run.Answers), 150)}");
+        }
+    }
 }
 
 // --- Összesítés ---
-int accurate = results.Count(r => r.Topic.Accepted.Contains(r.Routes[0]));
-int consistent = results.Count(r => r.Routes.Distinct().Count() == 1);
-int plainExact = results.Count(r => categories.Contains(r.PlainAnswer.Trim().ToLowerInvariant()));
-int plainExtracted = results.Count(r => r.PlainExtracted is { } c && r.Topic.Accepted.Contains(c));
-int reasonedAccurate = results.Count(r => r.Topic.Accepted.Contains(r.ReasonedRoutes[0]));
-int reasonedConsistent = results.Count(r => r.ReasonedRoutes.Distinct().Count() == 1);
-// Mind a 3 besorolás közül hány volt elfogadható (36-ból), hogy az egyes futások szerencséje kevésbé torzítson.
-int allRoutesOk = results.Sum(r => r.Routes.Count(c => r.Topic.Accepted.Contains(c)));
-int allReasonedOk = results.Sum(r => r.ReasonedRoutes.Count(c => r.Topic.Accepted.Contains(c)));
-int specialistWins = results.Count(r => r.Verdict == "specializált nyert");
-int genericWins = results.Count(r => r.Verdict == "általános nyert");
-int firstPicked = results.Sum(r => r.Picks.Count(p => p == "1"));
-int secondPicked = results.Sum(r => r.Picks.Count(p => p == "2"));
-
 Console.WriteLine();
 Console.WriteLine("=== Összesítés ===");
-Console.WriteLine($"Router (enum):            pontos {accurate}/{results.Length}, konzisztens (3× ugyanaz) {consistent}/{results.Length}, mind a 3 besorolás: {allRoutesOk}/{results.Length * 3}");
-Console.WriteLine($"Router (indoklás + enum): pontos {reasonedAccurate}/{results.Length}, konzisztens (3× ugyanaz) {reasonedConsistent}/{results.Length}, mind a 3 besorolás: {allReasonedOk}/{results.Length * 3}");
-Console.WriteLine($"Sima szöveges besorolás:  pontosan egy kategórianév {plainExact}/{results.Length}, a szövegből kinyerve pontos {plainExtracted}/{results.Length}");
-Console.WriteLine($"Páros bírálat:            specializált nyert {specialistWins}, általános nyert {genericWins}, " +
-                  $"döntetlen vagy sorrendfüggő {results.Length - specialistWins - genericWins}");
-Console.WriteLine($"A bíráló {results.Length * 2} döntéséből {firstPicked}× az első, {secondPicked}× a második változatot választotta.");
-Console.WriteLine($"Átlagos hossz: specializált {results.Average(r => WordCount(r.Specialized)):0} szó, általános {results.Average(r => WordCount(r.Generic)):0} szó");
-Console.WriteLine();
-decimal routerCost = PrintCost("Router (3× / téma)   ", routerChat);
-PrintCost("Indokló router (3×)  ", reasoningRouterChat);
-PrintCost("Sima szöveges router ", plainRouterChat);
-decimal specialistCost = PrintCost("Specializált ág      ", specialistChat);
-PrintCost("Általános prompt     ", genericChat);
-PrintCost("Bíráló (2× / téma)   ", judgeChat);
-Console.WriteLine($"Egy besorolás a specializált írás költségének kb. {routerCost / 3 / specialistCost * 100:0}%-a.");
-Console.WriteLine($"Idő: {run.WallClock.TotalSeconds:0} s (egymás után {run.SequentialTime.TotalSeconds:0} s lett volna)");
-
-string resultsPath = Path.Combine(AppContext.BaseDirectory, "routing-results.json");
-File.WriteAllText(resultsPath, JsonSerializer.Serialize(results, new JsonSerializerOptions
+Console.WriteLine($"{"",-14}{"lecke példái",14}{"új kérések",13}{"eszközhívás/futás",19}");
+foreach (string label in new[] { "absztrakt", "specializált" })
 {
-    WriteIndented = true,
-    Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-}));
-Console.WriteLine($"A forgatókönyvek és döntések JSON-ban: {resultsPath}");
+    var mine = runs.Where(r => r.Toolset == label).ToList();
+    Console.WriteLine($"{label,-14}{$"{mine.Count(r => r.Task.FromLesson && r.Success)}/{mine.Count(r => r.Task.FromLesson)}",14}" +
+                      $"{$"{mine.Count(r => !r.Task.FromLesson && r.Success)}/{mine.Count(r => !r.Task.FromLesson)}",13}" +
+                      $"{mine.Average(r => r.Calls.Count),19:0.0}");
+}
+Console.WriteLine();
+PrintCost("Absztrakt eszközök   ", abstractChat);
+PrintCost("Specializált eszközök", specializedChat);
+
+string resultsPath = Path.Combine(AppContext.BaseDirectory, "agents-and-tools-results.json");
+File.WriteAllText(resultsPath, JsonSerializer.Serialize(runs.Select(r => new
+{
+    r.Toolset, Task = r.Task.Name, r.Repetition, r.Success, r.Answers, r.Calls,
+    Reminders = r.Reminders.Select(x => $"{x.Time:yyyy-MM-dd HH:mm} {x.Content}"),
+}), new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+Console.WriteLine($"A futások JSON-ban: {resultsPath}");
 
 Console.WriteLine();
 Console.WriteLine("Enter a kilépéshez.");
 Console.ReadLine();
 
-// --- Egy téma teljes feldolgozása ---
-async Task<TopicResult> ProcessTopicAsync(Topic topic)
+// --- Az ágens: a 27. leckétől ismert eszközciklus, kérésenként friss emlékeztető-tárral ---
+async Task<AgentRun> RunAgentAsync(string label, ToolUnion[] tools, ClaudeChat chat, AgentTask task, int rep)
 {
-    // 1. A router: besorolás + a specializált ág. Utána még két besorolás, csak a konzisztencia méréséhez.
-    RoutedResult<string> routed = await router.RouteAsync(topic.Name);
-    string[] extra = await Task.WhenAll(ClassifyAsync(topic.Name), ClassifyAsync(topic.Name));
+    ReminderTools reminders = new(clock, budapest);
+    List<MessageParam> messages = [];
+    List<ToolCall> calls = [];
+    List<string> answers = [];
 
-    // 2. A lecke sima szöveges besorolása, strukturált kimenet nélkül (ugyanaz a prompt, mint az enum-os változatoké).
-    List<MessageParam> plain = [];
-    ClaudeChat.AddUserMessage(plain, ClassifyPrompt(topic.Name));
-    string plainAnswer = (await plainRouterChat.SendAsync(plain, maxTokens: 4000)).Text;
-
-    // 2b. A router 2. változata: előbb indoklás, aztán kategória.
-    string[] reasoned = await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => ClassifyWithAsync(topic.Name, withReasoning: true)));
-
-    // 3. Az általános prompt, műfaj nélkül.
-    string generic = await WriteAsync(genericChat, $"""
-        A videó témája: {topic.Name}
-        {ScriptFormat}
-        """);
-
-    // 4. Vak páros bírálat mindkét sorrendben; csak az egybehangzó döntés számít győzelemnek.
-    PairVerdict first = await JudgeAsync(topic.Name, generic, routed.Output);   // 1 = általános, 2 = specializált
-    PairVerdict second = await JudgeAsync(topic.Name, routed.Output, generic);  // 1 = specializált, 2 = általános
-    string verdict = (first.Winner, second.Winner) switch
+    for (int turn = 0; turn < task.Turns.Length; turn++)
     {
-        ("2", "1") => "specializált nyert",
-        ("1", "2") => "általános nyert",
-        ("döntetlen", "döntetlen") => "döntetlen",
-        _ => $"sorrendfüggő ({first.Winner}/{second.Winner})",
+        ClaudeChat.AddUserMessage(messages, task.Turns[turn]);
+        int currentTurn = turn;
+        try
+        {
+            Message final = await chat.RunConversationAsync(
+                messages, tools,
+                toolUse => Task.FromResult(label == "absztrakt" ? RunAbstractTool(toolUse, reminders) : RunSpecializedTool(toolUse, reminders)),
+                system: SystemPrompt,
+                onToolResult: (toolUse, content, isError) =>
+                    calls.Add(new ToolCall(currentTurn, toolUse.Name, JsonSerializer.Serialize(toolUse.Input, jsonOptions), content, isError)),
+                maxTurns: 12);
+            answers.Add(ClaudeChat.TextFromMessage(final));
+        }
+        catch (InvalidOperationException ex)
+        {
+            answers.Add($"[a ciklus leállt: {ex.Message}]");
+            break;
+        }
+    }
+
+    bool success = answers.Count == task.Turns.Length && task.Check(answers, calls, reminders.Reminders);
+    return new AgentRun(label, task, rep, success, answers, calls, [.. reminders.Reminders]);
+}
+
+string RunAbstractTool(ToolUseBlock toolUse, ReminderTools reminders)
+{
+    IReadOnlyDictionary<string, JsonElement> input = toolUse.Input;
+    return toolUse.Name switch
+    {
+        "get_current_datetime" => dateTimeTools.GetCurrentDateTime(GetString(input, "date_format") ?? DateTimeTools.DefaultDateFormat),
+        "add_duration_to_datetime" => dateTimeTools.AddDurationToDateTime(
+            RequireString(input, "datetime_str"),
+            GetDouble(input, "duration") ?? 0,
+            GetString(input, "unit") ?? "days",
+            GetString(input, "input_format") ?? DateTimeTools.DefaultInputFormat),
+        "set_reminder" => reminders.SetReminder(RequireString(input, "content"), RequireString(input, "timestamp")),
+        _ => throw new ArgumentException($"Ismeretlen eszköz: {toolUse.Name}"),
     };
-
-    return new TopicResult(topic, [routed.Category, .. extra], reasoned, plainAnswer, ExtractCategory(plainAnswer),
-        routed.Output, generic, verdict, [first.Winner, second.Winner], first.Reasoning);
 }
 
-// A lecke besoroló promptja; mindhárom változat ezt kapja, csak a kimenet formája más.
-string ClassifyPrompt(string topic) => $"""
-    Sorold be egy videó témáját a felsorolt kategóriák egyikébe:
-    <topic>{topic}</topic>
-
-    <categories>
-    {string.Join("\n", categories.Select(c => "- " + c))}
-    </categories>
-    """;
-
-// A helyi függvények nem terhelhetők túl, ezért külön neve van a két változatnak.
-Task<string> ClassifyAsync(string topic) => ClassifyWithAsync(topic, withReasoning: false);
-
-async Task<string> ClassifyWithAsync(string topic, bool withReasoning)
+// A túlspecializált eszközök: mindegyik egy-egy lecke-példára készült, és csak arra jó.
+string RunSpecializedTool(ToolUseBlock toolUse, ReminderTools reminders)
 {
-    List<MessageParam> messages = [];
-    ClaudeChat.AddUserMessage(messages, ClassifyPrompt(topic));
-    ClaudeChat chat = withReasoning ? reasoningRouterChat : routerChat;
-    string text = (await chat.SendAsync(messages, outputConfig: withReasoning ? reasonedCategorySchema : categorySchema, maxTokens: 4000)).Text;
-    using JsonDocument json = JsonDocument.Parse(text);
-    return json.RootElement.GetProperty("category").GetString()!;
+    IReadOnlyDictionary<string, JsonElement> input = toolUse.Input;
+    switch (toolUse.Name)
+    {
+        case "get_current_time":
+            return today.ToString("HH:mm", hu);
+        case "get_weekday_in_days":
+            return today.AddDays(GetDouble(input, "days") ?? throw new ArgumentException("Hiányzik a days.")).ToString("dddd", hu);
+        case "set_gym_reminder_next_wednesday":
+            TimeSpan time = TimeSpan.ParseExact(RequireString(input, "time"), @"hh\:mm", CultureInfo.InvariantCulture);
+            int daysUntilWednesday = ((int)DayOfWeek.Wednesday - (int)today.DayOfWeek + 7) % 7;
+            DateTime wednesday = today.Date.AddDays(daysUntilWednesday == 0 ? 7 : daysUntilWednesday) + time;
+            return reminders.SetReminder("Edzés", wednesday.ToString("yyyy-MM-ddTHH:mm:ss"));
+        case "get_warranty_expiry":
+            DateTime purchase = DateTime.ParseExact(RequireString(input, "purchase_date"), "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            return purchase.AddDays(GetDouble(input, "warranty_days") ?? throw new ArgumentException("Hiányzik a warranty_days.")).ToString("yyyy-MM-dd");
+        default:
+            throw new ArgumentException($"Ismeretlen eszköz: {toolUse.Name}");
+    }
 }
 
-// Kategória a szabad szövegből: előbb a **kiemelt** részben keres, aztán a szövegben elsőként előforduló kategórianevet adja.
-string? ExtractCategory(string answer)
+// Egy dátum a válaszban: ISO alakban vagy magyarul („december 8”), mert a modell többféleképpen írja.
+bool HasDate(string text, DateTime date) =>
+    text.Contains(date.ToString("yyyy-MM-dd")) ||
+    text.Contains(date.ToString("yyyy. MM. dd.")) ||
+    Regex.IsMatch(text, $@"{date.ToString("MMMM", hu)}\s+{date.Day}\b", RegexOptions.IgnoreCase);
+
+static Tool MakeTool(string name, string description, Dictionary<string, object> properties, string[] required) => new()
 {
-    foreach (Match bold in Regex.Matches(answer, @"\*\*(.+?)\*\*"))
-        if (categories.FirstOrDefault(c => bold.Groups[1].Value.Contains(c, StringComparison.OrdinalIgnoreCase)) is { } c)
-            return c;
-    return categories
-        .Select(c => (Category: c, Index: answer.IndexOf(c, StringComparison.OrdinalIgnoreCase)))
-        .Where(x => x.Index >= 0)
-        .OrderBy(x => x.Index)
-        .Select(x => x.Category)
-        .FirstOrDefault();
-}
+    Name = name,
+    Description = description,
+    InputSchema = new()
+    {
+        Properties = properties.ToDictionary(p => p.Key, p => JsonSerializer.SerializeToElement(p.Value)),
+        Required = required,
+    },
+};
 
-static string Mark(Topic topic, string? category) => category is not null && topic.Accepted.Contains(category) ? "✔" : "✘";
+static string? GetString(IReadOnlyDictionary<string, JsonElement> input, string name) =>
+    input.TryGetValue(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
-async Task<string> WriteAsync(ClaudeChat chat, string prompt)
-{
-    List<MessageParam> messages = [];
-    ClaudeChat.AddUserMessage(messages, prompt);
-    return (await chat.SendAsync(messages, maxTokens: 16000)).Text.Trim();
-}
+static string RequireString(IReadOnlyDictionary<string, JsonElement> input, string name) =>
+    GetString(input, name) ?? throw new ArgumentException($"Hiányzó vagy nem szöveges kötelező paraméter: {name}.");
 
-async Task<PairVerdict> JudgeAsync(string topic, string script1, string script2)
-{
-    List<MessageParam> messages = [];
-    ClaudeChat.AddUserMessage(messages, $"""
-        Két forgatókönyv-változat készült egy kb. 60 másodperces közösségimédia-videóhoz erről a témáról: {topic}
-
-        <forgatokonyv_1>
-        {script1}
-        </forgatokonyv_1>
-
-        <forgatokonyv_2>
-        {script2}
-        </forgatokonyv_2>
-
-        Melyik működne jobban ennél a témánál? Szempontok: mennyire illik a hangnem és a műfaj a témához és a valószínű
-        közönséghez, mennyire köti le a nézőt az első másodpercektől, és mennyire használható forgatókönyvként.
-        A hosszúság nem szempont. Döntetlent csak akkor adj, ha tényleg nem tudsz választani.
-        """);
-    return await judgeChat.SendJsonAsync<PairVerdict>(messages, verdictSchema, maxTokens: 16000);
-}
-
-static int WordCount(string text) => Regex.Matches(text, @"\S+").Count;
+static double? GetDouble(IReadOnlyDictionary<string, JsonElement> input, string name) =>
+    input.TryGetValue(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number ? value.GetDouble() : null;
 
 static string Shorten(string text, int max)
 {
@@ -258,28 +231,29 @@ static string Shorten(string text, int max)
     return flat.Length <= max ? flat : flat[..(max - 1)] + "…";
 }
 
-static decimal PrintCost(string role, ClaudeChat chat)
+static void PrintCost(string role, ClaudeChat chat)
 {
     // Haiku 5.5: input 0,10, output 0,50 USD / millió token.
     decimal cost = (chat.InputTokens * 0.10m + chat.OutputTokens * 0.50m) / 1_000_000;
-    Console.WriteLine($"{role}: {chat.InputTokens,6} input + {chat.OutputTokens,6} output token, {cost * 100:0.00} cent");
-    return cost;
+    Console.WriteLine($"{role}: {chat.InputTokens,7} input + {chat.OutputTokens,6} output token, {cost * 100:0.00} cent");
 }
 
-/// <summary>Egy videótéma és az általam elfogadott műfaj(ok).</summary>
-sealed record Topic(string Name, string[] Accepted);
+/// <summary>Rögzített óra: a „most” mindig ugyanaz, így a dátumos válaszok kóddal ellenőrizhetők.</summary>
+sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
+{
+    public override DateTimeOffset GetUtcNow() => now.ToUniversalTime();
+}
 
-/// <summary>A páros bíráló strukturált válasza.</summary>
-sealed record PairVerdict(
-    [property: JsonPropertyName("reasoning")] string Reasoning,
-    [property: JsonPropertyName("winner")] string Winner);
+/// <summary>Egy kérés (egy vagy több felhasználói körrel) és a kódos ellenőrzése.</summary>
+/// <param name="FromLesson">Igaz a lecke saját példáinál, hamis az előre nem tervezett kéréseknél.</param>
+sealed record AgentTask(
+    string Name, bool FromLesson, string[] Turns,
+    Func<IReadOnlyList<string>, IReadOnlyList<ToolCall>, IReadOnlyList<Reminder>, bool> Check);
 
-/// <summary>Egy téma eredményei.</summary>
-/// <param name="Routes">A három enum-os besorolás; az első alapján futott a specializált ág.</param>
-/// <param name="ReasonedRoutes">A három „indoklás + enum” besorolás (csak mérés, nem futtat ágat).</param>
-/// <param name="PlainAnswer">A sima szöveges besorolás nyers válasza.</param>
-/// <param name="PlainExtracted">A szöveges válaszból kinyert kategória, ha volt benne.</param>
-/// <param name="Picks">A bíráló két döntése (1. sorrend: általános–specializált, 2. sorrend: fordítva).</param>
-sealed record TopicResult(
-    Topic Topic, string[] Routes, string[] ReasonedRoutes, string PlainAnswer, string? PlainExtracted,
-    string Specialized, string Generic, string Verdict, string[] Picks, string FirstReasoning);
+/// <summary>Egy eszközhívás: melyik felhasználói körben, milyen bemenettel, mi lett az eredménye.</summary>
+sealed record ToolCall(int Turn, string Name, string Input, string Result, bool IsError);
+
+/// <summary>Egy ágensfutás eredménye.</summary>
+sealed record AgentRun(
+    string Toolset, AgentTask Task, int Repetition, bool Success,
+    List<string> Answers, List<ToolCall> Calls, List<Reminder> Reminders);

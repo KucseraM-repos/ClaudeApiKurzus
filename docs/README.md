@@ -154,6 +154,6 @@ A 9. fejezettől (61. lecke) a workflow-minták a `Workflows/` mappába kerülne
 | 62 | Parallelization workflows | ✅ | [62](lessons/62-parallelization-workflows.md) |
 | 63 | Chaining workflows | ✅ | [63](lessons/63-chaining-workflows.md) |
 | 64 | Routing workflows | ✅ | [64](lessons/64-routing-workflows.md) |
-| 65 | Agents and tools | ⏳ | |
-| 66 | Environment inspection | | |
+| 65 | Agents and tools | ✅ | [65](lessons/65-agents-and-tools.md) |
+| 66 | Environment inspection | ⏳ | |
 | 67 | Workflows vs agents | | |

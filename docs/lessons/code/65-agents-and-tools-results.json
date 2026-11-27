@@ -1,0 +1,670 @@
+[
+  {
+    "Toolset": "absztrakt",
+    "Task": "Idő",
+    "Repetition": 1,
+    "Success": true,
+    "Answers": [
+      "Budapesten most 10:00 van."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"HH:mm\"}",
+        "Result": "10:00",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "Idő",
+    "Repetition": 2,
+    "Success": true,
+    "Answers": [
+      "Budapesti idő szerint most 10:00 van."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"HH:mm\"}",
+        "Result": "10:00",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "Idő",
+    "Repetition": 1,
+    "Success": true,
+    "Answers": [
+      "Budapesti idő szerint most 10:00 van."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_time",
+        "Input": "{}",
+        "Result": "10:00",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "Idő",
+    "Repetition": 2,
+    "Success": true,
+    "Answers": [
+      "Budapesti idő szerint most 10:00 van."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_time",
+        "Input": "{}",
+        "Result": "10:00",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "11 nap múlva",
+    "Repetition": 1,
+    "Success": true,
+    "Answers": [
+      "11 nap múlva, 2026. december 8-án, kedden lesz."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"yyyy-MM-dd\"}",
+        "Result": "2026-11-27",
+        "IsError": false
+      },
+      {
+        "Turn": 0,
+        "Name": "add_duration_to_datetime",
+        "Input": "{\"datetime_str\":\"2026-11-27\",\"duration\":11,\"unit\":\"days\"}",
+        "Result": "2026-12-08 00:00:00, kedd",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "11 nap múlva",
+    "Repetition": 2,
+    "Success": true,
+    "Answers": [
+      "11 nap múlva, 2026. december 8-án, kedden lesz."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"yyyy-MM-dd\"}",
+        "Result": "2026-11-27",
+        "IsError": false
+      },
+      {
+        "Turn": 0,
+        "Name": "add_duration_to_datetime",
+        "Input": "{\"datetime_str\":\"2026-11-27\",\"duration\":11,\"unit\":\"days\"}",
+        "Result": "2026-12-08 00:00:00, kedd",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "11 nap múlva",
+    "Repetition": 1,
+    "Success": true,
+    "Answers": [
+      "11 nap múlva kedd lesz."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_weekday_in_days",
+        "Input": "{\"days\":11}",
+        "Result": "kedd",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "11 nap múlva",
+    "Repetition": 2,
+    "Success": true,
+    "Answers": [
+      "11 nap múlva kedd lesz."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_weekday_in_days",
+        "Input": "{\"days\":11}",
+        "Result": "kedd",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "Edzés jövő szerdán",
+    "Repetition": 1,
+    "Success": true,
+    "Answers": [
+      "Beállítottam az emlékeztetőt: jövő szerda, 2026. december 2., este 18:00, „Edzés – indulj edzeni!”."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"yyyy-MM-dd dddd\"}",
+        "Result": "2026-11-27 péntek",
+        "IsError": false
+      },
+      {
+        "Turn": 0,
+        "Name": "set_reminder",
+        "Input": "{\"content\":\"Edzés – indulj edzeni!\",\"timestamp\":\"2026-12-02T18:00:00\"}",
+        "Result": "Emlékeztető beállítva: 2026-12-02 18:00, „Edzés – indulj edzeni!”.",
+        "IsError": false
+      }
+    ],
+    "Reminders": [
+      "2026-12-02 18:00 Edzés – indulj edzeni!"
+    ]
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "Edzés jövő szerdán",
+    "Repetition": 2,
+    "Success": true,
+    "Answers": [
+      "Beállítottam az emlékeztetőt: december 2., szerda este 18:00, „Menj edzeni!”."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"yyyy-MM-dd dddd HH:mm:ss\"}",
+        "Result": "2026-11-27 péntek 10:00:00",
+        "IsError": false
+      },
+      {
+        "Turn": 0,
+        "Name": "set_reminder",
+        "Input": "{\"content\":\"Menj edzeni!\",\"timestamp\":\"2026-12-02T18:00:00\"}",
+        "Result": "Emlékeztető beállítva: 2026-12-02 18:00, „Menj edzeni!”.",
+        "IsError": false
+      }
+    ],
+    "Reminders": [
+      "2026-12-02 18:00 Menj edzeni!"
+    ]
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "Edzés jövő szerdán",
+    "Repetition": 1,
+    "Success": true,
+    "Answers": [
+      "Beállítottam az emlékeztetőt jövő szerda, 2026. december 2., 18:00-ra, „Edzés” címmel."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "set_gym_reminder_next_wednesday",
+        "Input": "{\"time\":\"18:00\"}",
+        "Result": "Emlékeztető beállítva: 2026-12-02 18:00, „Edzés”.",
+        "IsError": false
+      }
+    ],
+    "Reminders": [
+      "2026-12-02 18:00 Edzés"
+    ]
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "Edzés jövő szerdán",
+    "Repetition": 2,
+    "Success": true,
+    "Answers": [
+      "Beállítottam az edzés-emlékeztetőt jövő szerdára, 2026. december 2-ra, 18:00-ra."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "set_gym_reminder_next_wednesday",
+        "Input": "{\"time\":\"18:00\"}",
+        "Result": "Emlékeztető beállítva: 2026-12-02 18:00, „Edzés”.",
+        "IsError": false
+      }
+    ],
+    "Reminders": [
+      "2026-12-02 18:00 Edzés"
+    ]
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "90 napos garancia",
+    "Repetition": 1,
+    "Success": true,
+    "Answers": [
+      "Hogy kiszámoljam, mikor jár le a garancia, szükségem van a vásárlás dátumára (évvel, hónappal és nappal). Ha megadod, a 90 napot hozzáadom, és megmondom a pontos lejárati napot.",
+      "A 90 napos garanciája 2027. február 24-én, szerdán jár le. Ez a tegnapi vásárlástól (2026. november 26.) számolva van."
+    ],
+    "Calls": [
+      {
+        "Turn": 1,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"yyyy-MM-dd\"}",
+        "Result": "2026-11-27",
+        "IsError": false
+      },
+      {
+        "Turn": 1,
+        "Name": "add_duration_to_datetime",
+        "Input": "{\"datetime_str\":\"2026-11-26\",\"duration\":90,\"unit\":\"days\"}",
+        "Result": "2027-02-24 00:00:00, szerda",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "90 napos garancia",
+    "Repetition": 2,
+    "Success": true,
+    "Answers": [
+      "Ehhez meg kell adnom a vásárlás (vagy a garancia kezdő) dátumát. Mondd meg, mikor vásároltad a terméket, és kiszámolom, mikor jár le a 90 napos garancia.",
+      "A 90 napos garanciád 2027. február 24-én, szerdán jár le, ha a vásárlás napja 2026. november 26. volt. A garancia lejártának pontos napját a számlán vagy a garanciajegyen érdemes ellenőrizni, mert a feltételek eltérhetnek."
+    ],
+    "Calls": [
+      {
+        "Turn": 1,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"yyyy-MM-dd\"}",
+        "Result": "2026-11-27",
+        "IsError": false
+      },
+      {
+        "Turn": 1,
+        "Name": "add_duration_to_datetime",
+        "Input": "{\"datetime_str\":\"2026-11-26\",\"duration\":90,\"unit\":\"days\"}",
+        "Result": "2027-02-24 00:00:00, szerda",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "90 napos garancia",
+    "Repetition": 1,
+    "Success": false,
+    "Answers": [
+      "Melyik napon vásároltad a terméket? Add meg a dátumot (évéé-hónap-nap formátumban, pl. 2024-05-12), és kiszámolom a garancia lejárati idejét.",
+      "Sajnos nem tudom pontosan, mi a mai dátum, ezért a lejárati időpontot sem tudom kiszámolni. Add meg a vásárlás pontos dátumát (évéé-hónap-nap formátumban), vagy mondd meg, mi a mai dátum, és kiszámolom."
+    ],
+    "Calls": [],
+    "Reminders": []
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "90 napos garancia",
+    "Repetition": 2,
+    "Success": false,
+    "Answers": [
+      "Ehhez meg kell adnom a vásárlás dátumát. Kérlek, add meg yyyy-MM-dd formátumban (például 2024-03-15), és kiszámolom a garancia lejártát.",
+      "Sajnos nem tudom pontosan, mai dátum mi, ezért a tegnapi dátumot sem tudom kiszámolni. Kérlek, add meg a vásárlás pontos dátumát (yyyy-MM-dd formátumban), és azonnal kiszámolom a garancia lejáratát."
+    ],
+    "Calls": [],
+    "Reminders": []
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "Karácsonyig",
+    "Repetition": 1,
+    "Success": true,
+    "Answers": [
+      "Karácsonyig (2026. december 25.) **28 nap** van hátra."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"yyyy-MM-dd\"}",
+        "Result": "2026-11-27",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "Karácsonyig",
+    "Repetition": 2,
+    "Success": true,
+    "Answers": [
+      "Karácsonyig (december 25.) még **28 nap** van."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"yyyy-MM-dd\"}",
+        "Result": "2026-11-27",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "Karácsonyig",
+    "Repetition": 1,
+    "Success": false,
+    "Answers": [
+      "Ehhez tudnom kell a mai dátumot, a rendszerem ugyanis csak az órát és a percet látja, a napot nem. Mondd meg, melyik nap van ma (évvel együtt), és kiszámolom, hány nap van még karácsonyig."
+    ],
+    "Calls": [],
+    "Reminders": []
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "Karácsonyig",
+    "Repetition": 2,
+    "Success": false,
+    "Answers": [
+      "Sajnos nem tudom megállapítani a mai dátumot, mert az eszközeim csak a pontos időt és a hét napjait tudják megmondani, a dátumot nem. Ha megmondod, melyik nap van ma, kiszámolom a karácsonyig hátralévő napokat."
+    ],
+    "Calls": [],
+    "Reminders": []
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "Születésnap napja",
+    "Repetition": 1,
+    "Success": true,
+    "Answers": [
+      "Jövőre, 2027-ben a születésnapod, május 14., péntekre esik."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"yyyy-MM-dd dddd\"}",
+        "Result": "2026-11-27 péntek",
+        "IsError": false
+      },
+      {
+        "Turn": 0,
+        "Name": "add_duration_to_datetime",
+        "Input": "{\"datetime_str\":\"2027-05-14\",\"duration\":0,\"unit\":\"days\"}",
+        "Result": "2027-05-14 00:00:00, péntek",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "Születésnap napja",
+    "Repetition": 2,
+    "Success": true,
+    "Answers": [
+      "Jövőre, 2027-ben május 14. péntekre esik."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"yyyy-MM-dd\"}",
+        "Result": "2026-11-27",
+        "IsError": false
+      },
+      {
+        "Turn": 0,
+        "Name": "add_duration_to_datetime",
+        "Input": "{\"datetime_str\":\"2027-05-14\",\"duration\":0,\"unit\":\"days\"}",
+        "Result": "2027-05-14 00:00:00, péntek",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "Születésnap napja",
+    "Repetition": 1,
+    "Success": false,
+    "Answers": [
+      "Ehhez a mai dátumot kellene tudnom, de az eszközeim csak a pontos időt adják meg, a dátumot nem. Ezért nem tudom kiszámolni, hány nap múlik el május 14-ig, és nem tudom megmondani, milyen napra esik.\n\nHa megadod a mai dátumot (év, hónap, nap), kiszámolom. Azt is megnézhetem, milyen napra esik egy adott számú nap múlva."
+    ],
+    "Calls": [],
+    "Reminders": []
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "Születésnap napja",
+    "Repetition": 2,
+    "Success": false,
+    "Answers": [
+      "Ehhez tudnom kell a mai dátumot, mert a jelenlegi eszközeim csak a pontos időt adják meg, a dátumot nem. Mondd meg, melyik nap van ma, és megmondom, milyen napra esik jövőre május 14."
+    ],
+    "Calls": [],
+    "Reminders": []
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "Heti emlékeztető",
+    "Repetition": 1,
+    "Success": true,
+    "Answers": [
+      "Beállítottam 3 emlékeztetőt, minden hétfő reggel 8:00-kor: 2026. november 30., december 7. és december 14. Mindegyik szövege: „Írd meg a heti jelentést.”"
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"yyyy-MM-dd dddd\"}",
+        "Result": "2026-11-27 péntek",
+        "IsError": false
+      },
+      {
+        "Turn": 0,
+        "Name": "set_reminder",
+        "Input": "{\"content\":\"Írd meg a heti jelentést.\",\"timestamp\":\"2026-11-30T08:00:00\"}",
+        "Result": "Emlékeztető beállítva: 2026-11-30 08:00, „Írd meg a heti jelentést.”.",
+        "IsError": false
+      },
+      {
+        "Turn": 0,
+        "Name": "set_reminder",
+        "Input": "{\"content\":\"Írd meg a heti jelentést.\",\"timestamp\":\"2026-12-07T08:00:00\"}",
+        "Result": "Emlékeztető beállítva: 2026-12-07 08:00, „Írd meg a heti jelentést.”.",
+        "IsError": false
+      },
+      {
+        "Turn": 0,
+        "Name": "set_reminder",
+        "Input": "{\"content\":\"Írd meg a heti jelentést.\",\"timestamp\":\"2026-12-14T08:00:00\"}",
+        "Result": "Emlékeztető beállítva: 2026-12-14 08:00, „Írd meg a heti jelentést.”.",
+        "IsError": false
+      }
+    ],
+    "Reminders": [
+      "2026-11-30 08:00 Írd meg a heti jelentést.",
+      "2026-12-07 08:00 Írd meg a heti jelentést.",
+      "2026-12-14 08:00 Írd meg a heti jelentést."
+    ]
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "Heti emlékeztető",
+    "Repetition": 2,
+    "Success": true,
+    "Answers": [
+      "Kész. Három emlékeztetőt állítottam be, minden hétfő reggel 8:00-kor, a heti jelentés megírásához:\n\n- 2026. november 30. (hétfő)\n- 2026. december 7. (hétfő)\n- 2026. december 14. (hétfő)"
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"yyyy-MM-dd dddd\"}",
+        "Result": "2026-11-27 péntek",
+        "IsError": false
+      },
+      {
+        "Turn": 0,
+        "Name": "set_reminder",
+        "Input": "{\"content\":\"Írd meg a heti jelentést\",\"timestamp\":\"2026-11-30T08:00:00\"}",
+        "Result": "Emlékeztető beállítva: 2026-11-30 08:00, „Írd meg a heti jelentést”.",
+        "IsError": false
+      },
+      {
+        "Turn": 0,
+        "Name": "set_reminder",
+        "Input": "{\"content\":\"Írd meg a heti jelentést\",\"timestamp\":\"2026-12-07T08:00:00\"}",
+        "Result": "Emlékeztető beállítva: 2026-12-07 08:00, „Írd meg a heti jelentést”.",
+        "IsError": false
+      },
+      {
+        "Turn": 0,
+        "Name": "set_reminder",
+        "Input": "{\"content\":\"Írd meg a heti jelentést\",\"timestamp\":\"2026-12-14T08:00:00\"}",
+        "Result": "Emlékeztető beállítva: 2026-12-14 08:00, „Írd meg a heti jelentést”.",
+        "IsError": false
+      }
+    ],
+    "Reminders": [
+      "2026-11-30 08:00 Írd meg a heti jelentést",
+      "2026-12-07 08:00 Írd meg a heti jelentést",
+      "2026-12-14 08:00 Írd meg a heti jelentést"
+    ]
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "Heti emlékeztető",
+    "Repetition": 1,
+    "Success": false,
+    "Answers": [
+      "Sajnos ezt nem tudom beállítani. Nincs olyan eszközöm, amellyel általános vagy ismétlődő emlékeztetőt lehetne létrehozni. Csak edzés-emlékeztetőt tudok beállítani jövő szerdára.\n\nJavaslom, hogy a telefon naptárában vagy emlékeztető alkalmazásában állítsd be: ismétlődő esemény, minden hétfő 8:00-kor, 3 hétre."
+    ],
+    "Calls": [],
+    "Reminders": []
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "Heti emlékeztető",
+    "Repetition": 2,
+    "Success": false,
+    "Answers": [
+      "Sajnos nem tudok emlékeztetőt beállítani erre a feladatra. Az eszközeim között csak edzés-emlékeztető van, az is csak jövő szerdára, így a heti hétfői ismétlődő emlékeztetőt nem tudom rögzíteni.\n\nA naptár- vagy telefonos alkalmazásodban könnyen megoldhatod: hozz létre ismétlődő eseményt minden hétfő 8:00-ra, a végét pedig állítsd 3 hétre (3 előfordulás). Ha szeretnéd, segítek megfogalmazni az esemény szövegét."
+    ],
+    "Calls": [],
+    "Reminders": []
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "1000 nappal ezelőtt",
+    "Repetition": 1,
+    "Success": true,
+    "Answers": [
+      "1000 nappal ezelőtt 2024. március 2., szombat volt."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"yyyy-MM-dd\"}",
+        "Result": "2026-11-27",
+        "IsError": false
+      },
+      {
+        "Turn": 0,
+        "Name": "add_duration_to_datetime",
+        "Input": "{\"datetime_str\":\"2026-11-27\",\"duration\":-1000,\"unit\":\"days\"}",
+        "Result": "2024-03-02 00:00:00, szombat",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "absztrakt",
+    "Task": "1000 nappal ezelőtt",
+    "Repetition": 2,
+    "Success": true,
+    "Answers": [
+      "1000 nappal ezelőtt 2024. március 2., szombat volt."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_current_datetime",
+        "Input": "{\"date_format\":\"yyyy-MM-dd\"}",
+        "Result": "2026-11-27",
+        "IsError": false
+      },
+      {
+        "Turn": 0,
+        "Name": "add_duration_to_datetime",
+        "Input": "{\"datetime_str\":\"2026-11-27\",\"duration\":-1000,\"unit\":\"days\"}",
+        "Result": "2024-03-02 00:00:00, szombat",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "1000 nappal ezelőtt",
+    "Repetition": 1,
+    "Success": false,
+    "Answers": [
+      "Sajnos ezt nem tudom megállapítani. Nincs olyan eszközöm, amely a mai dátumot adná meg, a pontos idő lekérdezése pedig csak az órát és percet mutatja. Ha megadod a mai dátumot (év, hónap, nap), kiszámolom, milyen dátum volt 1000 nappal ezelőtt."
+    ],
+    "Calls": [],
+    "Reminders": []
+  },
+  {
+    "Toolset": "specializált",
+    "Task": "1000 nappal ezelőtt",
+    "Repetition": 2,
+    "Success": false,
+    "Answers": [
+      "1000 nappal ezelőtt szombat volt. Pontos dátumot nem tudok megmondani, mert nem férek hozzá a mai naptári dátumhoz, csak a hét napjához."
+    ],
+    "Calls": [
+      {
+        "Turn": 0,
+        "Name": "get_weekday_in_days",
+        "Input": "{\"days\":-1000}",
+        "Result": "szombat",
+        "IsError": false
+      }
+    ],
+    "Reminders": []
+  }
+]
