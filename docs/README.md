@@ -36,7 +36,7 @@ Az 5. fejezettől (33. lecke) a RAG építőkockái a `Rag/` mappában vannak. A
 
 A 6. fejezet mintafájljai is a projektben vannak: a 40. lecke műholdképei (`images/`), a 46. lecke adatai (`streaming.csv`) és a 41. lecke PDF-je (`earth.pdf`, a forrásmegjelöléssel és a `pdftotext`-tel kinyert `earth.txt` szöveggel). A 45. leckétől a `ClaudeChat` kérésre gyorsítótáraz (`cache: true`: töréspont az utolsó eszközön és a rendszerprompton; `cacheMessages: true`: a legutolsó üzeneten is), és külön számolja a gyorsítótárba írt és onnan olvasott tokeneket.
 
-A 9. fejezettől (61. lecke) a workflow-minták a `Workflows/` mappába kerülnek. Az első az evaluator-optimizer ciklus (`EvaluatorOptimizer.cs`): producer- és bírálófüggvényt kap, és nem függ a Claude-tól. A 61. lecke a 3. fejezet étrendes adathalmazán próbálja ki. A 62. leckétől ott van a párhuzamos lépés is (`Parallelization.cs`): `Task.WhenAll` + `SemaphoreSlim`, ágankénti időméréssel; az összegzés a hívó dolga.
+A 9. fejezettől (61. lecke) a workflow-minták a `Workflows/` mappába kerülnek. Az első az evaluator-optimizer ciklus (`EvaluatorOptimizer.cs`): producer- és bírálófüggvényt kap, és nem függ a Claude-tól. A 61. lecke a 3. fejezet étrendes adathalmazán próbálja ki. A 62. leckétől ott van a párhuzamos lépés is (`Parallelization.cs`): `Task.WhenAll` + `SemaphoreSlim`, ágankénti időméréssel; az összegzés a hívó dolga. A láncoláshoz (63.) nem kellett osztály: az egymás utáni `await`, a lépések közti kódos ellenőrzés pedig a `Program.cs`-ben van.
 
 ## Környezet és ismert eltérések
 
@@ -152,8 +152,8 @@ A 9. fejezettől (61. lecke) a workflow-minták a `Workflows/` mappába kerülne
 |---|---|---|---|
 | 61 | Agents and workflows | ✅ | [61](lessons/61-agents-and-workflows.md) |
 | 62 | Parallelization workflows | ✅ | [62](lessons/62-parallelization-workflows.md) |
-| 63 | Chaining workflows | ⏳ | |
-| 64 | Routing workflows | | |
+| 63 | Chaining workflows | ✅ | [63](lessons/63-chaining-workflows.md) |
+| 64 | Routing workflows | ⏳ | |
 | 65 | Agents and tools | | |
 | 66 | Environment inspection | | |
 | 67 | Workflows vs agents | | |

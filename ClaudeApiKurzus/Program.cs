@@ -2,252 +2,247 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using Anthropic;
 using Anthropic.Models.Messages;
 using ClaudeApiKurzus.Claude;
-using ClaudeApiKurzus.Workflows;
 
-// 62. lecke: Parallelization workflows – a lecke anyagválasztó példája C#-ban.
-// A lecke képet küld; nálam szöveges alkatrészleírás megy, mert nincs a kurzusban letölthető alkatrészkép.
-// Három megközelítés ugyanazon a hat alkatrészen, háromszor megismételve (a konzisztencia miatt):
-//   A. egyetlen egyszerű prompt: „melyik anyag a legjobb?”, szempontok nélkül (a lecke „első ötlete”);
-//   B. egyetlen hosszú prompt, benne mind a hat anyagcsoport szempontjaival;
-//   C. párhuzamosítás: hat egyidejű, anyagcsoportonként specializált értékelés, majd egy összegző hívás dönt.
+// 63. lecke: Chaining workflows – a „hosszú prompt probléma” és a kétlépéses lánc.
+// Egy magyar szakcikk sok, kóddal ellenőrizhető megkötéssel. Témánként három eredmény:
+//   1.  egyetlen hosszú prompt (a lánc első lépése, a lecke szerint „elfogadjuk, hogy nem tökéletes”);
+//   2B. második lépés: a lecke mintájára általános javítási lépéssor, az összes megkötéssel;
+//   2C. második lépés kódos feldolgozással a lépések között: csak a kód által talált hibák, konkrétan megnevezve
+//       (ha nincs hiba, a lépés elmarad).
 
 Console.OutputEncoding = Encoding.UTF8;
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 
 AnthropicClient client = new();
-// Megközelítésenként külön példány, hogy a tokenek is megközelítésenként látszódjanak (a ClaudeChat szálbiztos).
-ClaudeChat chatA = new(client), chatB = new(client), chatC = new(client);
-const int Repetitions = 3;
+ClaudeChat writer = new(client), reviserB = new(client), reviserC = new(client);
+const int Repetitions = 2;
+const int MinWords = 280, MaxWords = 350, Headings = 3, MaxSentences = 3;
 
-Dictionary<string, string> criteria = new()
-{
-    ["fém"] = """
-        - Nagy szilárdság és szívósság, jó kifáradási és ütésállóság; teherhordó, dinamikusan terhelt alkatrészekhez.
-        - Hőállóság ötvözettől függően kb. 150 °C (alumínium) és 1000 °C (hőálló acélok, nikkelötvözetek) között.
-        - Sűrűség 2,7 (alumínium) – 7,8 (acél) g/cm³; tömegkritikus helyen hátrány.
-        - Korrózióra hajlamos lehet (szénacél); rozsdamentes acél, alumínium vagy bevonat kell nedves közegben.
-        - Megmunkálás: forgácsolás, öntés, kovácsolás, lemezalakítás; nagy sorozatban is gazdaságos, de drágább a fröccsöntött műanyagnál.
-        - Felületi edzéssel kopásálló (fogaskerekek, csapágyak); jó hő- és elektromos vezető.
-        """,
-    ["polimer"] = """
-        - Kis sűrűség (0,9–1,5 g/cm³), fröccsöntéssel nagy sorozatban nagyon olcsó és bonyolult alak is gyártható.
-        - Rugalmas, pattintós kötések (snap-fit) és integrált rugós nyelvek kialakíthatók.
-        - Hőállóság általában -40 és 120 °C között, műszaki műanyagoknál (PA, POM, PEEK) 150–250 °C-ig.
-        - Szilárdsága és merevsége jóval kisebb a fémekénél; tartós terhelés alatt kúszik.
-        - UV-, vegyszer- és vízállóság típusfüggő (pl. UV-stabilizált PA, POM, PP jól bírja a vizet).
-        - Elektromos szigetelő, nem korrodál; élelmiszer-érintkezésre alkalmas típusok vannak (PE, PP).
-        """,
-    ["kerámia"] = """
-        - Kiemelkedő hőállóság (1000–1700 °C), oxidáló és agresszív vegyi közegben is stabil.
-        - Nagyon kemény és kopásálló; jó elektromos és hőszigetelő (típusfüggő).
-        - Rideg: ütésre, húzó- és hajlítóterhelésre érzékeny, hirtelen törik; a hősokk veszélyes lehet.
-        - Nehezen és drágán megmunkálható, a végleges alakot többnyire szinterelés előtt kell kialakítani.
-        - Tipikus anyagok: alumínium-oxid, cirkónium-oxid, szilícium-karbid, szilícium-nitrid.
-        """,
-    ["kompozit"] = """
-        - Kiváló fajlagos szilárdság és merevség (szénszál-erősítésű műanyag: kb. 1,6 g/cm³), a legkisebb tömeghez.
-        - A tulajdonságok irányfüggők, a szálirány a terheléshez tervezhető; jó kifáradási viselkedés.
-        - Drága anyag és munkaigényes gyártás (laminálás, autokláv); inkább kis- és közepes sorozatokhoz.
-        - Ütésre érzékeny (rétegelválás, delamináció), a sérülés nehezen látható és nehezen javítható.
-        - Hőállóságát a mátrixgyanta korlátozza (általában 120–200 °C).
-        """,
-    ["elasztomer"] = """
-        - Nagy rugalmas alakváltozás, rezgéscsillapítás és -szigetelés, tömítés, ütéselnyelés.
-        - Nem szerkezeti, teherhordó anyag; terhelés alatt deformálódik, ez a funkciója.
-        - Hő- és közegállóság típusfüggő: NBR olajálló, EPDM időjárás- és ózonálló, szilikon -60 és 200 °C között, FKM vegyszerálló.
-        - Öregszik (ózon, UV, hő), ezért élettartama korlátos, típusválasztással hosszabbítható.
-        - Préseléssel, fröccsöntéssel olcsón gyártható, fémbetéttel összevulkanizálható.
-        """,
-    ["fa"] = """
-        - Megújuló, esztétikus, meleg tapintású; szálirányban jó fajlagos szilárdság.
-        - Nedvességre érzékeny: dagad, vetemedik, rothadhat; felületkezelés kell.
-        - Nem hőálló, éghető; mérettűrése és homogenitása korlátos.
-        - Egyes keményfák (juhar, bükk) élelmiszer-érintkezésre alkalmasak, kímélik a kések élét.
-        - Kis- és közepes sorozatban gazdaságos, tömeggyártásban és pontos alkatrészekhez kevésbé.
-        """,
-};
-string[] materials = [.. criteria.Keys];
+// A tiltott szavak a Haiku magyar szövegeinek jellemző fordulatai; töredékkel is egyeznek (pl. forradalm → forradalmi).
+string[] bannedPhrases = ["kulcsfontosságú", "napjainkban", "forradalm", "izgalmas", "elengedhetetlen", "rendkívül", "számos", "nem csupán", "összességében", "mai világban"];
 
-// Az elvárt anyagcsoport a saját mérnöki becslésem; a vágódeszkánál szándékosan nincs egyértelmű válasz.
-Part[] parts =
+string[] topics =
 [
-    new("Tömlőcsatlakozó", "Gyorscsatlakozó kerti locsolótömlőhöz. Kézzel pattintható, rugós rögzítő nyelve van. Folyamatosan víz és napfény éri, -10 és 40 °C között használják, 6 bar nyomást kell bírnia. Évi egymillió darab, darabára legfeljebb 100 Ft lehet.", "polimer"),
-    new("Hőelem-védőcső", "Hőelem-védőcső egy ipari edzőkemencébe. Folyamatosan 1300 °C, oxidáló légkör, mechanikai terhelés alig éri, a hőmérséklet lassan változik.", "kerámia"),
-    new("Motortartó betét", "Egy személyautó motortartójának rezgéscsillapító betétje. A motor rezgéseit kell elnyelnie és a karosszériától elszigetelnie. -30 és 100 °C között dolgozik, olajpára éri, legalább 10 évig bírnia kell.", "elasztomer"),
-    new("Versenyváz", "Országúti versenykerékpár váza. A legkisebb tömeg a fő cél (1 kg alatt), nagy merevség és kifáradásállóság kell. Az ár másodlagos, kis sorozat.", "kompozit"),
-    new("Váltó fogaskereke", "Fogaskerék egy teherautó sebességváltójába. Nagy nyomaték, ütésszerű terhelés és kopás éri, olajban fut, 120 °C-ig melegszik, évi százezer darab.", "fém"),
-    new("Vágódeszka", "Konyhai vágódeszka otthoni használatra. Kímélje a kések élét, legyen könnyen tisztítható és tartós, és jól mutasson a konyhapulton.", null),
+    "Hogyan működik a hőszivattyú?",
+    "Az SSD és a HDD közti különbségek",
+    "Mire jó a git rebase, és mikor kerüljük?",
+    "Az indexek szerepe a relációs adatbázisokban",
+    "A HTTPS és a TLS-kézfogás működése",
 ];
 
-OutputConfig choiceSchema = ClaudeChat.CreateObjectOutputConfig(new Dictionary<string, object>
-{
-    ["material"] = new { type = "string", @enum = materials },
-    ["reasoning"] = new { type = "string", description = "Legfeljebb két mondat." },
-});
-OutputConfig analysisSchema = ClaudeChat.CreateObjectOutputConfig(new Dictionary<string, object>
-{
-    ["suitability"] = new { type = "integer", description = "Alkalmasság 1 és 10 között (10 = ideális)." },
-    ["best_option"] = new { type = "string", description = "A csoporton belül legjobb konkrét anyag." },
-    ["strengths"] = ClaudeChat.StringArraySchema(),
-    ["weaknesses"] = ClaudeChat.StringArraySchema(),
-});
+string constraintsText = $"""
+    - Ne utalj arra, hogy a szöveget MI, nyelvi modell vagy asszisztens írta.
+    - Ne használj emojit.
+    - Ne használj felkiáltójelet.
+    - Ne használj félkövér vagy dőlt kiemelést (** vagy *).
+    - Ne használj felsorolást vagy számozott listát; mindent folyó szövegben írj.
+    - Egy darab főcím legyen (# kezdetű sor), és pontosan {Headings} alcím (## kezdetű sorok).
+    - A cikk hossza {MinWords}–{MaxWords} szó legyen, a címekkel együtt.
+    - Egy bekezdés legfeljebb {MaxSentences} mondatból álljon.
+    - Kerüld ezeket a kifejezéseket: {string.Join(", ", bannedPhrases.Select(p => $"„{p}…”"))}.
+    - Szakmai, tárgyilagos hangnemben írj, kerüld a közhelyeket és a túl laza fogalmazást.
+    """;
 
-string allCriteria = string.Join("\n", criteria.Select(kv => $"<{kv.Key}>\n{kv.Value.Trim()}\n</{kv.Key}>"));
-string materialList = string.Join(", ", materials);
+Console.WriteLine($"63. lecke: chaining workflow – {topics.Length} téma × {Repetitions} ismétlés");
+Console.WriteLine("Hibák (megsértett megkötések) cikkenként: 1 = csak a hosszú prompt, 2B = + általános javítás, 2C = + a kód által talált hibák célzott javítása");
 
-Console.WriteLine($"62. lecke: parallelization workflow – {parts.Length} alkatrész × {Repetitions} ismétlés, megközelítések: A (egyszerű), B (hosszú prompt), C (párhuzamos)");
-
-List<RunRecord> records = [];
+List<ArticleRecord> records = [];
 for (int rep = 1; rep <= Repetitions; rep++)
 {
     Console.WriteLine();
     Console.WriteLine($"=== {rep}. ismétlés ===");
-    foreach (Part part in parts)
+    foreach (string topic in topics)
     {
-        Stopwatch sw = Stopwatch.StartNew();
-        Choice a = await ChooseAsync(chatA, $"""
-            Melyik anyagcsoport a legjobb erre az alkatrészre: {materialList}?
+        // 1. lépés: a hosszú prompt.
+        string draft = await AskAsync(writer, $"""
+            Írj egy rövid szakcikket fejlesztőknek és műszaki érdeklődésű olvasóknak a következő témáról: {topic}
 
-            <alkatresz>{part.Description}</alkatresz>
+            A cikk magyarázza el a működést egy konkrét példán keresztül, és térjen ki a gyakorlati következményekre is.
+            Markdown formátumban írj. Csak a cikket add vissza, előszó és utószó nélkül.
+
+            Megkötések:
+            {constraintsText}
             """);
-        TimeSpan timeA = sw.Elapsed;
+        List<string> draftIssues = Check(draft);
 
-        sw.Restart();
-        Choice b = await ChooseAsync(chatB, $"""
-            Melyik anyagcsoport a legjobb erre az alkatrészre: {materialList}?
-            Döntés előtt vesd össze az alkatrész követelményeit mind a hat anyagcsoport szempontjaival.
+        // 2B. lépés: a lecke általános javítási lépéssora, minden megkötéssel.
+        string revisedB = await AskAsync(reviserB, $"""
+            Javítsd át az alább megadott cikket. A javításhoz kövesd ezeket a lépéseket:
+            1. Keresd meg és töröld azokat a részeket, amelyek MI-t, nyelvi modellt vagy asszisztenst neveznek meg szerzőként.
+            2. Keresd meg és töröld az összes emojit, felkiáltójelet, félkövér és dőlt kiemelést.
+            3. A felsorolásokat és számozott listákat írd át folyó szöveggé.
+            4. Ellenőrizd, hogy egy főcím (#) és pontosan {Headings} alcím (##) van-e; ha nem, javítsd.
+            5. Ellenőrizd a hosszt: {MinWords}–{MaxWords} szó a címekkel együtt; ha nem fér bele, rövidíts vagy bővíts.
+            6. Ahol egy bekezdés {MaxSentences} mondatnál hosszabb, bontsd fel vagy tömörítsd.
+            7. Cseréld le ezeket a kifejezéseket: {string.Join(", ", bannedPhrases.Select(p => $"„{p}…”"))}.
+            8. A közhelyes vagy túl laza fogalmazást cseréld olyanra, amilyet egy műszaki író írna.
 
-            <alkatresz>{part.Description}</alkatresz>
+            Csak a javított cikket add vissza, megjegyzés nélkül.
 
-            <szempontok>
-            {allCriteria}
-            </szempontok>
+            <cikk>
+            {draft}
+            </cikk>
             """);
-        TimeSpan timeB = sw.Elapsed;
+        List<string> issuesB = Check(revisedB);
 
-        sw.Restart();
-        ParallelResult<string, Analysis> analyses = await Parallelization.RunAsync(materials, m => AnalyzeAsync(part, m));
-        Choice c = await ChooseAsync(chatC, $"""
-            Anyagmérnökök anyagcsoportonként külön-külön értékelték, mennyire alkalmas egy alkatrészhez az adott csoport.
-            Vesd össze az értékeléseket, és válaszd ki a legjobb anyagcsoportot.
+        // 2C. lépés: kódos feldolgozás a két lépés között – csak a ténylegesen talált hibák mennek tovább.
+        string revisedC = draft;
+        List<string> issuesC = draftIssues;
+        if (draftIssues.Count > 0)
+        {
+            revisedC = await AskAsync(reviserC, $"""
+                Az alábbi cikkben egy automatikus ellenőrzés pontosan ezeket a hibákat találta:
+                {string.Join("\n", draftIssues.Select(i => "- " + i))}
 
-            <alkatresz>{part.Description}</alkatresz>
+                Javítsd ki az összes felsorolt hibát úgy, hogy közben ne keletkezzen új hiba. Ami nem hibás, azt hagyd változatlanul.
+                A teljes cikkre ezek a szabályok érvényesek:
+                {constraintsText}
 
-            {string.Join("\n", analyses.Branches.Select(br => $"<{br.Branch}>\n{JsonSerializer.Serialize(br.Result, JsonOptions.Readable)}\n</{br.Branch}>"))}
-            """);
-        TimeSpan timeC = sw.Elapsed;
+                Csak a javított cikket add vissza, megjegyzés nélkül.
 
-        records.Add(new RunRecord(rep, part.Name, part.Expected, a, b, c, timeA, timeB, timeC, analyses.WallClock, analyses.SequentialTime,
-            analyses.Branches.ToDictionary(br => br.Branch, br => br.Result)));
+                <cikk>
+                {draft}
+                </cikk>
+                """);
+            issuesC = Check(revisedC);
+        }
 
-        Console.WriteLine($"  {part.Name,-18} A: {Mark(a.Material, part.Expected),-13} B: {Mark(b.Material, part.Expected),-13} C: {Mark(c.Material, part.Expected),-13}" +
-                          $" | {timeA.TotalSeconds,4:0.0} s / {timeB.TotalSeconds,4:0.0} s / {timeC.TotalSeconds,4:0.0} s" +
-                          $" (C ágai: {analyses.WallClock.TotalSeconds:0.0} s, egymás után {analyses.SequentialTime.TotalSeconds:0.0} s lett volna)");
-        if (rep == 1)
-            Console.WriteLine($"  {"",-18} C pontjai: {string.Join(", ", analyses.Branches.Select(br => $"{br.Branch} {br.Result.Suitability}"))}");
+        records.Add(new ArticleRecord(rep, topic, draft, draftIssues, revisedB, issuesB, revisedC, issuesC));
+        Console.WriteLine($"  {Shorten(topic, 44),-44} 1: {draftIssues.Count,2} ({WordCount(draft)} szó)   2B: {issuesB.Count,2} ({WordCount(revisedB)} szó)   2C: {issuesC.Count,2} ({WordCount(revisedC)} szó)");
+        if (rep == 1 && topic == topics[0])
+        {
+            Console.WriteLine("    Az 1. lépés hibái:");
+            draftIssues.ForEach(i => Console.WriteLine($"      - {i}"));
+            Console.WriteLine("    2B után megmaradt vagy új hibák:");
+            issuesB.ForEach(i => Console.WriteLine($"      - {i}"));
+            Console.WriteLine("    2C után megmaradt vagy új hibák:");
+            issuesC.ForEach(i => Console.WriteLine($"      - {i}"));
+        }
     }
 }
 
 // --- Összesítés ---
 Console.WriteLine();
 Console.WriteLine("=== Összesítés ===");
-Console.WriteLine("Választások alkatrészenként (a 3 ismétlés):");
-foreach (Part part in parts)
-{
-    var rows = records.Where(r => r.Part == part.Name).ToList();
-    Console.WriteLine($"  {part.Name,-18} elvárt: {part.Expected ?? "nyitott",-10}" +
-                      $" A: {string.Join("/", rows.Select(r => r.A.Material)),-30}" +
-                      $" B: {string.Join("/", rows.Select(r => r.B.Material)),-30}" +
-                      $" C: {string.Join("/", rows.Select(r => r.C.Material))}");
-}
+Console.WriteLine($"{"",-4}{"hibátlan cikk",15}{"összes hiba",13}");
+Console.WriteLine($"{"1",-4}{$"{records.Count(r => r.DraftIssues.Count == 0)}/{records.Count}",15}{records.Sum(r => r.DraftIssues.Count),13}");
+Console.WriteLine($"{"2B",-4}{$"{records.Count(r => r.IssuesB.Count == 0)}/{records.Count}",15}{records.Sum(r => r.IssuesB.Count),13}");
+Console.WriteLine($"{"2C",-4}{$"{records.Count(r => r.IssuesC.Count == 0)}/{records.Count}",15}{records.Sum(r => r.IssuesC.Count),13}");
 
-int scored = records.Count(r => r.Expected is not null);
 Console.WriteLine();
-Console.WriteLine($"{"",-3}{"találat",10}{"konzisztens",13}{"átlagidő",10}{"input tok.",12}{"output tok.",13}{"költség",11}");
-Summary("A", r => r.A, r => r.TimeA, chatA);
-Summary("B", r => r.B, r => r.TimeB, chatB);
-Summary("C", r => r.C, r => r.TimeC, chatC);
-Console.WriteLine($"C párhuzamos ágai átlagosan {records.Average(r => r.BranchWallClock.TotalSeconds):0.0} s alatt futottak le; egymás után {records.Average(r => r.BranchSequential.TotalSeconds):0.0} s lett volna.");
+Console.WriteLine("Hibák típusonként (1 / 2B / 2C):");
+foreach (string kind in records.SelectMany(r => r.DraftIssues.Concat(r.IssuesB).Concat(r.IssuesC)).Select(Kind).Distinct().Order())
+    Console.WriteLine($"  {kind,-22} {Count(r => r.DraftIssues, kind),3} / {Count(r => r.IssuesB, kind),3} / {Count(r => r.IssuesC, kind),3}");
 
-string resultsPath = Path.Combine(AppContext.BaseDirectory, "parallelization-results.json");
-File.WriteAllText(resultsPath, JsonSerializer.Serialize(records, JsonOptions.Readable));
-Console.WriteLine($"A futások JSON-ban: {resultsPath}");
+Console.WriteLine();
+PrintCost("1. lépés (író) ", writer);
+PrintCost("2B (általános) ", reviserB);
+PrintCost("2C (célzott)   ", reviserC);
+Console.WriteLine($"2C lépés lefutott: {records.Count(r => r.DraftIssues.Count > 0)}/{records.Count} cikknél (hibátlan vázlatnál elmarad).");
+
+string resultsPath = Path.Combine(AppContext.BaseDirectory, "chaining-results.json");
+File.WriteAllText(resultsPath, JsonSerializer.Serialize(records, new JsonSerializerOptions
+{
+    WriteIndented = true,
+    Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+}));
+Console.WriteLine($"A cikkek és hibák JSON-ban: {resultsPath}");
 
 Console.WriteLine();
 Console.WriteLine("Enter a kilépéshez.");
 Console.ReadLine();
 
-// --- Segédfüggvények ---
-async Task<Choice> ChooseAsync(ClaudeChat chat, string prompt)
+// --- A kódos ellenőrzés: minden hiba „típus: részletek” alakú, hogy a 2C-ben konkrét javítási utasítás legyen belőle ---
+List<string> Check(string article)
+{
+    List<string> issues = [];
+    string[] lines = article.ReplaceLineEndings("\n").Split('\n');
+
+    // Az AI/MI rövidítés kis- és nagybetűre érzékeny, különben a „mi” kérdőszó is egyezne.
+    if (Regex.IsMatch(article, @"(?-i:\b(AI|MI)\b)|mesterséges intelligencia|nyelvi modell|asszisztens", RegexOptions.IgnoreCase))
+        issues.Add("MI-szerzőség: a szöveg MI-t, nyelvi modellt vagy asszisztenst említ.");
+
+    int emojis = article.EnumerateRunes().Count(r => r.Value > 0x2000 && Rune.GetUnicodeCategory(r) == UnicodeCategory.OtherSymbol);
+    if (emojis > 0)
+        issues.Add($"emoji: {emojis} darab emoji van a szövegben.");
+
+    int exclamations = article.Count(c => c == '!');
+    if (exclamations > 0)
+        issues.Add($"felkiáltójel: {exclamations} darab felkiáltójel van a szövegben.");
+
+    if (Regex.IsMatch(article, @"\*\*|(?<![\*\w])\*(?=\S)[^*\n]+\*(?!\*)"))
+        issues.Add("kiemelés: félkövér vagy dőlt kiemelés (* vagy **) van a szövegben.");
+
+    int listLines = lines.Count(l => Regex.IsMatch(l, @"^\s*([-*+]|\d+[.)])\s+"));
+    if (listLines > 0)
+        issues.Add($"felsorolás: {listLines} felsorolás- vagy listasor van, folyó szöveg kell.");
+
+    int titles = lines.Count(l => Regex.IsMatch(l, @"^#\s"));
+    int subheadings = lines.Count(l => Regex.IsMatch(l, @"^##\s"));
+    if (titles != 1 || subheadings != Headings)
+        issues.Add($"címek: {titles} főcím és {subheadings} alcím van; 1 főcím és pontosan {Headings} alcím kell.");
+
+    int words = WordCount(article);
+    if (words is < MinWords or > MaxWords)
+        issues.Add($"hossz: a cikk {words} szó; {MinWords}–{MaxWords} szó kell.");
+
+    string[] paragraphs = Regex.Split(article.ReplaceLineEndings("\n").Trim(), @"\n\s*\n")
+        .Where(p => !p.TrimStart().StartsWith('#'))
+        .ToArray();
+    for (int i = 0; i < paragraphs.Length; i++)
+    {
+        int sentences = Regex.Split(paragraphs[i].Trim(), @"(?<=[.!?…])\s+(?=[A-ZÁÉÍÓÖŐÚÜŰ„])").Length;
+        if (sentences > MaxSentences)
+            issues.Add($"bekezdéshossz: a(z) {i + 1}. bekezdés („{Shorten(paragraphs[i], 40)}”) {sentences} mondatból áll; legfeljebb {MaxSentences} lehet.");
+    }
+
+    foreach (string phrase in bannedPhrases)
+    {
+        int count = Regex.Matches(article, Regex.Escape(phrase), RegexOptions.IgnoreCase).Count;
+        if (count > 0)
+            issues.Add($"tiltott kifejezés: „{phrase}…” {count}× szerepel.");
+    }
+
+    return issues;
+}
+
+async Task<string> AskAsync(ClaudeChat chat, string prompt)
 {
     List<MessageParam> messages = [];
     ClaudeChat.AddUserMessage(messages, prompt);
-    return await chat.SendJsonAsync<Choice>(messages, choiceSchema, maxTokens: 16000);
+    ChatResponse response = await chat.SendAsync(messages, maxTokens: 16000);
+    if (response.Truncated)
+        throw new InvalidOperationException("A válasz csonka (MaxTokens).");
+    return response.Text.Trim();
 }
 
-async Task<Analysis> AnalyzeAsync(Part part, string material)
+int Count(Func<ArticleRecord, List<string>> pick, string kind) => records.Sum(r => pick(r).Count(i => Kind(i) == kind));
+
+static string Kind(string issue) => issue[..issue.IndexOf(':')];
+
+// A címek # jelei nem szavak; minden más szóközzel elválasztott egység igen.
+static int WordCount(string text) => Regex.Matches(text, @"\S+").Count(m => !Regex.IsMatch(m.Value, @"^#+$"));
+
+static string Shorten(string text, int max)
 {
-    List<MessageParam> messages = [];
-    ClaudeChat.AddUserMessage(messages, $"""
-        Anyagmérnökként kizárólag azt értékeld, mennyire alkalmas a(z) {material} anyagcsoport az alábbi alkatrészhez.
-        A többi anyagcsoporttal nem kell foglalkoznod. Légy kritikus: ha a csoport alapvetően nem való erre, adj alacsony pontot.
-
-        <alkatresz>{part.Description}</alkatresz>
-
-        <{material}_szempontok>
-        {criteria[material].Trim()}
-        </{material}_szempontok>
-
-        Adj 1–10 közötti alkalmassági pontot, nevezd meg a csoporton belül legjobb konkrét anyagot,
-        és sorolj fel 1–3 erősséget és 1–3 gyengeséget, egy-egy rövid mondatban.
-        """);
-    return await chatC.SendJsonAsync<Analysis>(messages, analysisSchema, maxTokens: 16000);
+    string flat = Regex.Replace(text.Trim(), @"\s+", " ");
+    return flat.Length <= max ? flat : flat[..(max - 1)] + "…";
 }
 
-void Summary(string name, Func<RunRecord, Choice> pick, Func<RunRecord, TimeSpan> time, ClaudeChat chat)
+static void PrintCost(string role, ClaudeChat chat)
 {
-    int hits = records.Count(r => r.Expected is not null && pick(r).Material == r.Expected);
-    int consistent = parts.Count(p => records.Where(r => r.Part == p.Name).Select(r => pick(r).Material).Distinct().Count() == 1);
-    double avgTime = records.Average(r => time(r).TotalSeconds);
     // Haiku 5.5: input 0,10, output 0,50 USD / millió token.
     decimal cost = (chat.InputTokens * 0.10m + chat.OutputTokens * 0.50m) / 1_000_000;
-    Console.WriteLine($"{name,-3}{$"{hits}/{scored}",10}{$"{consistent}/{parts.Length}",13}{$"{avgTime:0.0} s",10}{chat.InputTokens,12}{chat.OutputTokens,13}{$"{cost * 100:0.00} c",11}");
+    Console.WriteLine($"{role}: {chat.InputTokens,6} input + {chat.OutputTokens,6} output token, {cost * 100:0.00} cent");
 }
 
-static string Mark(string material, string? expected) =>
-    expected is null ? material : material == expected ? $"{material} ✔" : $"{material} ✘";
-
-/// <summary>Egy alkatrész leírása és a tőlem elvárt anyagcsoport (null, ha nincs egyértelmű válasz).</summary>
-sealed record Part(string Name, string Description, string? Expected);
-
-/// <summary>Egy döntés: a választott anyagcsoport és rövid indoklása.</summary>
-sealed record Choice(
-    [property: JsonPropertyName("material")] string Material,
-    [property: JsonPropertyName("reasoning")] string Reasoning);
-
-/// <summary>Egy párhuzamos ág kimenete: egy anyagcsoport alkalmassága.</summary>
-sealed record Analysis(
-    [property: JsonPropertyName("suitability")] int Suitability,
-    [property: JsonPropertyName("best_option")] string BestOption,
-    [property: JsonPropertyName("strengths")] string[] Strengths,
-    [property: JsonPropertyName("weaknesses")] string[] Weaknesses);
-
-/// <summary>Egy alkatrész egy ismétlésének mindhárom eredménye.</summary>
-sealed record RunRecord(
-    int Repetition, string Part, string? Expected, Choice A, Choice B, Choice C,
-    TimeSpan TimeA, TimeSpan TimeB, TimeSpan TimeC, TimeSpan BranchWallClock, TimeSpan BranchSequential,
-    Dictionary<string, Analysis> Analyses);
-
-static class JsonOptions
-{
-    /// <summary>Behúzott JSON, ékezetek escape-elése nélkül.</summary>
-    public static readonly JsonSerializerOptions Readable = new()
-    {
-        WriteIndented = true,
-        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    };
-}
+/// <summary>Egy téma egy ismétlése: a vázlat és a két javított változat, mindegyik a kódos ellenőrzés hibáival.</summary>
+sealed record ArticleRecord(
+    int Repetition, string Topic,
+    string Draft, List<string> DraftIssues,
+    string RevisedB, List<string> IssuesB,
+    string RevisedC, List<string> IssuesC);
