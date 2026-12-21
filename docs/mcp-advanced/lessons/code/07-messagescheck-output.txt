@@ -1,0 +1,168 @@
+﻿===== Kért protokollverzió: 2025-11-25
+     1. → kérés                        id=1    initialize
+     2. ← eredmény                     id=1    (válasz a #1 kérésre)
+     3. → értesítés                            notifications/initialized
+   ── kapcsolódva, protokoll: 2025-11-25
+     4. → kérés                        id=2    logging/setLevel
+     5. ← eredmény                     id=2    (válasz a #2 kérésre)
+   ── add(5, 3) haladásjelzéssel
+     6. → kérés                        id=3    tools/call add
+     7. ← értesítés                            notifications/message
+     8. ← értesítés                            notifications/progress
+     9. ← értesítés                            notifications/message
+    10. ← értesítés                            notifications/progress
+    11. ← eredmény                     id=3    (válasz a #3 kérésre)
+   ── list_roots
+    12. → kérés                        id=4    tools/call list_roots
+    13. ← kérés                        id=1    roots/list
+    14. → eredmény                     id=1    (válasz a #1 kérésre)
+    15. ← eredmény                     id=4    (válasz a #4 kérésre)
+   ── summarize (sampling)
+    16. → kérés                        id=5    tools/call summarize
+    17. ← kérés                        id=2    sampling/createMessage
+    18. → eredmény                     id=2    (válasz a #2 kérésre)
+    19. ← eredmény                     id=5    (válasz a #5 kérésre)
+   Összesítés:
+      kliens → szerver: eredmény: 2
+      kliens → szerver: értesítés: 1
+      kliens → szerver: kérés: 5
+      szerver → kliens: eredmény: 5
+      szerver → kliens: értesítés: 4
+      szerver → kliens: kérés: 2
+   Az add kérés és eredmény, ahogy a vezetéken ment:
+      {
+        "method": "tools/call",
+        "params": {
+          "name": "add",
+          "arguments": {
+            "a": 5,
+            "b": 3
+          },
+          "_meta": {
+            "progressToken": "43eace4188e34f10ae76284223b03b55"
+          }
+        },
+        "id": 3,
+        "jsonrpc": "2.0"
+      }
+      {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "8"
+            }
+          ]
+        },
+        "id": 3,
+        "jsonrpc": "2.0"
+      }
+
+===== Kért protokollverzió: alapértelmezett (a legújabb)
+     1. → kérés                        id=1    server/discover
+     2. ← eredmény                     id=1    (válasz a #1 kérésre)
+   ── kapcsolódva, protokoll: 2026-07-28
+     3. → kérés                        id=2    logging/setLevel
+     4. ← hiba                         id=2    (válasz a #2 kérésre)
+   ── logging/setLevel hiba: Request failed (remote): The method 'logging/setLevel' is not available on protocol version '2026-07-28'. Use the per-request '_meta/io.modelcontextprotocol/logLevel' field instead.
+   ── add(5, 3) haladásjelzéssel
+     5. → kérés                        id=3    tools/call add
+     6. ← értesítés                            notifications/progress
+     7. ← értesítés                            notifications/progress
+     8. ← eredmény                     id=3    (válasz a #3 kérésre)
+   ── list_roots
+     9. → kérés                        id=4    tools/call list_roots
+    10. ← eredmény: input kell (MRTR)  id=4    (válasz a #4 kérésre) kért input: roots/list
+    11. → kérés                        id=5    tools/call list_roots
+    12. ← eredmény                     id=5    (válasz a #5 kérésre)
+   ── summarize (sampling)
+    13. → kérés                        id=6    tools/call summarize
+    14. ← eredmény: input kell (MRTR)  id=6    (válasz a #6 kérésre) kért input: sampling/createMessage
+    15. → kérés                        id=7    tools/call summarize
+    16. ← eredmény                     id=7    (válasz a #7 kérésre)
+   Összesítés:
+      kliens → szerver: kérés: 7
+      szerver → kliens: eredmény: 4
+      szerver → kliens: eredmény: input kell (MRTR): 2
+      szerver → kliens: értesítés: 2
+      szerver → kliens: hiba: 1
+   Az add kérés és eredmény, ahogy a vezetéken ment:
+      {
+        "method": "tools/call",
+        "params": {
+          "name": "add",
+          "arguments": {
+            "a": 5,
+            "b": 3
+          },
+          "_meta": {
+            "progressToken": "e88e5bb57b5743dc9aff410ccf295432",
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "07-messagescheck",
+              "version": "1.0.0.0"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {
+              "roots": {},
+              "sampling": {}
+            }
+          }
+        },
+        "id": 3,
+        "jsonrpc": "2.0"
+      }
+      {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "8"
+            }
+          ],
+          "resultType": "complete",
+          "_meta": {
+            "io.modelcontextprotocol/serverInfo": {
+              "name": "DocumentMCP",
+              "version": "0.1.0"
+            }
+          }
+        },
+        "id": 3,
+        "jsonrpc": "2.0"
+      }
+   Az első „input kell” eredmény és a kliens újraküldött kérése (a _meta nélkül):
+      {
+        "result": {
+          "inputRequests": {
+            "input_1": {
+              "method": "roots/list",
+              "params": {}
+            }
+          },
+          "requestState": "ef2ee0aaecdc41beb0b37170e21316f4",
+          "resultType": "input_required"
+        },
+        "id": 4,
+        "jsonrpc": "2.0"
+      }
+      {
+        "method": "tools/call",
+        "params": {
+          "name": "list_roots",
+          "arguments": {},
+          "inputResponses": {
+            "input_1": {
+              "roots": [
+                {
+                  "uri": "file:///<temp>/",
+                  "name": "Temp"
+                }
+              ]
+            }
+          },
+          "requestState": "ef2ee0aaecdc41beb0b37170e21316f4"
+        },
+        "id": 5,
+        "jsonrpc": "2.0"
+      }
+
