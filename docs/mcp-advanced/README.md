@@ -36,6 +36,6 @@ A C# SDK 2.4.0 ezt már tudja: a sampling típusai `[Obsolete]` jelölést kapta
 | 7 | JSON message types | ✅ | [07](lessons/07-json-message-types.md) |
 | 8 | The STDIO transport | ✅ | [08](lessons/08-the-stdio-transport.md) |
 | 9 | The StreamableHTTP transport | ✅ | [09](lessons/09-the-streamablehttp-transport.md) |
-| 10 | StreamableHTTP in depth | | |
+| 10 | StreamableHTTP in depth | ✅ | [10](lessons/10-streamablehttp-in-depth.md) |
 | 11 | State and the StreamableHTTP transport | | |
 | – | Kvíz: Assessment on MCP concepts | | |

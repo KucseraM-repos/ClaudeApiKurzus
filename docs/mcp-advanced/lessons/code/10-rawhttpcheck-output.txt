@@ -1,0 +1,76 @@
+﻿===== A) Stateful szerver, 2025-11-25
+   ── 1. initialize (munkamenet-azonosító nélkül)
+       9 ms  POST                           → {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"roots":{}},"clientInfo":{"name":"nyers-http","…
+     222 ms  POST initialize                ← HTTP 200 OK, text/event-stream, mcp-session-id: lhjLKDo2D6To…
+     242 ms  POST initialize-folyam         ← {"result":{"protocolVersion":"2025-11-25","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listC…
+     244 ms  POST initialize-folyam         ■ a folyam lezárult
+   ── 2. notifications/initialized, már a munkamenet-azonosítóval
+     244 ms  POST                           → {"jsonrpc":"2.0","method":"notifications/initialized"}
+     247 ms  POST initialized               ← HTTP 202 Accepted, törzs nélkül, mcp-session-id: lhjLKDo2D6To…
+   ── 3. GET: a fő SSE-folyam megnyitása (a háttérben olvassuk tovább)
+     250 ms  GET                            ← HTTP 200 OK, text/event-stream, mcp-session-id: lhjLKDo2D6To…
+   ── 4. logging/setLevel info
+     250 ms  POST                           → {"jsonrpc":"2.0","id":2,"method":"logging/setLevel","params":{"level":"info"}}
+     252 ms  POST setLevel                  ← HTTP 200 OK, text/event-stream, mcp-session-id: lhjLKDo2D6To…
+     256 ms  POST setLevel-folyam           ← {"result":{},"id":2,"jsonrpc":"2.0"}
+     256 ms  POST setLevel-folyam           ■ a folyam lezárult
+   ── 5. tools/call add (progressToken-nel): hol jön a haladás, a napló és az eredmény?
+     256 ms  POST                           → {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"add","arguments":{"a":5,"b":3},"_meta":{"progressToken":"p1"}}}
+     256 ms  POST add                       ← HTTP 200 OK, text/event-stream, mcp-session-id: lhjLKDo2D6To…
+     281 ms  POST add-folyam                ← {"method":"notifications/message","params":{"level":"info","logger":"add","data":"Preparing to add..."},"jsonrpc":"2.0"}
+     284 ms  POST add-folyam                ← {"method":"notifications/progress","params":{"progressToken":"p1","progress":20,"total":100},"jsonrpc":"2.0"}
+    2286 ms  POST add-folyam                ← {"method":"notifications/message","params":{"level":"info","logger":"add","data":"OK, adding..."},"jsonrpc":"2.0"}
+    2286 ms  POST add-folyam                ← {"method":"notifications/progress","params":{"progressToken":"p1","progress":80,"total":100},"jsonrpc":"2.0"}
+    2304 ms  POST add-folyam                ← {"result":{"content":[{"type":"text","text":"8"}]},"id":3,"jsonrpc":"2.0"}
+    2304 ms  POST add-folyam                ■ a folyam lezárult
+   ── 6. tools/call list_roots: a szerver roots/list kérésére külön POST-tal válaszolunk
+    2607 ms  POST                           → {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"list_roots","arguments":{}}}
+    2608 ms  POST list_roots                ← HTTP 200 OK, text/event-stream, mcp-session-id: lhjLKDo2D6To…
+    2616 ms  POST list_roots-folyam         ← {"method":"roots/list","params":{},"id":1,"jsonrpc":"2.0"}
+   ──    a szerver kérésére (id=1) a válasz egy új POST-ban megy
+    2617 ms  POST                           → {"jsonrpc":"2.0","id":1,"result":{"roots":[{"uri":"file:///<temp>/","name":"Temp"}]}}
+    2619 ms  POST roots-válasz              ← HTTP 202 Accepted, törzs nélkül, mcp-session-id: lhjLKDo2D6To…
+    2628 ms  POST list_roots-folyam         ← {"result":{"content":[{"type":"text","text":"[\u0022<temp>\\\\\u0022]"}]},"id":4,"jsonrpc":"2.0"}
+    2628 ms  POST list_roots-folyam         ■ a folyam lezárult
+   ── 7. kérés munkamenet-azonosító nélkül, illetve ismeretlennel
+    2628 ms  POST                           → {"jsonrpc":"2.0","id":5,"method":"ping"}
+    2633 ms  POST azonosító nélkül          ← HTTP 400 BadRequest, application/json
+    2634 ms  POST azonosító nélkül          ← {"error":{"code":-32000,"message":"Bad Request: A new session can only be created by an initialize request. Include a valid Mcp-Session-Id header for …
+    2634 ms  POST                           → {"jsonrpc":"2.0","id":6,"method":"ping"}
+    2635 ms  POST ismeretlen azonosítóval   ← HTTP 404 NotFound, application/json
+    2635 ms  POST ismeretlen azonosítóval   ← {"error":{"code":-32001,"message":"Session not found"},"id":6,"jsonrpc":"2.0"}
+   ── 8. DELETE: a munkamenet lezárása, utána ping a régi azonosítóval
+    2639 ms  GET-folyam                     ■ a folyam lezárult
+    2641 ms  DELETE                         ← HTTP 200 OK, törzs nélkül
+    2641 ms  POST                           → {"jsonrpc":"2.0","id":7,"method":"ping"}
+    2641 ms  POST a törölt munkamenettel    ← HTTP 404 NotFound, application/json
+    2641 ms  POST a törölt munkamenettel    ← {"error":{"code":-32001,"message":"Session not found"},"id":7,"jsonrpc":"2.0"}
+
+===== B) Stateless szerver, 2025-11-25
+       1 ms  POST                           → {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"roots":{}},"clientInfo":{"name":"nyers-http","…
+     197 ms  POST initialize                ← HTTP 200 OK, text/event-stream
+     221 ms  POST initialize-folyam         ← {"result":{"protocolVersion":"2025-11-25","capabilities":{"logging":{},"prompts":{},"resources":{},"tools":{}},"serverInfo":{"name":"DocumentMCP","ver…
+     228 ms  POST initialize-folyam         ■ a folyam lezárult
+     230 ms  GET                            ← HTTP 405 MethodNotAllowed, törzs nélkül
+     230 ms  POST                           → {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"add","arguments":{"a":5,"b":3},"_meta":{"progressToken":"p1"}}}
+     231 ms  POST add                       ← HTTP 200 OK, text/event-stream
+     255 ms  POST add-folyam                ← {"method":"notifications/progress","params":{"progressToken":"p1","progress":20,"total":100},"jsonrpc":"2.0"}
+    2256 ms  POST add-folyam                ← {"method":"notifications/progress","params":{"progressToken":"p1","progress":80,"total":100},"jsonrpc":"2.0"}
+    2272 ms  POST add-folyam                ← {"result":{"content":[{"type":"text","text":"8"}]},"id":2,"jsonrpc":"2.0"}
+    2274 ms  POST add-folyam                ■ a folyam lezárult
+===== C) Stateless szerver, 2026-07-28: egyetlen önálló kérés (a hiányzó fejlécek lépésenként)
+    2274 ms  POST                           → {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"add","arguments":{"a":5,"b":3},"_meta":{"progressToken":"p2","io.modelcontextprotocol/…
+    2281 ms  POST add                       ← HTTP 400 BadRequest, application/json
+    2281 ms  POST add                       ← {"error":{"code":-32020,"message":"Missing required Mcp-Method header."},"id":3,"jsonrpc":"2.0"}
+   ── + Mcp-Method: tools/call
+    2281 ms  POST                           → {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"add","arguments":{"a":5,"b":3},"_meta":{"progressToken":"p2","io.modelcontextprotocol/…
+    2282 ms  POST add                       ← HTTP 400 BadRequest, application/json
+    2282 ms  POST add                       ← {"error":{"code":-32020,"message":"Missing required Mcp-Name header."},"id":3,"jsonrpc":"2.0"}
+   ── + Mcp-Name: add
+    2282 ms  POST                           → {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"add","arguments":{"a":5,"b":3},"_meta":{"progressToken":"p2","io.modelcontextprotocol/…
+    2285 ms  POST add                       ← HTTP 200 OK, text/event-stream
+    2285 ms  POST add-folyam                ← {"method":"notifications/progress","params":{"progressToken":"p2","progress":20,"total":100},"jsonrpc":"2.0"}
+    4291 ms  POST add-folyam                ← {"method":"notifications/progress","params":{"progressToken":"p2","progress":80,"total":100},"jsonrpc":"2.0"}
+    4292 ms  POST add-folyam                ← {"result":{"content":[{"type":"text","text":"8"}],"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"DocumentMCP","version…
+    4292 ms  POST add-folyam                ■ a folyam lezárult
+
