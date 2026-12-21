@@ -19,6 +19,7 @@ dotnet run --project DocumentMcpClient                 # MCP CLI chat (starts th
 dotnet run --project DocumentMcpClient -- --list-tools # client smoke test without Claude
 dotnet run --project DocumentMcpClient -- --summarize "text"           # MCP Advanced lesson 2: call the summarize tool directly (sampling only, no chat)
 dotnet run --project DocumentMcpClient -- --summarize-document report.pdf
+dotnet run --project DocumentMcpClient -- --research "condenser tower" # lesson 3: log + progress notifications; set $env:MCP_PROTOCOL_VERSION = "2025-11-25" to get logs
 ```
 
 - There is no test project. You verify a lesson by running it and checking the console output, which goes into the lesson note's "Kimenet" section.

@@ -1,0 +1,58 @@
+﻿===== 1) --research "condenser tower"   (alapértelmezett protokoll)
+[protokoll: 2026-07-28, napló: nem érhető el a 2026-07-28 protokollon (nincs logging/setLevel)]
+   [haladás] 20/100 (20%) Researching
+   [haladás] 26,7/100 (27%) Checked deposition.md
+   [haladás] 33,3/100 (33%) Checked financials.docx
+   [haladás] 40/100 (40%) Checked outlook.pdf
+   [haladás] 46,7/100 (47%) Checked plan.md
+   [haladás] 53,3/100 (53%) Checked report.pdf
+   [haladás] 60/100 (60%) Checked spec.txt
+   [haladás] 70/100 (70%) Writing report
+   [haladás] 100/100 (100%) Done
+[research eredménye, isError=False]
+Research report on "condenser tower": 1 matching document(s).
+- report.pdf: The report details the state of a 20m condenser tower.
+Tokenek: 0 input, 0 output (benne 0 sampling-kérés)
+
+===== 2) $env:MCP_PROTOCOL_VERSION = "2025-11-25"; --research "condenser tower"
+[protokoll: 2025-11-25, napló: kérve (Info)]
+   [napló] info research: About to do research...
+   [haladás] 20/100 (20%) Researching
+   [haladás] 26,7/100 (27%) Checked deposition.md
+   [haladás] 33,3/100 (33%) Checked financials.docx
+   [haladás] 40/100 (40%) Checked outlook.pdf
+   [haladás] 46,7/100 (47%) Checked plan.md
+   [haladás] 53,3/100 (53%) Checked report.pdf
+   [haladás] 60/100 (60%) Checked spec.txt
+   [napló] info research: Writing report...
+   [haladás] 70/100 (70%) Writing report
+   [haladás] 100/100 (100%) Done
+[research eredménye, isError=False]
+Research report on "condenser tower": 1 matching document(s).
+- report.pdf: The report details the state of a 20m condenser tower.
+Tokenek: 0 input, 0 output (benne 0 sampling-kérés)
+
+===== 3) chat Claude-dal, 2025-11-25
+Modell: claude-haiku-5-5. MCP szerverek: DocumentMCP 0.1.0 (protokoll: 2025-11-25, napló: kérve (Info)). Eszközök: 5.
+Írd be a kérdésed (kilépés: üres sor után Ctrl+Z / Ctrl+D, vagy „exit”).
+> Nézz utána a research eszközzel, mit tudunk a condenser towerről, és foglald össze két mondatban.
+   [1. kör: "tool_use", eszközhívás: 1]
+   [napló] info research: About to do research...
+   [haladás] 20/100 (20%) Researching
+   [haladás] 26,7/100 (27%) Checked deposition.md
+   [haladás] 33,3/100 (33%) Checked financials.docx
+   [haladás] 40/100 (40%) Checked outlook.pdf
+   [haladás] 46,7/100 (47%) Checked plan.md
+   [haladás] 53,3/100 (53%) Checked report.pdf
+   [haladás] 60/100 (60%) Checked spec.txt
+   [napló] info research: Writing report...
+   [haladás] 70/100 (70%) Writing report
+   [haladás] 100/100 (100%) Done
+   [eszköz: research → ["Research report on \"condenser tower\": 1 matching document(s).\n- report.pdf: The report details the state of a 20m condenser tower."]]
+   [2. kör: "tool_use", eszközhívás: 1]
+   [eszköz: read_doc_contents → ["The report details the state of a 20m condenser tower."]]
+   [3. kör: "end_turn", eszközhívás: nincs]
+
+A condenser towerről a rendelkezésre álló kutatás (report.pdf) alapján csak annyit tudunk, hogy egy 20 méter magas condenser toronyra vonatkozó állapotjelentésről szól. A dokumentum tartalma ezen túl nem részletezi a torony működését vagy állapotát, így bővebb összefoglalóhoz a teljes jelentés átnézése szükséges.
+
+> Tokenek: 3707 input, 313 output (benne 0 sampling-kérés)

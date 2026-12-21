@@ -1,0 +1,56 @@
+﻿--- protokoll: 2026-07-28, naplószint: nincs beállítva, haladásjelző: kérve
+    1232 ms [haladás] 20/100 (20%) Researching
+    1543 ms [haladás] 26,7/100 (26,7%) Checked deposition.md
+    1847 ms [haladás] 33,3/100 (33,3%) Checked financials.docx
+    2155 ms [haladás] 40/100 (40%) Checked outlook.pdf
+    2461 ms [haladás] 46,7/100 (46,7%) Checked plan.md
+    2768 ms [haladás] 53,3/100 (53,3%) Checked report.pdf
+    3075 ms [haladás] 60/100 (60%) Checked spec.txt
+    3075 ms [haladás] 70/100 (70%) Writing report
+    3687 ms [haladás] 100/100 (100%) Done
+    3701 ms [eredmény] Research report on "condenser tower": 1 matching document(s). ⏎ - report.pdf: The report details the state of a 20m condenser tower.
+--- protokoll: 2026-07-28, naplószint: Debug, haladásjelző: kérve
+   [SetLoggingLevelAsync] McpProtocolException: Request failed (remote): The method 'logging/setLevel' is not available on protocol version '2026-07-28'. Use the per-request '_meta/io.modelcontextprotocol/logLevel' field instead.
+   → helyette kérésenként: _meta["io.modelcontextprotocol/logLevel"] = "debug"
+    1108 ms [haladás] 20/100 (20%) Researching
+    1412 ms [haladás] 26,7/100 (26,7%) Checked deposition.md
+    1717 ms [haladás] 33,3/100 (33,3%) Checked financials.docx
+    2022 ms [haladás] 40/100 (40%) Checked outlook.pdf
+    2327 ms [haladás] 46,7/100 (46,7%) Checked plan.md
+    2633 ms [haladás] 53,3/100 (53,3%) Checked report.pdf
+    2938 ms [haladás] 60/100 (60%) Checked spec.txt
+    2938 ms [haladás] 70/100 (70%) Writing report
+    3547 ms [haladás] 100/100 (100%) Done
+    3558 ms [eredmény] Research report on "condenser tower": 1 matching document(s). ⏎ - report.pdf: The report details the state of a 20m condenser tower.
+--- protokoll: 2025-11-25, naplószint: nincs beállítva, haladásjelző: kérve
+    1098 ms [haladás] 20/100 (20%) Researching
+    1404 ms [haladás] 26,7/100 (26,7%) Checked deposition.md
+    1710 ms [haladás] 33,3/100 (33,3%) Checked financials.docx
+    2017 ms [haladás] 40/100 (40%) Checked outlook.pdf
+    2323 ms [haladás] 46,7/100 (46,7%) Checked plan.md
+    2630 ms [haladás] 53,3/100 (53,3%) Checked report.pdf
+    2937 ms [haladás] 60/100 (60%) Checked spec.txt
+    2937 ms [haladás] 70/100 (70%) Writing report
+    3550 ms [haladás] 100/100 (100%) Done
+    3560 ms [eredmény] Research report on "condenser tower": 1 matching document(s). ⏎ - report.pdf: The report details the state of a 20m condenser tower.
+--- protokoll: 2025-11-25, naplószint: Debug, haladásjelző: kérve
+    1117 ms [napló] Info research: About to do research...
+    1119 ms [haladás] 20/100 (20%) Researching
+    1439 ms [napló] Debug research: Checked deposition.md: no match
+    1439 ms [haladás] 26,7/100 (26,7%) Checked deposition.md
+    1742 ms [napló] Debug research: Checked financials.docx: no match
+    1744 ms [haladás] 33,3/100 (33,3%) Checked financials.docx
+    2049 ms [haladás] 40/100 (40%) Checked outlook.pdf
+    2049 ms [napló] Debug research: Checked outlook.pdf: no match
+    2354 ms [napló] Debug research: Checked plan.md: no match
+    2354 ms [haladás] 46,7/100 (46,7%) Checked plan.md
+    2661 ms [napló] Debug research: Checked report.pdf: match
+    2661 ms [haladás] 53,3/100 (53,3%) Checked report.pdf
+    2966 ms [napló] Debug research: Checked spec.txt: no match
+    2966 ms [haladás] 60/100 (60%) Checked spec.txt
+    2966 ms [napló] Info research: Writing report...
+    2966 ms [haladás] 70/100 (70%) Writing report
+    3575 ms [haladás] 100/100 (100%) Done
+    3585 ms [eredmény] Research report on "condenser tower": 1 matching document(s). ⏎ - report.pdf: The report details the state of a 20m condenser tower.
+--- protokoll: 2026-07-28, naplószint: nincs beállítva, haladásjelző: nincs
+    3564 ms [eredmény] Research report on "condenser tower": 1 matching document(s). ⏎ - report.pdf: The report details the state of a 20m condenser tower.

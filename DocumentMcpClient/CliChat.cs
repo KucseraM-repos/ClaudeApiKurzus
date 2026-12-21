@@ -22,6 +22,9 @@ public sealed class CliChat(McpDocumentClient documentClient, IReadOnlyList<McpD
     /// <summary>Minden eszközhívás után meghívódik: kérés, eredmény, hiba-e.</summary>
     public Action<ToolUseBlock, string, bool>? OnToolResult { get; init; }
 
+    /// <summary>Az eszközhívások haladásértesítéseinek fogadója (MCP: Advanced topics, 3. lecke); minden hívásnál átadjuk.</summary>
+    public IProgress<ModelContextProtocol.ProgressNotificationValue>? Progress { get; init; }
+
     public Task<IList<McpClientPrompt>> ListPromptsAsync() => documentClient.ListPromptsAsync();
 
     /// <summary>A dokumentumok azonosítói a <c>docs://documents</c> erőforrásból (a kurzusban az automatikus kiegészítéshez).</summary>
@@ -41,7 +44,7 @@ public sealed class CliChat(McpDocumentClient documentClient, IReadOnlyList<McpD
         Message final = await chat.RunConversationAsync(
             _messages,
             tools,
-            toolUse => ToolManager.ExecuteToolRequestAsync(clients, toolUse, cancellationToken),
+            toolUse => ToolManager.ExecuteToolRequestAsync(clients, toolUse, Progress, cancellationToken),
             onResponse: response => OnResponse?.Invoke(++turn, response),
             onToolResult: OnToolResult);
         return ClaudeChat.TextFromMessage(final);

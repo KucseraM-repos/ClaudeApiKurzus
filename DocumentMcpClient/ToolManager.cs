@@ -42,13 +42,17 @@ public static class ToolManager
     /// eszközciklusába illeszkedik: a kivétel <c>is_error = true</c> eredményként megy vissza Claude-nak.
     /// </summary>
     /// <returns>A szöveges tartalmak JSON-tömbként, mint a kurzusban (<c>json.dumps(content_list)</c>).</returns>
-    public static async Task<string> ExecuteToolRequestAsync(IEnumerable<McpDocumentClient> clients, ToolUseBlock toolUse, CancellationToken cancellationToken = default)
+    public static async Task<string> ExecuteToolRequestAsync(
+        IEnumerable<McpDocumentClient> clients,
+        ToolUseBlock toolUse,
+        IProgress<ModelContextProtocol.ProgressNotificationValue>? progress = null,
+        CancellationToken cancellationToken = default)
     {
         McpDocumentClient client = await FindClientWithToolAsync(clients, toolUse.Name, cancellationToken)
             ?? throw new InvalidOperationException("Could not find that tool");
 
         Dictionary<string, object?> arguments = toolUse.Input.ToDictionary(pair => pair.Key, pair => (object?)pair.Value);
-        CallToolResult? result = await client.CallToolAsync(toolUse.Name, arguments, cancellationToken);
+        CallToolResult? result = await client.CallToolAsync(toolUse.Name, arguments, progress, cancellationToken);
 
         List<string> texts = result?.Content.OfType<TextContentBlock>().Select(block => block.Text).ToList() ?? [];
         string json = JsonSerializer.Serialize(texts, ResultJsonOptions);

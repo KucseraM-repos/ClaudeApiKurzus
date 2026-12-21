@@ -19,6 +19,26 @@ public sealed class McpDocumentClient(string name, string command, IList<string>
 {
     private McpClient? _client;
 
+    /// <summary>
+    /// A kért protokollverzió (pl. <c>2025-11-25</c>); <see langword="null"/>: az SDK a legújabbat kéri (2026-07-28),
+    /// és ha a szerver nem tudja, visszalép.
+    /// </summary>
+    public string? ProtocolVersion { get; init; }
+
+    /// <summary>
+    /// A szerver naplóüzeneteinek kezelője (MCP: Advanced topics, 3. lecke; a Python <c>logging_callback</c> megfelelője).
+    /// Ha meg van adva, a kapcsolódás után a kliens <see cref="LogLevel"/> szintre kéri a naplót.
+    /// </summary>
+    public Action<LoggingMessageNotificationParams>? OnLog { get; init; }
+
+    /// <summary>A kért legalacsonyabb naplószint.</summary>
+    public LoggingLevel LogLevel { get; init; } = LoggingLevel.Info;
+
+    /// <summary>
+    /// A naplózás állapota a kapcsolódás után, emberi nyelven: kérve (és milyen szinten), vagy miért nem érhető el.
+    /// </summary>
+    public string LoggingStatus { get; private set; } = "nincs kérve";
+
     /// <summary>A szerver neve és verziója, ahogy a kézfogáskor bemutatkozott.</summary>
     public Implementation? ServerInfo => Session.ServerInfo;
 
@@ -33,12 +53,43 @@ public sealed class McpDocumentClient(string name, string command, IList<string>
             Command = command,
             Arguments = arguments,
         });
-        // A Python ClientSession(read, write, sampling_callback=...) megfelelője: a kezelő az opciókba kerül.
-        McpClientOptions options = new();
+        // A Python ClientSession(read, write, sampling_callback=..., logging_callback=...) megfelelője: a kezelők az opciókba kerülnek.
+        McpClientOptions options = new() { ProtocolVersion = ProtocolVersion };
         if (samplingHandler is not null)
             options.Handlers.SamplingHandler = samplingHandler.HandleAsync;
+        if (OnLog is { } onLog)
+        {
+            options.Handlers.NotificationHandlers =
+            [
+                new(NotificationMethods.LoggingMessageNotification, (notification, _) =>
+                {
+                    if (notification.Params.Deserialize<LoggingMessageNotificationParams>(ModelContextProtocol.McpJsonUtilities.DefaultOptions) is { } log)
+                        onLog(log);
+                    return ValueTask.CompletedTask;
+                }),
+            ];
+        }
 
         _client = await McpClient.CreateAsync(transport, options, cancellationToken: cancellationToken);
+
+        if (OnLog is not null)
+            await RequestLoggingAsync(cancellationToken);
+    }
+
+    // A C# szerver szint nélkül egyetlen naplóüzenetet sem küld, ezért a szintet kérni kell (a Python-kurzus ezt kihagyja).
+    // A 2026-07-28-as protokollon a logging/setLevel nincs; a kérésenkénti _meta logLevel-t pedig az SDK 2.4.0 kliense
+    // felülírja, így ott napló nem kérhető (lásd a 3. lecke jegyzetét). A naplózás ebben a revízióban elavult.
+    private async Task RequestLoggingAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Session.SetLoggingLevelAsync(LogLevel, cancellationToken: cancellationToken);
+            LoggingStatus = $"kérve ({LogLevel})";
+        }
+        catch (ModelContextProtocol.McpProtocolException)
+        {
+            LoggingStatus = $"nem érhető el a {NegotiatedProtocolVersion} protokollon (nincs logging/setLevel)";
+        }
     }
 
     /// <summary>A kapcsolódáskor egyeztetett MCP-protokollverzió (pl. <c>2026-07-28</c>).</summary>
@@ -52,8 +103,16 @@ public sealed class McpDocumentClient(string name, string command, IList<string>
     /// Egy eszköz meghívása a szerveren (<c>tools/call</c>). Az eszköz hibája nem kivétel: a szerver
     /// <c>IsError = true</c> eredményt küld, ezt a hívó dolgozza fel (<see cref="ToolManager"/>).
     /// </summary>
-    public async Task<CallToolResult?> CallToolAsync(string toolName, IReadOnlyDictionary<string, object?> toolInput, CancellationToken cancellationToken = default) =>
-        await Session.CallToolAsync(toolName, toolInput, cancellationToken: cancellationToken);
+    /// <param name="progress">
+    /// Opcionális haladásjelző (3. lecke; a Python <c>progress_callback</c> megfelelője, mint ott, hívásonként). Ha meg
+    /// van adva, az SDK <c>progressToken</c>-t tesz a kérésbe, és a szerver haladásértesítései ide érkeznek.
+    /// </param>
+    public async Task<CallToolResult?> CallToolAsync(
+        string toolName,
+        IReadOnlyDictionary<string, object?> toolInput,
+        IProgress<ModelContextProtocol.ProgressNotificationValue>? progress = null,
+        CancellationToken cancellationToken = default) =>
+        await Session.CallToolAsync(toolName, toolInput, progress, cancellationToken: cancellationToken);
 
     /// <summary>A szerver promptjai (<c>prompts/list</c>), a nevükkel, leírásukkal és argumentumaikkal.</summary>
     public async Task<IList<McpClientPrompt>> ListPromptsAsync(CancellationToken cancellationToken = default) =>

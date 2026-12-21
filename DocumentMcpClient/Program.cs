@@ -45,17 +45,32 @@ ClaudeChat claude = new(anthropic, model);
 // a saját Claude-hozzáférésével, de csak a felhasználó jóváhagyásával.
 SamplingHandler sampling = new(claude, model, ApproveSampling);
 
+// MCP: Advanced topics, 3. lecke: napló- és haladásértesítések. A CLI egyszerűen kiírja őket (a kurzus is ezt ajánlja
+// parancssoros alkalmazáshoz). A naplózás csak a régi protokollon kérhető, ezért a verzió környezeti változóval választható.
+string? protocolVersion = Environment.GetEnvironmentVariable("MCP_PROTOCOL_VERSION") is { Length: > 0 } requested ? requested : null;
+SyncProgress<ModelContextProtocol.ProgressNotificationValue> progress = new(value =>
+{
+    string percent = value.Total is > 0 ? $" ({value.Progress / value.Total * 100:0}%)" : "";
+    Console.WriteLine($"   [haladás] {value.Progress:0.#}/{value.Total?.ToString("0.#") ?? "?"}{percent} {value.Message}");
+});
+
 List<McpDocumentClient> clients = [];
 try
 {
-    // MCP: Advanced topics, 2. lecke: a walkthrough client.py-ja – chat nélkül, közvetlenül hívja a summarize eszközt
-    // (vagy dokumentumazonosítóval a summarize_document-et), a sampling-kérést a SamplingHandler szolgálja ki.
-    if (args is ["--summarize", _] or ["--summarize-document", _])
+    // MCP: Advanced topics, 2–3. lecke: a walkthrough client.py-ja – chat nélkül, közvetlenül hív egy eszközt.
+    // A sampling-kérést a SamplingHandler szolgálja ki, a napló- és haladásértesítéseket a konzolra írjuk.
+    if (args is ["--summarize", _] or ["--summarize-document", _] or ["--research", _])
     {
-        McpDocumentClient summarizeClient = await ConnectAsync("summarize_client", serverProject);
-        (string toolName, string argumentName) = args[0] == "--summarize" ? ("summarize", "textToSummarize") : ("summarize_document", "docId");
-        ModelContextProtocol.Protocol.CallToolResult? result = await summarizeClient.CallToolAsync(
-            toolName, new Dictionary<string, object?> { [argumentName] = args[1] });
+        McpDocumentClient directClient = await ConnectAsync("direct_client", serverProject);
+        Console.WriteLine($"[protokoll: {directClient.NegotiatedProtocolVersion}, napló: {directClient.LoggingStatus}]");
+        (string toolName, string argumentName) = args[0] switch
+        {
+            "--summarize" => ("summarize", "textToSummarize"),
+            "--summarize-document" => ("summarize_document", "docId"),
+            _ => ("research", "topic"),
+        };
+        ModelContextProtocol.Protocol.CallToolResult? result = await directClient.CallToolAsync(
+            toolName, new Dictionary<string, object?> { [argumentName] = args[1] }, progress);
         string text = string.Concat(result?.Content.OfType<ModelContextProtocol.Protocol.TextContentBlock>().Select(block => block.Text) ?? []);
         Console.WriteLine($"[{toolName} eredménye, isError={result?.IsError ?? false}]");
         Console.WriteLine(text);
@@ -76,10 +91,11 @@ try
         },
         OnToolResult = (toolUse, content, isError) =>
             Console.WriteLine($"   [eszköz: {toolUse.Name} → {(isError ? "HIBA: " : "")}{content}]"),
+        Progress = progress,
     };
 
     int toolCount = (await ToolManager.GetAllToolsAsync(clients)).Count;
-    Console.WriteLine($"Modell: {model}. MCP szerverek: {string.Join(", ", clients.Select(c => $"{c.ServerInfo?.Name} {c.ServerInfo?.Version} (protokoll: {c.NegotiatedProtocolVersion})"))}. Eszközök: {toolCount}.");
+    Console.WriteLine($"Modell: {model}. MCP szerverek: {string.Join(", ", clients.Select(c => $"{c.ServerInfo?.Name} {c.ServerInfo?.Version} (protokoll: {c.NegotiatedProtocolVersion}, napló: {c.LoggingStatus})"))}. Eszközök: {toolCount}.");
     Console.WriteLine("Írd be a kérdésed (kilépés: üres sor után Ctrl+Z / Ctrl+D, vagy „exit”).");
 
     while (true)
@@ -142,7 +158,12 @@ finally
 // (ProjectReference ReferenceOutputAssembly="false"), a --no-build miatt a stdout-ra nem kerül buildkimenet.
 async Task<McpDocumentClient> ConnectAsync(string name, string projectPath)
 {
-    McpDocumentClient client = new(name, "dotnet", ["run", "--no-build", "--project", projectPath], sampling);
+    McpDocumentClient client = new(name, "dotnet", ["run", "--no-build", "--project", projectPath], sampling)
+    {
+        ProtocolVersion = protocolVersion,
+        // A Python logging_callback megfelelője: a szint, a naplózó neve és az üzenet a konzolra.
+        OnLog = log => Console.WriteLine($"   [napló] {log.Level.ToString().ToLowerInvariant()} {log.Logger}: {log.Data}"),
+    };
     clients.Add(client);
     await client.ConnectAsync();
     return client;
