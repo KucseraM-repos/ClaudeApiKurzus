@@ -1,0 +1,29 @@
+Modell: claude-haiku-5-5. MCP szerverek: DocumentMCP 0.1.0 (protokoll: 2026-07-28, napló: nem érhető el a 2026-07-28 protokollon (nincs logging/setLevel)). Eszközök: 9.
+Gyökérmappák: <demo>\Movies.
+Írd be a kérdésed (kilépés: üres sor után Ctrl+Z / Ctrl+D, vagy „exit”).
+> Mekkora a biking.mp4 fájl, és mikor módosult utoljára?
+   [1. kör: "tool_use", eszközhívás: 1]
+   [eszköz: list_roots → ["[\"<demo>\\\\Movies\"]"]]
+   [2. kör: "tool_use", eszközhívás: 1]
+   [eszköz: file_info → HIBA: Hiba: ["An error occurred invoking 'file_info': Access to path is not allowed: <demo>\\Movies\\biking.mp4"]]
+   [3. kör: "tool_use", eszközhívás: 1]
+   [eszköz: read_dir → ["[\"Summer/\",\"Winter/\"]"]]
+   [4. kör: "tool_use", eszközhívás: 2]
+   [eszköz: read_dir → ["[\"biking.mp4\"]"]]
+   [eszköz: read_dir → ["[\"skiing.mp4\"]"]]
+   [5. kör: "tool_use", eszközhívás: 1]
+   [eszköz: file_info → ["<demo>\\Movies\\Summer\\biking.mp4: 2048 bytes, last modified 2026-12-21 12:56"]]
+   [6. kör: "end_turn", eszközhívás: nincs]
+
+A biking.mp4 fájl mérete 2048 bájt, és utoljára 2026. december 21-én, 12:56-kor módosult. A fájl a `Movies\Summer` mappában található.
+
+> Mi van a <demo>\Documents mappában?
+   [1. kör: "tool_use", eszközhívás: 1]
+   [eszköz: read_dir → HIBA: Hiba: ["An error occurred invoking 'read_dir': Error: can only read directories within a root"]]
+   [2. kör: "end_turn", eszközhívás: nincs]
+
+A `Documents` mappa tartalmát nem tudom kilistázni, mert a szerver csak a `<demo>\Movies` mappához fér hozzá. A `Documents` mappa ezen kívül esik, ezért a hozzáférés megtagadódott.
+
+Ha szeretnéd, meg tudom nézni a `Movies` mappa tartalmát, vagy ha a `Documents` mappát hozzáadják a engedélyezett gyökérkönyvtárakhoz, újra megpróbálom.
+
+> Tokenek: 18068 input, 1107 output (benne 0 sampling-kérés)

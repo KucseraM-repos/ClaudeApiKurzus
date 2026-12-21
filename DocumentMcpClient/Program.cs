@@ -15,6 +15,29 @@ Console.InputEncoding = Encoding.UTF8;
 string serverProject = Assembly.GetExecutingAssembly().GetCustomAttributes<AssemblyMetadataAttribute>()
     .Single(attribute => attribute.Key == "DocumentMcpServerProject").Value!;
 
+// MCP: Advanced topics, 6. lecke: a felhasználó által engedélyezett mappák (roots). A kurzus main.py-ja minden
+// argumentumot gyökérnek vesz; nálunk a pozicionális argumentumok további szerverek, ezért a gyökér kapcsoló:
+// --root <mappa>, többször is megadható. Csak a fő (DocumentMcpServer) kliens kapja meg, mint a kurzusban a doc_client.
+List<string> roots = [];
+List<string> remainingArgs = [];
+for (int i = 0; i < args.Length; i++)
+{
+    if (args[i] == "--root")
+    {
+        if (i + 1 >= args.Length || !Directory.Exists(args[i + 1]))
+        {
+            Console.Error.WriteLine($"Hiba: a --root után létező mappa kell{(i + 1 < args.Length ? $" (nincs ilyen: {args[i + 1]})" : "")}.");
+            return 1;
+        }
+        roots.Add(Path.GetFullPath(args[++i]));
+    }
+    else
+    {
+        remainingArgs.Add(args[i]);
+    }
+}
+args = [.. remainingArgs];
+
 // 52. lecke: a kurzus mcp_client.py-jának tesztje (a fájl alján) – a kliens önmagában, Claude nélkül.
 if (args is ["--list-tools"])
 {
@@ -71,7 +94,7 @@ try
     };
     if (directCall is (string toolName, Dictionary<string, object?> toolArguments))
     {
-        McpDocumentClient directClient = await ConnectAsync("direct_client", serverProject);
+        McpDocumentClient directClient = await ConnectAsync("direct_client", serverProject, roots);
         Console.WriteLine($"[protokoll: {directClient.NegotiatedProtocolVersion}, napló: {directClient.LoggingStatus}]");
         ModelContextProtocol.Protocol.CallToolResult? result = await directClient.CallToolAsync(toolName, toolArguments, progress);
         string text = string.Concat(result?.Content.OfType<ModelContextProtocol.Protocol.TextContentBlock>().Select(block => block.Text) ?? []);
@@ -81,7 +104,7 @@ try
         return result?.IsError == true ? 1 : 0;
     }
 
-    McpDocumentClient documentClient = await ConnectAsync("doc_client", serverProject);
+    McpDocumentClient documentClient = await ConnectAsync("doc_client", serverProject, roots);
     for (int i = 0; i < args.Length; i++)
         await ConnectAsync($"client_{i}_{Path.GetFileNameWithoutExtension(args[i])}", Path.GetFullPath(args[i]));
 
@@ -99,6 +122,9 @@ try
 
     int toolCount = (await ToolManager.GetAllToolsAsync(clients)).Count;
     Console.WriteLine($"Modell: {model}. MCP szerverek: {string.Join(", ", clients.Select(c => $"{c.ServerInfo?.Name} {c.ServerInfo?.Version} (protokoll: {c.NegotiatedProtocolVersion}, napló: {c.LoggingStatus})"))}. Eszközök: {toolCount}.");
+    Console.WriteLine(roots.Count == 0
+        ? "Gyökérmappák: nincsenek (a fájleszközök nem érnek el semmit; megadás: --root <mappa>)."
+        : $"Gyökérmappák: {string.Join(", ", roots)}.");
     Console.WriteLine("Írd be a kérdésed (kilépés: üres sor után Ctrl+Z / Ctrl+D, vagy „exit”).");
 
     while (true)
@@ -159,11 +185,12 @@ finally
 
 // A szerver indítása: dotnet run --no-build a projektre. A build a kliens buildjével együtt megtörténik
 // (ProjectReference ReferenceOutputAssembly="false"), a --no-build miatt a stdout-ra nem kerül buildkimenet.
-async Task<McpDocumentClient> ConnectAsync(string name, string projectPath)
+async Task<McpDocumentClient> ConnectAsync(string name, string projectPath, IReadOnlyList<string>? clientRoots = null)
 {
     McpDocumentClient client = new(name, "dotnet", ["run", "--no-build", "--project", projectPath], sampling)
     {
         ProtocolVersion = protocolVersion,
+        Roots = clientRoots,
         // A Python logging_callback megfelelője: a szint, a naplózó neve és az üzenet a konzolra.
         OnLog = log => Console.WriteLine($"   [napló] {log.Level.ToString().ToLowerInvariant()} {log.Logger}: {log.Data}"),
     };

@@ -12,8 +12,11 @@ namespace DocumentMcpServer;
 /// <item>fájlnál a szülőmappát vizsgálja;</item>
 /// <item>a tartalmazást relatív útvonallal dönti el (a Python <c>relative_to</c>), nem szöveges előtaggal: a
 /// <c>C:\Movies2</c> nincs a <c>C:\Movies</c> alatt, pedig a szövege azzal kezdődik.</item>
+/// <item>hálózati útvonalat (<c>\\server\share</c>, <c>file://server/share</c>) a fájlrendszer érintése <em>előtt</em>
+/// elutasít, csak a szövege alapján (6. lecke, a kurzus <c>is_local</c>-ja): Windows egy hálózati útvonal puszta
+/// megnézésekor is elküldheti a felhasználó bejelentkezési adatait (NTLM) a megnevezett gépnek.</item>
 /// </list>
-/// A gyökereket a kliens adja <c>file://</c> URI-ként; a nem <c>file://</c> gyökereket a függvény figyelmen kívül hagyja.
+/// A gyökereket a kliens adja <c>file://</c> URI-ként; a nem <c>file://</c> és a hálózati gyökereket a függvény figyelmen kívül hagyja.
 /// Statikus, I/O-n kívül mellékhatás nélküli osztály, így Claude és MCP nélkül is tesztelhető.
 /// </remarks>
 public static class RootGuard
@@ -32,6 +35,8 @@ public static class RootGuard
     /// <param name="rootUris">A kliens gyökerei <c>file://</c> URI-ként.</param>
     public static bool IsPathAllowed(string requestedPath, IEnumerable<string> rootUris)
     {
+        if (!IsLocal(requestedPath))
+            return false;
         string? resolved = ResolveExisting(requestedPath);
         if (resolved is null)
             return false;
@@ -42,12 +47,35 @@ public static class RootGuard
 
         foreach (string uri in rootUris)
         {
-            if (FileUriToPath(uri) is not { } rootPath || ResolveExisting(rootPath) is not { } root)
+            if (FileUriToPath(uri) is not { } rootPath || !IsLocal(rootPath) || ResolveExisting(rootPath) is not { } root)
                 continue;
             if (IsSameOrInside(resolved, root))
                 return true;
         }
         return false;
+    }
+
+    /// <summary>A kliens gyökerei közül a helyiek, helyi útvonalként (a kurzus <c>local_roots</c>-a).</summary>
+    public static IReadOnlyList<string> LocalRootPaths(IEnumerable<string> rootUris) =>
+        [.. rootUris.Select(FileUriToPath).OfType<string>().Where(IsLocal)];
+
+    /// <summary>
+    /// Igaz, ha az útvonal a szövege alapján helyi: relatív, vagy meghajtóbetűvel kezdődik (<c>C:\…</c>). Hamis minden
+    /// <c>\\</c> vagy <c>//</c> kezdetűre (UNC: <c>\\server\share</c>, <c>\\?\UNC\…</c>, eszközútvonal <c>\\.\…</c>) és a
+    /// meghajtó nélküli gyökeres alakra (<c>\foo</c>), amelyet a .NET az aktuális meghajtóhoz igazítana.
+    /// A fájlrendszert nem érinti, így hálózati kérés sem indul.
+    /// </summary>
+    public static bool IsLocal(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+            return false;
+        if (!OperatingSystem.IsWindows())
+            return !path.StartsWith("//", StringComparison.Ordinal);
+        if (path.Length >= 2 && path[0] is '\\' or '/' && path[1] is '\\' or '/')
+            return false;
+        if (!Path.IsPathRooted(path))
+            return true;    // relatív: az aktuális (helyi) mappához képest
+        return path.Length >= 3 && char.IsAsciiLetter(path[0]) && path[1] == ':' && path[2] is '\\' or '/';
     }
 
     /// <summary>
@@ -91,6 +119,9 @@ public static class RootGuard
                 return null;
             if (info.LinkTarget is not null && info.ResolveLinkTarget(returnFinalTarget: true) is { } target)
             {
+                // A link mutathat hálózati útvonalra: azt meg sem nézzük (a ResolveLinkTarget csak a linket olvassa).
+                if (!IsLocal(target.FullName))
+                    return null;
                 if (!target.Exists)
                     return null;
                 // A link célja maga is lehet olyan útvonal, amelynek egy szülője link: azt is fel kell oldani.

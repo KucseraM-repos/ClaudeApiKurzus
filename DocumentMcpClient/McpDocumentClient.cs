@@ -31,6 +31,13 @@ public sealed class McpDocumentClient(string name, string command, IList<string>
     /// </summary>
     public Action<LoggingMessageNotificationParams>? OnLog { get; init; }
 
+    /// <summary>
+    /// A felhasználó által engedélyezett mappák (MCP: Advanced topics, 6. lecke; a Python <c>MCPClient(roots=...)</c>).
+    /// Ha nem üres, a kliens jelzi a roots képességet, és a szerver <c>roots/list</c> kérésére ezeket adja vissza
+    /// <c>file://</c> URI-ként. Üres vagy <see langword="null"/>: nincs roots-kezelő, mint a kurzusban.
+    /// </summary>
+    public IReadOnlyList<string>? Roots { get; init; }
+
     /// <summary>A kért legalacsonyabb naplószint.</summary>
     public LoggingLevel LogLevel { get; init; } = LoggingLevel.Info;
 
@@ -57,6 +64,12 @@ public sealed class McpDocumentClient(string name, string command, IList<string>
         McpClientOptions options = new() { ProtocolVersion = ProtocolVersion };
         if (samplingHandler is not null)
             options.Handlers.SamplingHandler = samplingHandler.HandleAsync;
+        if (Roots is { Count: > 0 } roots)
+        {
+            // A kurzus _create_roots + _handle_list_roots párja: a lista egyszer készül el, a kezelő csak visszaadja.
+            ListRootsResult rootsResult = new() { Roots = [.. roots.Select(CreateRoot)] };
+            options.Handlers.RootsHandler = (_, _) => ValueTask.FromResult(rootsResult);
+        }
         if (OnLog is { } onLog)
         {
             options.Handlers.NotificationHandlers =
@@ -90,6 +103,17 @@ public sealed class McpDocumentClient(string name, string command, IList<string>
         {
             LoggingStatus = $"nem érhető el a {NegotiatedProtocolVersion} protokollon (nincs logging/setLevel)";
         }
+    }
+
+    /// <summary>
+    /// Egy útvonalból Root: teljes útvonal <c>file://</c> URI-ként (a <see cref="Uri"/> a szóközt, a <c>#</c>-et és a
+    /// <c>?</c>-et kódolja, mint a Python <c>as_uri()</c>), névként a mappa neve.
+    /// </summary>
+    private static Root CreateRoot(string path)
+    {
+        string full = Path.GetFullPath(path);
+        string name = Path.GetFileName(Path.TrimEndingDirectorySeparator(full));
+        return new Root { Uri = new Uri(full).AbsoluteUri, Name = name.Length > 0 ? name : "Root" };
     }
 
     /// <summary>A kapcsolódáskor egyeztetett MCP-protokollverzió (pl. <c>2026-07-28</c>).</summary>

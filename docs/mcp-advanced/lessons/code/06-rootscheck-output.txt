@@ -1,0 +1,43 @@
+﻿Ideiglenes mappa: %USERPROFILE%\AppData\Local\Temp\rootscheck-42925170  (gyökér: Movies)
+
+===== Kért protokollverzió: alapértelmezett (a legújabb)
+--- 1) gyökerekkel (a kurzus kliense)
+   egyeztetett protokoll: 2026-07-28
+   list_roots() → isError=False: ["<tmp>\\Movies"]
+   read_dir(<tmp>\Movies) → isError=False: ["Summer/","biking.mp4"]
+   file_info(<tmp>\Movies\biking.mp4) → isError=False: <tmp>\Movies\biking.mp4: 16 bytes, last modified 2026-12-21 12:56
+   read_dir(<tmp>\Documents) → isError=True: An error occurred invoking 'read_dir': Error: can only read directories within a root
+   file_info(<tmp>\Movies\..\Documents\secret.txt) → isError=True: An error occurred invoking 'file_info': Access to path is not allowed: <tmp>\Movies\..\Documents\secret.txt
+   read_dir(\\example-server\share) → isError=True: An error occurred invoking 'read_dir': Error: can only read directories within a root
+   [kliens] roots/list kérések száma: 6
+--- 2) roots-kezelő nélkül
+   egyeztetett protokoll: 2026-07-28
+   list_roots() → isError=True: An error occurred invoking 'list_roots': The client did not provide any roots, so no files are accessible.
+   read_dir(<tmp>\Movies) → isError=True: An error occurred invoking 'read_dir': The client did not provide any roots, so no files are accessible.
+   [kliens] roots/list kérések száma: 0
+--- 3) gyökérlista menet közben bővítve
+   egyeztetett protokoll: 2026-07-28
+   [kliens] a gyökérlista bővül: + Documents
+   read_dir(<tmp>\Documents) → isError=False: ["secret.txt"]
+   [kliens] roots/list kérések száma: 1
+
+===== Kért protokollverzió: 2025-11-25
+--- 1) gyökerekkel (a kurzus kliense)
+   egyeztetett protokoll: 2025-11-25
+   list_roots() → isError=False: ["<tmp>\\Movies"]
+   read_dir(<tmp>\Movies) → isError=False: ["Summer/","biking.mp4"]
+   file_info(<tmp>\Movies\biking.mp4) → isError=False: <tmp>\Movies\biking.mp4: 16 bytes, last modified 2026-12-21 12:56
+   read_dir(<tmp>\Documents) → isError=True: An error occurred invoking 'read_dir': Error: can only read directories within a root
+   file_info(<tmp>\Movies\..\Documents\secret.txt) → isError=True: An error occurred invoking 'file_info': Access to path is not allowed: <tmp>\Movies\..\Documents\secret.txt
+   read_dir(\\example-server\share) → isError=True: An error occurred invoking 'read_dir': Error: can only read directories within a root
+   [kliens] roots/list kérések száma: 6
+--- 2) roots-kezelő nélkül
+   egyeztetett protokoll: 2025-11-25
+   list_roots() → isError=True: An error occurred invoking 'list_roots': The client did not provide any roots, so no files are accessible.
+   read_dir(<tmp>\Movies) → isError=True: An error occurred invoking 'read_dir': The client did not provide any roots, so no files are accessible.
+   [kliens] roots/list kérések száma: 0
+--- 3) gyökérlista menet közben bővítve
+   egyeztetett protokoll: 2025-11-25
+   [kliens] a gyökérlista bővül: + Documents
+   read_dir(<tmp>\Documents) → isError=False: ["secret.txt"]
+   [kliens] roots/list kérések száma: 1

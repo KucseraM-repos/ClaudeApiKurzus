@@ -21,6 +21,7 @@ dotnet run --project DocumentMcpClient -- --summarize "text"           # MCP Adv
 dotnet run --project DocumentMcpClient -- --summarize-document report.pdf
 dotnet run --project DocumentMcpClient -- --research "condenser tower" # lesson 3: log + progress notifications; set $env:MCP_PROTOCOL_VERSION = "2025-11-25" to get logs
 dotnet run --project DocumentMcpClient -- --add 1 3           # lesson 4: the walkthrough add tool (2 s, log + progress)
+dotnet run --project DocumentMcpClient -- --root C:\Videos   # lesson 6: chat with an allowed folder (repeatable); list_roots, read_dir, file_info stay inside it
 ```
 
 - There is no test project. You verify a lesson by running it and checking the console output, which goes into the lesson note's "Kimenet" section.

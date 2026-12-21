@@ -19,7 +19,7 @@ A kurzus a Python MCP SDK 1-es verzióján fut. Én a Building with the Claude A
 
 A kurzus elején a figyelmeztetés: a kurzus az MCP-t a **2026-07-28-as** specifikáció-módosítás előtti állapotában tanítja. Az a módosítás elavulttá tette a **samplinget**, a **naplózást** és a **roots**-ot, és megszüntette az initialize-kézfogást és a munkamenet-azonosítókat, amelyeket a transzportos leckék leírnak.
 
-A C# SDK 2.4.0 ezt már tudja: a sampling típusai `[Obsolete]` jelölést kaptak (MCP9005, SEP-2577), és az alapértelmezett protokoll a 2026-07-28-as. A két MCP-projekt csproj-ja ezért tudatosan elnyomja az MCP9005 figyelmeztetést. Minden leckénél leírom, mi változott az új protokollon. Az első ilyen: az új protokollon a sampling nem a szerver által indított kérés, hanem a `tools/call`-on belüli oda-vissza út (MRTR, *multi round-trip request*), lásd [01](lessons/01-sampling.md). A második: az új protokollon nincs `logging/setLevel`, a kérésenkénti naplószintet pedig az SDK 2.4.0 kliense nem engedi átadni, így ott napló nem kérhető; a CLI-ben a régi protokoll az `MCP_PROTOCOL_VERSION=2025-11-25` környezeti változóval kérhető, lásd [03](lessons/03-log-and-progress-notifications.md).
+A C# SDK 2.4.0 ezt már tudja: a sampling típusai `[Obsolete]` jelölést kaptak (MCP9005, SEP-2577), és az alapértelmezett protokoll a 2026-07-28-as. A két MCP-projekt csproj-ja ezért tudatosan elnyomja az MCP9005 figyelmeztetést. Minden leckénél leírom, mi változott az új protokollon. Az első ilyen: az új protokollon a sampling nem a szerver által indított kérés, hanem a `tools/call`-on belüli oda-vissza út (MRTR, *multi round-trip request*), lásd [01](lessons/01-sampling.md). A második: az új protokollon nincs `logging/setLevel`, a kérésenkénti naplószintet pedig az SDK 2.4.0 kliense nem engedi átadni, így ott napló nem kérhető; a CLI-ben a régi protokoll az `MCP_PROTOCOL_VERSION=2025-11-25` környezeti változóval kérhető, lásd [03](lessons/03-log-and-progress-notifications.md). A harmadik: a roots mindkét protokollon ugyanúgy működik (a szerver kérdez, a kliens kezelője válaszol), lásd [06](lessons/06-roots-walkthrough.md).
 
 ## Tanmenet
 
@@ -32,7 +32,7 @@ A C# SDK 2.4.0 ezt már tudja: a sampling típusai `[Obsolete]` jelölést kapta
 | 3 | Log and progress notifications | ✅ | [03](lessons/03-log-and-progress-notifications.md) |
 | 4 | Notifications walkthrough | ✅ | [04](lessons/04-notifications-walkthrough.md) |
 | 5 | Roots | ✅ | [05](lessons/05-roots.md) |
-| 6 | Roots walkthrough | | |
+| 6 | Roots walkthrough | ✅ | [06](lessons/06-roots-walkthrough.md) |
 | 7 | JSON message types | | |
 | 8 | The STDIO transport | | |
 | 9 | The StreamableHTTP transport | | |
