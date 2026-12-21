@@ -1,0 +1,80 @@
+﻿===== 1) Stateful szerverek, körbeforgó terheléselosztó
+   LB:     POST   initialize                 → A  200
+   LB:     POST   notifications/initialized  → A  202  (munkamenet: w5ld9NSe…)
+   kliens: kapcsolódva, protokoll 2025-11-25, munkamenet: w5ld9NSe…
+   LB:     POST   tools/call add             → B  404  (munkamenet: w5ld9NSe…)
+   LB:     GET    (törzs nélkül)             → B  404  (munkamenet: w5ld9NSe…)
+   kliens: add → KIVÉTEL: Response status code does not indicate success: 404 (Not Found). Response body: {"error":{"code":-32001,"messa…
+   kliens:   (haladásértesítés: 0)
+   kliens: list_roots → IDŐTÚLLÉPÉS (15 mp)
+   kliens: summarize → IDŐTÚLLÉPÉS (15 mp)
+   kliens: add → IDŐTÚLLÉPÉS (15 mp)
+   LB:     DELETE (törzs nélkül)             → A  200  (munkamenet: w5ld9NSe…)
+   ── kérések példányonként: A=3, B=2
+
+===== 2) Stateful szerverek, ragadós terheléselosztó (session affinity)
+   LB:     POST   initialize                 → A  200
+   LB:     POST   notifications/initialized  → A  202  (munkamenet: -3-X8Ed1…)
+   kliens: kapcsolódva, protokoll 2025-11-25, munkamenet: -3-X8Ed1…
+   LB:     POST   tools/call add             → A  200  (munkamenet: -3-X8Ed1…)
+   LB:     GET    (törzs nélkül)             → A  200  (munkamenet: -3-X8Ed1…)
+   kliens: add → OK: 8
+   kliens:   (haladásértesítés: 2)
+   LB:     POST   tools/call list_roots      → A  200  (munkamenet: -3-X8Ed1…)
+   LB:     POST   (válasz a szerver #1 kérésére) → A  202  (munkamenet: -3-X8Ed1…)
+   kliens: list_roots → OK: ["<temp>\\"]
+   LB:     POST   tools/call summarize       → A  200  (munkamenet: -3-X8Ed1…)
+   LB:     POST   (válasz a szerver #2 kérésére) → A  202  (munkamenet: -3-X8Ed1…)
+   kliens: summarize → OK: KAMU ÖSSZEFOGLALÓ
+   LB:     POST   tools/call add             → A  200  (munkamenet: -3-X8Ed1…)
+   kliens: add → OK: 3
+   LB:     DELETE (törzs nélkül)             → A  200  (munkamenet: -3-X8Ed1…)
+   ── második kliens
+   LB:     POST   initialize                 → B  200
+   LB:     POST   notifications/initialized  → B  202  (munkamenet: EbHcFh_k…)
+   kliens: kapcsolódva, protokoll 2025-11-25, munkamenet: EbHcFh_k…
+   LB:     POST   tools/call add             → B  200  (munkamenet: EbHcFh_k…)
+   LB:     GET    (törzs nélkül)             → B  200  (munkamenet: EbHcFh_k…)
+   kliens: add → OK: 8
+   kliens:   (haladásértesítés: 2)
+   LB:     POST   tools/call list_roots      → B  200  (munkamenet: EbHcFh_k…)
+   LB:     POST   (válasz a szerver #1 kérésére) → B  202  (munkamenet: EbHcFh_k…)
+   kliens: list_roots → OK: ["<temp>\\"]
+   LB:     POST   tools/call summarize       → B  200  (munkamenet: EbHcFh_k…)
+   LB:     POST   (válasz a szerver #2 kérésére) → B  202  (munkamenet: EbHcFh_k…)
+   kliens: summarize → OK: KAMU ÖSSZEFOGLALÓ
+   LB:     POST   tools/call add             → B  200  (munkamenet: EbHcFh_k…)
+   kliens: add → OK: 3
+   LB:     DELETE (törzs nélkül)             → B  200  (munkamenet: EbHcFh_k…)
+   ── kérések példányonként: A=10, B=10
+
+===== 3) Stateless szerverek, körbeforgó terheléselosztó, 2025-11-25
+   LB:     POST   initialize                 → A  200
+   LB:     POST   notifications/initialized  → A  202
+   kliens: kapcsolódva, protokoll 2025-11-25, munkamenet: nincs
+   LB:     GET    (törzs nélkül)             → B  405
+   LB:     POST   tools/call add             → B  200
+   kliens: add → OK: 8
+   kliens:   (haladásértesítés: 2)
+   LB:     POST   tools/call list_roots      → A  200
+   kliens: list_roots → HIBA: The client did not provide any roots, so no files are accessible.
+   LB:     POST   tools/call summarize       → B  200
+   kliens: summarize → HIBA: Sampling failed: the client does not support sampling.
+   LB:     POST   tools/call add             → A  200
+   kliens: add → OK: 3
+   ── kérések példányonként: A=4, B=3
+
+===== 4) Stateless szerverek, körbeforgó terheléselosztó, 2026-07-28
+   LB:     POST   server/discover            → A  200
+   kliens: kapcsolódva, protokoll 2026-07-28, munkamenet: nincs
+   LB:     POST   tools/call add             → B  200
+   kliens: add → OK: 8
+   kliens:   (haladásértesítés: 2)
+   LB:     POST   tools/call list_roots      → A  200
+   kliens: list_roots → HIBA: The client did not provide any roots, so no files are accessible.
+   LB:     POST   tools/call summarize       → B  200
+   kliens: summarize → HIBA: Sampling failed: the client does not support sampling.
+   LB:     POST   tools/call add             → A  200
+   kliens: add → OK: 3
+   ── kérések példányonként: A=3, B=2
+
