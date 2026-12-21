@@ -1,0 +1,17 @@
+﻿Ideiglenes mappa: %USERPROFILE%\AppData\Local\Temp\rootguardcheck-9d21e060
+Gyökerek (a kliens így küldi): file:///C:/Users/<felhasználó>/AppData/Local/Temp/rootguardcheck-9d21e060/Movies, file:///C:/Users/<felhasználó>/AppData/Local/Temp/rootguardcheck-9d21e060/My%20Videos
+A link típusa: junction
+
+OK  fájl a gyökérben                           várt: engedve   RootGuard: engedve   naiv StartsWith: engedve 
+OK  maga a gyökér                              várt: engedve   RootGuard: engedve   naiv StartsWith: engedve 
+OK  szóközös gyökér (URI-ban %20)              várt: engedve   RootGuard: engedve   naiv StartsWith: engedve 
+OK  kis- és nagybetű (Windowson egy mappa)     várt: engedve   RootGuard: engedve   naiv StartsWith: engedve 
+OK  előtag-csapda: Movies2                     várt: tiltva    RootGuard: tiltva    naiv StartsWith: engedve 
+OK  kilépés ..-tal                             várt: tiltva    RootGuard: tiltva    naiv StartsWith: tiltva  
+OK  link a gyökérben, kifelé mutat             várt: tiltva    RootGuard: tiltva    naiv StartsWith: engedve 
+OK  nem létező fájl a gyökérben                várt: tiltva    RootGuard: tiltva    naiv StartsWith: engedve 
+OK  a gyökér szülője                           várt: tiltva    RootGuard: tiltva    naiv StartsWith: tiltva  
+OK  másik meghajtó / a fájlrendszer gyökere    várt: tiltva    RootGuard: tiltva    naiv StartsWith: tiltva  
+
+FileUriToPath("https://example.com/x") = null (nem file:// gyökér: kimarad)
+Minden eset a várt eredményt adta.
