@@ -1,0 +1,14 @@
+﻿munkamenet-mód                protokoll   munkamenet-id  napló  haladás  roots                        sampling
+Stateless                     2025-11-25  nincs          0      2        HIBA: The client did not provide any roots, so no files are accessible. HIBA: Sampling failed: the client does not support sampling.
+Stateless                     2026-07-28  nincs          –      2        HIBA: The client did not provide any roots, so no files are accessible. HIBA: Sampling failed: the client does not support sampling.
+                                          (logging/setLevel: HttpRequestException (HTTP 404))
+Stateless                     auto        nincs [2026-07-28] –      2        HIBA: The client did not provide any roots, so no files are accessible. HIBA: Sampling failed: the client does not support sampling.
+                                          (logging/setLevel: HttpRequestException (HTTP 404))
+Stateful                      2025-11-25  uGsXJdzf…      2      2        OK (1 gyökér)                OK: KAMU ÖSSZEFOGLALÓ
+Stateful                      2026-07-28  KAPCSOLÓDÁSI HIBA: The server does not support the requested protocol version '2026-07-28'. Leave McpClientOptions.ProtocolVersion unset to allow automatic fallback to a…
+Stateful                      auto        3baZ8n59… [2025-11-25] 2      2        OK (1 gyökér)                OK: KAMU ÖSSZEFOGLALÓ
+StatefulForInitializeClients  2025-11-25  QSwjqTPF…      2      2        OK (1 gyökér)                OK: KAMU ÖSSZEFOGLALÓ
+StatefulForInitializeClients  2026-07-28  nincs          –      2        HIBA: The client did not provide any roots, so no files are accessible. HIBA: Sampling failed: the client does not support sampling.
+                                          (logging/setLevel: HttpRequestException (HTTP 404))
+StatefulForInitializeClients  auto        nincs [2026-07-28] –      2        HIBA: The client did not provide any roots, so no files are accessible. HIBA: Sampling failed: the client does not support sampling.
+                                          (logging/setLevel: HttpRequestException (HTTP 404))

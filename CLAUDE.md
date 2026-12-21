@@ -22,6 +22,7 @@ dotnet run --project DocumentMcpClient -- --summarize-document report.pdf
 dotnet run --project DocumentMcpClient -- --research "condenser tower" # lesson 3: log + progress notifications; set $env:MCP_PROTOCOL_VERSION = "2025-11-25" to get logs
 dotnet run --project DocumentMcpClient -- --add 1 3           # lesson 4: the walkthrough add tool (2 s, log + progress)
 dotnet run --project DocumentMcpClient -- --root C:\Videos   # lesson 6: chat with an allowed folder (repeatable); list_roots, read_dir, file_info stay inside it
+dotnet run --project DocumentMcpServer -- --http http://127.0.0.1:5790 --session-mode Stateful   # lesson 9: the server over Streamable HTTP (default mode: Stateless)
 ```
 
 - There is no test project. You verify a lesson by running it and checking the console output, which goes into the lesson note's "Kimenet" section.
@@ -45,7 +46,7 @@ dotnet run --project DocumentMcpClient -- --root C:\Videos   # lesson 6: chat wi
 - Sample data files (`report.md`, `images/`, `earth.pdf`/`earth.txt`, `streaming.csv`) are copied to the output folder via the csproj. Code loads them from `AppContext.BaseDirectory`. A new data file needs its own `<None ... CopyToOutputDirectory>` entry.
 
 **`DocumentMcpServer/` + `DocumentMcpClient/`** (chapter 7, `ModelContextProtocol` 2.4.0):
-- The server is a stdio MCP server. Its tools, resources and prompts are discovered by attribute (`WithToolsFromAssembly` and similar) over an in-memory `DocumentStore`. stdout is the JSON-RPC channel, so all logging must go to stderr.
+- The server is a stdio MCP server. Since MCP Advanced lesson 9 it can also run over Streamable HTTP (`--http <url> [--session-mode Stateless|Stateful|StatefulForInitializeClients]`, ASP.NET Core via `ModelContextProtocol.AspNetCore`); the SDK default mode is Stateless, which disables logging levels and server-to-client requests. Its tools, resources and prompts are discovered by attribute (`WithToolsFromAssembly` and similar) over an in-memory `DocumentStore`. stdout is the JSON-RPC channel, so all logging must go to stderr.
 - The client gets the server's project path from `AssemblyMetadata` that the csproj bakes in, and launches it as a child process. Extra CLI args are paths to further server projects. The client does not copy `ClaudeChat.cs`: it compiles it as a linked file (`<Compile Include="..\ClaudeApiKurzus\Claude\ClaudeChat.cs" Link=...>`). Changes to `ClaudeChat.cs` affect both apps.
 
 ## Known API/SDK quirks (details in docs/README.md)
