@@ -1,0 +1,47 @@
+﻿===== A) 2025-11-25: kézfogás, majd a négy irány
+   ── 1. kézfogás: initialize kérés → eredmény → initialized értesítés
+   → {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{"roots":{}},"clientInfo":{"name":"kezi-kliens","version":"1.0"}}}
+   ← {"result":{"protocolVersion":"2025-11-25","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"DocumentMCP","version":"0.1.0"}},"id":1,"js…
+   → {"jsonrpc":"2.0","method":"notifications/initialized"}
+   ── 2. eszközlista (csak a nevek)
+   → {"jsonrpc":"2.0","id":2,"method":"tools/list"}
+   ──    eszközök: add, read_doc_contents, edit_document, research, list_roots, read_dir, file_info, summarize, summarize_document
+   ── 3. kliens → szerver kérés, szerver → kliens értesítések és eredmény (add, progressToken-nel)
+   → {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"add","arguments":{"a":5,"b":3},"_meta":{"progressToken":"p1"}}}
+   ← {"method":"notifications/progress","params":{"progressToken":"p1","progress":20,"total":100},"jsonrpc":"2.0"}
+   ← {"method":"notifications/progress","params":{"progressToken":"p1","progress":80,"total":100},"jsonrpc":"2.0"}
+   ← {"result":{"content":[{"type":"text","text":"8"}]},"id":3,"jsonrpc":"2.0"}
+   ── 4. szerver → kliens kérés (roots/list) a list_roots közben; a kliens kézzel válaszol a stdin-en
+   → {"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"list_roots","arguments":{}}}
+   ← {"method":"roots/list","params":{},"id":1,"jsonrpc":"2.0"}
+   → {"jsonrpc":"2.0","id":1,"result":{"roots":[{"uri":"file:///<temp>/","name":"Temp"}]}}
+   ← {"result":{"content":[{"type":"text","text":"[\u0022<temp>\\\\\u0022]"}]},"id":4,"jsonrpc":"2.0"}
+   ── 5. nem JSON sor a stdin-en
+   → ez nem JSON
+   ──    nincs válasz 3 mp alatt (a JSON-RPC 2.0 erre -32700 Parse error választ írna elő)
+   ──    …és utána is él-e a kapcsolat?
+   → {"jsonrpc":"2.0","id":5,"method":"ping"}
+   ← {"result":{},"id":5,"jsonrpc":"2.0"}
+   ── stdin lezárva → a szerver kilépett (kód: 0)
+   ── a szerver stderr-je: 0 sor
+
+===== B) kézfogás nélkül azonnal tools/call (protokollverzió nélkül)
+   → {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"add","arguments":{"a":5,"b":3}}}
+   ← {"result":{"content":[{"type":"text","text":"8"}]},"id":1,"jsonrpc":"2.0"}
+   ── stdin lezárva → a szerver kilépett (kód: 0)
+   ── a szerver stderr-je: 0 sor
+
+===== C) 2026-07-28: kézfogás nélkül, a környezet minden kérés _meta-jában
+   → {"jsonrpc":"2.0","id":1,"method":"server/discover","params":{}}
+   ← {"error":{"code":-32602,"message":"The \u0027server/discover\u0027 request requires per-request metadata declaring a supported protocol version."},"id":1,"jsonrpc":"2.0"}
+   ── ugyanez a protokollverzióval a _meta-ban
+   → {"jsonrpc":"2.0","id":3,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}
+   ← {"error":{"code":-32602,"message":"Requests using protocol version \u00272026-07-28\u0027 must include \u0027_meta/io.modelcontextprotocol/clientCapabilities\u0027."},"id":3,"jsonrpc":"2.0"}
+   ── és a kliens képességeivel is
+   → {"jsonrpc":"2.0","id":4,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}
+   ← {"result":{"supportedVersions":["2026-07-28"],"capabilities":{"prompts":{"listChanged":true},"resources":{"listChanged":true},"tools":{"listChanged":true}},"ttlMs":0,"cacheScope":"private","resultType":"complete","_meta":{"io.mode…
+   → {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"add","arguments":{"a":5,"b":3},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"kezi-kliens","version":"1…
+   ← {"result":{"content":[{"type":"text","text":"8"}],"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"DocumentMCP","version":"0.1.0"}}},"id":2,"jsonrpc":"2.0"}
+   ── stdin lezárva → a szerver kilépett (kód: 0)
+   ── a szerver stderr-je: 0 sor
+
