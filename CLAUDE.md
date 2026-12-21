@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-A .NET 10 port of the Anthropic Academy course "Building with the Claude API" (the original is Python and Jupyter). Each lesson gets runnable C# code plus a Hungarian lesson note. `docs/README.md` is the hub. It holds the syllabus with per-lesson status, the Python → .NET differences, and the known environment and API quirks. Read it before starting a new lesson.
+A .NET 10 port of the Anthropic Academy course "Building with the Claude API" (the original is Python and Jupyter). Each lesson gets runnable C# code plus a Hungarian lesson note. `docs/README.md` is the hub. It holds the Python → .NET differences and the known environment and API quirks (the per-lesson syllabus table was removed on 2026-12-21, when the repo went public; the notes are listed by number in `docs/lessons/`). Read it before starting a new lesson.
 
 Since 2026-12-21 the repo also hosts the follow-up course "Model Context Protocol: Advanced topics". It extends `DocumentMcpServer/` + `DocumentMcpClient/`. Its hub is `docs/mcp-advanced/README.md`, with notes in `docs/mcp-advanced/lessons/NN-<slug>.md` and snapshots in `docs/mcp-advanced/lessons/code/NN-<File>` (numbering restarts at 01). The course teaches MCP before the 2026-07-28 spec revision, which deprecated sampling, logging and roots; SDK 2.4.0 negotiates 2026-07-28 by default, so each note records how the feature behaves on both protocol versions. Both MCP csproj files suppress the SDK's obsolete warning `MCP9005` on purpose. Commit subject for this course: `MCP Advanced NN. lecke: <English lesson title>`.
 
@@ -61,11 +61,11 @@ A lesson commit (subject `NN. lecke: <English lesson title>`) typically includes
 1. code changes in the relevant project;
 2. a new `docs/lessons/NN-<slug>.md` note with these sections: Miről szól / Python → C# / A kód lényege / Kimenet / Az eredmény értelmezése / Amit magammal viszek / Buktatók / Következő lépés;
 3. snapshots of the lesson's changed code and results in `docs/lessons/code/NN-<File>` (because `Program.cs` and shared files change every lesson);
-4. a status update in the `docs/README.md` syllabus table, plus a paragraph there if the architecture changed.
+4. a paragraph in `docs/README.md` if the architecture changed (the MCP Advanced hub still keeps a syllabus table).
 
 ## Working rules (agreed with the repo owner, not derivable from the code)
 
 - Never print key values. Check a key only by length, prefix type (e.g. `sk-ant-usr`) or equality. (Before 2026-12-21 API runs had to go through PowerShell because Git Bash did not see the user-level `ANTHROPIC_API_KEY`; with the appsettings key this no longer matters.)
-- Before every commit, grep the staged diff (`git diff --cached`) for the API key prefix; the count must be 0. The GitHub repo is private.
+- Before every commit, grep the staged diff (`git diff --cached`) for the API key prefix; the count must be 0. Since 2026-12-21 the GitHub repo is public: anything committed is published, so also keep personal paths (the Windows username) and private data out of committed outputs.
 - Commit messages are Hungarian and end with a `Co-Authored-By:` trailer for Claude.
 - Downloading course files or running installers needs the owner's explicit yes first. Downloads go into their own scratch folder and are reviewed before anything is copied into the repo.
