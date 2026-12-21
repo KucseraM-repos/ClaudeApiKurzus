@@ -1,0 +1,24 @@
+﻿===== Kért protokollverzió: alapértelmezett (a legújabb)
+--- 1) jóváhagyott sampling
+   egyeztetett protokoll: 2026-07-28
+   [kliens] sampling-kérés: max_tokens=4000, rendszerprompt: „You are a helpful research assistant”, 1 üzenet
+   [kliens] az üzenet: Please summarize the following text: ⏎ Az MCP egy nyílt szabvány. ⏎ A szerver eszközöket kínál.
+   [eszköz eredménye] isError=False: KAMU ÖSSZEFOGLALÓ
+--- 2) elutasított sampling
+   egyeztetett protokoll: 2026-07-28
+   [a CallToolAsync kivételt dobott] McpException: User rejected sampling request
+--- 3) sampling-kezelő nélküli kliens
+   egyeztetett protokoll: 2026-07-28
+   [eszköz eredménye] isError=True: An error occurred invoking 'summarize': Sampling failed: the client does not support sampling.
+===== Kért protokollverzió: 2025-11-25
+--- 1) jóváhagyott sampling
+   egyeztetett protokoll: 2025-11-25
+   [kliens] sampling-kérés: max_tokens=4000, rendszerprompt: „You are a helpful research assistant”, 1 üzenet
+   [kliens] az üzenet: Please summarize the following text: ⏎ Az MCP egy nyílt szabvány. ⏎ A szerver eszközöket kínál.
+   [eszköz eredménye] isError=False: KAMU ÖSSZEFOGLALÓ
+--- 2) elutasított sampling
+   egyeztetett protokoll: 2025-11-25
+   [eszköz eredménye] isError=True: An error occurred invoking 'summarize': Sampling failed: Request failed (remote): User rejected sampling request
+--- 3) sampling-kezelő nélküli kliens
+   egyeztetett protokoll: 2025-11-25
+   [eszköz eredménye] isError=True: An error occurred invoking 'summarize': Sampling failed: the client does not support sampling.

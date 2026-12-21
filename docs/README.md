@@ -5,6 +5,8 @@
 - **Kezdés:** 2026-11-16
 - **Befejezés:** 2026-11-27. Teljesítési jelvény: https://academy.claude.com/verify/bd20674aec7f8b1dca10e0dcdb257bcb; záróvizsga: 87% (20/23)
 
+> **Folytatás:** 2026-12-21 óta ebben a repóban fut a *Model Context Protocol: Advanced topics* kurzus is. A 7. fejezet MCP szerverét és kliensét fejleszti tovább, a jegyzetei a [`mcp-advanced/`](mcp-advanced/README.md) mappában vannak.
+
 ## A .NET-es megközelítés
 
 | | Python-kurzus | Én (.NET) |

@@ -32,6 +32,12 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")
     return 1;
 }
 
+ClaudeChat claude = new(new AnthropicClient(), model);
+
+// MCP: Advanced topics, 1. lecke: a szerverek sampling-kéréseit (sampling/createMessage) a kliens szolgálja ki
+// a saját Claude-hozzáférésével, de csak a felhasználó jóváhagyásával.
+SamplingHandler sampling = new(claude, model, ApproveSampling);
+
 List<McpDocumentClient> clients = [];
 try
 {
@@ -39,7 +45,6 @@ try
     for (int i = 0; i < args.Length; i++)
         await ConnectAsync($"client_{i}_{Path.GetFileNameWithoutExtension(args[i])}", Path.GetFullPath(args[i]));
 
-    ClaudeChat claude = new(new AnthropicClient(), model);
     CliChat chat = new(documentClient, clients, claude)
     {
         OnResponse = (turn, response) =>
@@ -52,7 +57,7 @@ try
     };
 
     int toolCount = (await ToolManager.GetAllToolsAsync(clients)).Count;
-    Console.WriteLine($"Modell: {model}. MCP szerverek: {string.Join(", ", clients.Select(c => $"{c.ServerInfo?.Name} {c.ServerInfo?.Version}"))}. Eszközök: {toolCount}.");
+    Console.WriteLine($"Modell: {model}. MCP szerverek: {string.Join(", ", clients.Select(c => $"{c.ServerInfo?.Name} {c.ServerInfo?.Version} (protokoll: {c.NegotiatedProtocolVersion})"))}. Eszközök: {toolCount}.");
     Console.WriteLine("Írd be a kérdésed (kilépés: üres sor után Ctrl+Z / Ctrl+D, vagy „exit”).");
 
     while (true)
@@ -101,7 +106,7 @@ try
         }
     }
 
-    Console.WriteLine($"Tokenek: {claude.InputTokens} input, {claude.OutputTokens} output");
+    Console.WriteLine($"Tokenek: {claude.InputTokens} input, {claude.OutputTokens} output (benne {sampling.Served} sampling-kérés)");
     return 0;
 }
 finally
@@ -115,8 +120,26 @@ finally
 // (ProjectReference ReferenceOutputAssembly="false"), a --no-build miatt a stdout-ra nem kerül buildkimenet.
 async Task<McpDocumentClient> ConnectAsync(string name, string projectPath)
 {
-    McpDocumentClient client = new(name, "dotnet", ["run", "--no-build", "--project", projectPath]);
+    McpDocumentClient client = new(name, "dotnet", ["run", "--no-build", "--project", projectPath], sampling);
     clients.Add(client);
     await client.ConnectAsync();
     return client;
+}
+
+// A sampling-kérés megmutatása és jóváhagyatása. A főciklus közben a chat.RunAsync-re vár, így a konzol szabad.
+static bool ApproveSampling(ModelContextProtocol.Protocol.CreateMessageRequestParams request)
+{
+    string text = string.Concat(request.Messages
+        .SelectMany(message => message.Content)
+        .OfType<ModelContextProtocol.Protocol.TextContentBlock>()
+        .Select(block => block.Text));
+    string preview = text.Length > 160 ? text[..160].ReplaceLineEndings(" ") + "…" : text.ReplaceLineEndings(" ");
+
+    Console.WriteLine($"   [sampling-kérés a szervertől: max_tokens={request.MaxTokens}, rendszerprompt: „{request.SystemPrompt}”]");
+    Console.WriteLine($"   [üzenet ({text.Length} karakter): {preview}]");
+    Console.Write("   Engedélyezed a Claude-hívást a te API-kulcsodon? (i/n) ");
+    string? answer = Console.ReadLine()?.Trim();
+    if (Console.IsInputRedirected)
+        Console.WriteLine(answer);
+    return answer is "i" or "I" or "igen";
 }

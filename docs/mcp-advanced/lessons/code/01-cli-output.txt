@@ -1,0 +1,27 @@
+﻿Modell: claude-haiku-5-5. MCP szerverek: DocumentMCP 0.1.0 (protokoll: 2026-07-28). Eszközök: 3.
+Írd be a kérdésed (kilépés: üres sor után Ctrl+Z / Ctrl+D, vagy „exit”).
+> Foglald össze a summarize eszközzel ezt a szöveget: A Model Context Protocol (MCP) egy nyílt szabvány, amely egységes módon köti össze a nyelvi modelleket külső adatforrásokkal és eszközökkel. Az MCP szerver eszközöket, erőforrásokat és promptokat kínál, a kliens pedig ezeket a modell rendelkezésére bocsátja. A szabvány előnye, hogy egy szervert egyszer kell megírni, és utána bármelyik MCP-képes alkalmazás használhatja, legyen az egy asztali chatalkalmazás, egy fejlesztői környezet vagy egy saját ügynök. A kommunikáció JSON-RPC üzenetekkel zajlik, helyben standard bemeneten és kimeneten, távolról HTTP-n.
+   [1. kör: "tool_use", eszközhívás: 1]
+   [sampling-kérés a szervertől: max_tokens=4000, rendszerprompt: „You are a helpful research assistant”]
+   [üzenet (596 karakter): Please summarize the following text: A Model Context Protocol (MCP) egy nyílt szabvány, amely egységes módon köti össze a nyelvi modelleket külső adatforrásokka…]
+   Engedélyezed a Claude-hívást a te API-kulcsodon? (i/n) i
+   [eszköz: summarize → ["The text, written in Hungarian, describes the Model Context Protocol (MCP), an open standard that provides a uniform way to connect language models with external data sources and tools.\n\n- **How it works:** An MCP server offers tools, resources, and prompts, and the client makes them available to the model.\n- **Main advantage:** A server only needs to be written once and can then be used by any MCP-compatible application, such as a desktop chat app, a development environment, or a custom agent.\n- **Communication:** Messages use JSON-RPC. Locally, they travel over standard input and output; remotely, they use HTTP."]]
+   [2. kör: "end_turn", eszközhívás: nincs]
+
+A Model Context Protocol (MCP) egy nyílt szabvány, amely egységesen köti össze a nyelvi modelleket külső adatforrásokkal és eszközökkel. Az MCP szerver eszközöket, erőforrásokat és promptokat biztosít, a kliens pedig ezeket a modell rendelkezésére bocsátja. Előnye, hogy egy szervert elegendő egyszer megírni, mert bármely MCP-kompatibilis alkalmazás (chatalkalmazás, fejlesztői környezet vagy saját ügynök) használhatja. A kommunikáció JSON-RPC üzenetekkel történik: helyben standard bemeneten és kimeneten, távolról HTTP-n keresztül.
+
+> Most foglald össze ugyanezt a szöveget még egyszer a summarize eszközzel, egyetlen mondatban.
+   [1. kör: "tool_use", eszközhívás: 1]
+   [sampling-kérés a szervertől: max_tokens=4000, rendszerprompt: „You are a helpful research assistant”]
+   [üzenet (631 karakter): Please summarize the following text: A Model Context Protocol (MCP) egy nyílt szabvány, amely egységes módon köti össze a nyelvi modelleket külső adatforrásokka…]
+   Engedélyezed a Claude-hívást a te API-kulcsodon? (i/n) n
+   [eszköz: summarize → HIBA: Hiba: User rejected sampling request]
+   [2. kör: "end_turn", eszközhívás: nincs]
+
+A summarize eszköz hívását a kliens elutasította ("User rejected sampling request"), ezért nem kaptam vissza összefoglalót. Nem próbáltam újra, mert a elutasítás valószínűleg szándékos volt.
+
+Ha megfelel, egy mondatos összefoglalót is írhatok a saját szövegemmel, nem az eszközzel:
+
+Az MCP egy nyílt szabvány, amely egységesen köti össze a nyelvi modelleket külső adatforrásokkal és eszközökkel, és JSON-RPC üzenetekkel, helyben standard bemeneten és kimeneten, távolról HTTP-n keresztül kommunikál.
+
+> Tokenek: 7791 input, 1595 output (benne 1 sampling-kérés)

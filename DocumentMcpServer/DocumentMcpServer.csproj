@@ -5,6 +5,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- MCP: Advanced topics: a sampling (SEP-2577), a naplózás és a roots a 2026-07-28-as specifikáció óta elavult.
+         A kurzus a korábbi változatot tanítja, ezért az SDK obsolete-figyelmeztetését (MCP9005) tudatosan elnyomjuk. -->
+    <NoWarn>$(NoWarn);MCP9005</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

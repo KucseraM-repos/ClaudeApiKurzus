@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A .NET 10 port of the Anthropic Academy course "Building with the Claude API" (the original is Python and Jupyter). Each lesson gets runnable C# code plus a Hungarian lesson note. `docs/README.md` is the hub. It holds the syllabus with per-lesson status, the Python → .NET differences, and the known environment and API quirks. Read it before starting a new lesson.
 
+Since 2026-12-21 the repo also hosts the follow-up course "Model Context Protocol: Advanced topics". It extends `DocumentMcpServer/` + `DocumentMcpClient/`. Its hub is `docs/mcp-advanced/README.md`, with notes in `docs/mcp-advanced/lessons/NN-<slug>.md` and snapshots in `docs/mcp-advanced/lessons/code/NN-<File>` (numbering restarts at 01). The course teaches MCP before the 2026-07-28 spec revision, which deprecated sampling, logging and roots; SDK 2.4.0 negotiates 2026-07-28 by default, so each note records how the feature behaves on both protocol versions. Both MCP csproj files suppress the SDK's obsolete warning `MCP9005` on purpose. Commit subject for this course: `MCP Advanced NN. lecke: <English lesson title>`.
+
 Language convention: code identifiers are in English. XML doc comments, inline comments, console output, lesson notes and commit messages are in Hungarian.
 
 ## Commands

@@ -11,7 +11,11 @@ namespace DocumentMcpClient;
 /// <param name="name">A kliens neve a naplókban és a szerver felé.</param>
 /// <param name="command">A szervert indító parancs (pl. <c>dotnet</c>).</param>
 /// <param name="arguments">A parancs argumentumai (pl. <c>run --no-build --project …</c>).</param>
-public sealed class McpDocumentClient(string name, string command, IList<string> arguments) : IAsyncDisposable
+/// <param name="samplingHandler">
+/// Opcionális sampling-kezelő (MCP: Advanced topics, 1. lecke). Ha meg van adva, a kliens a kézfogáskor jelzi
+/// a sampling képességet, és a szerver <c>sampling/createMessage</c> kéréseit ez szolgálja ki.
+/// </param>
+public sealed class McpDocumentClient(string name, string command, IList<string> arguments, SamplingHandler? samplingHandler = null) : IAsyncDisposable
 {
     private McpClient? _client;
 
@@ -29,8 +33,16 @@ public sealed class McpDocumentClient(string name, string command, IList<string>
             Command = command,
             Arguments = arguments,
         });
-        _client = await McpClient.CreateAsync(transport, cancellationToken: cancellationToken);
+        // A Python ClientSession(read, write, sampling_callback=...) megfelelője: a kezelő az opciókba kerül.
+        McpClientOptions options = new();
+        if (samplingHandler is not null)
+            options.Handlers.SamplingHandler = samplingHandler.HandleAsync;
+
+        _client = await McpClient.CreateAsync(transport, options, cancellationToken: cancellationToken);
     }
+
+    /// <summary>A kapcsolódáskor egyeztetett MCP-protokollverzió (pl. <c>2026-07-28</c>).</summary>
+    public string? NegotiatedProtocolVersion => Session.NegotiatedProtocolVersion;
 
     /// <summary>A szerver eszközei (<c>tools/list</c>). Az SDK a lapozást is elintézi, minden oldalt lekér.</summary>
     public async Task<IList<McpClientTool>> ListToolsAsync(CancellationToken cancellationToken = default) =>
