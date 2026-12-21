@@ -4,6 +4,7 @@
 - **Terjedelem:** 11 lecke, 1 kvíz, kb. 1,5 óra, teljesítési jelvény
 - **Előfeltétel:** MCP szerver és kliens alapjai (a Building with the Claude API 7. fejezete, [jegyzetek](../README.md#7-model-context-protocol)), aszinkron programozás
 - **Kezdés:** 2026-12-21
+- **Befejezés:** 2026-12-21, kvíz (Assessment on MCP concepts): 100%
 
 ## A .NET-es megközelítés
 
@@ -68,4 +69,4 @@ Ismétlés a kvízhez és interjúhoz. Minden állítás mögött egy lecke és 
 | 9 | The StreamableHTTP transport | ✅ | [09](lessons/09-the-streamablehttp-transport.md) |
 | 10 | StreamableHTTP in depth | ✅ | [10](lessons/10-streamablehttp-in-depth.md) |
 | 11 | State and the StreamableHTTP transport | ✅ | [11](lessons/11-state-and-the-streamablehttp-transport.md) |
-| – | Kvíz: Assessment on MCP concepts | | |
+| – | Kvíz: Assessment on MCP concepts | ✅ 100% | – |
