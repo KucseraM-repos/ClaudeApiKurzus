@@ -30,7 +30,7 @@ A C# SDK 2.4.0 ezt már tudja: a sampling típusai `[Obsolete]` jelölést kapta
 | 1 | Sampling | ✅ | [01](lessons/01-sampling.md) |
 | 2 | Sampling walkthrough | ✅ | [02](lessons/02-sampling-walkthrough.md) |
 | 3 | Log and progress notifications | ✅ | [03](lessons/03-log-and-progress-notifications.md) |
-| 4 | Notifications walkthrough | | |
+| 4 | Notifications walkthrough | ✅ | [04](lessons/04-notifications-walkthrough.md) |
 | 5 | Roots | | |
 | 6 | Roots walkthrough | | |
 | 7 | JSON message types | | |

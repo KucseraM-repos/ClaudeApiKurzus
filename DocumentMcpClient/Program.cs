@@ -51,26 +51,29 @@ string? protocolVersion = Environment.GetEnvironmentVariable("MCP_PROTOCOL_VERSI
 SyncProgress<ModelContextProtocol.ProgressNotificationValue> progress = new(value =>
 {
     string percent = value.Total is > 0 ? $" ({value.Progress / value.Total * 100:0}%)" : "";
-    Console.WriteLine($"   [haladás] {value.Progress:0.#}/{value.Total?.ToString("0.#") ?? "?"}{percent} {value.Message}");
+    string message = string.IsNullOrEmpty(value.Message) ? "" : $" {value.Message}";
+    Console.WriteLine($"   [haladás] {value.Progress:0.#}/{value.Total?.ToString("0.#") ?? "?"}{percent}{message}");
 });
 
 List<McpDocumentClient> clients = [];
 try
 {
-    // MCP: Advanced topics, 2–3. lecke: a walkthrough client.py-ja – chat nélkül, közvetlenül hív egy eszközt.
+    // MCP: Advanced topics, 2–4. lecke: a walkthrough-ok client.py-ja – chat nélkül, közvetlenül hív egy eszközt.
     // A sampling-kérést a SamplingHandler szolgálja ki, a napló- és haladásértesítéseket a konzolra írjuk.
-    if (args is ["--summarize", _] or ["--summarize-document", _] or ["--research", _])
+    (string Name, Dictionary<string, object?> Arguments)? directCall = args switch
+    {
+        ["--summarize", string text] => ("summarize", new() { ["textToSummarize"] = text }),
+        ["--summarize-document", string docId] => ("summarize_document", new() { ["docId"] = docId }),
+        ["--research", string topic] => ("research", new() { ["topic"] = topic }),
+        ["--add", string a, string b] when int.TryParse(a, out int x) && int.TryParse(b, out int y) => ("add", new() { ["a"] = x, ["b"] = y }),
+        ["--add", ..] => throw new ArgumentException("Használat: --add <egész szám> <egész szám>"),
+        _ => null,
+    };
+    if (directCall is (string toolName, Dictionary<string, object?> toolArguments))
     {
         McpDocumentClient directClient = await ConnectAsync("direct_client", serverProject);
         Console.WriteLine($"[protokoll: {directClient.NegotiatedProtocolVersion}, napló: {directClient.LoggingStatus}]");
-        (string toolName, string argumentName) = args[0] switch
-        {
-            "--summarize" => ("summarize", "textToSummarize"),
-            "--summarize-document" => ("summarize_document", "docId"),
-            _ => ("research", "topic"),
-        };
-        ModelContextProtocol.Protocol.CallToolResult? result = await directClient.CallToolAsync(
-            toolName, new Dictionary<string, object?> { [argumentName] = args[1] }, progress);
+        ModelContextProtocol.Protocol.CallToolResult? result = await directClient.CallToolAsync(toolName, toolArguments, progress);
         string text = string.Concat(result?.Content.OfType<ModelContextProtocol.Protocol.TextContentBlock>().Select(block => block.Text) ?? []);
         Console.WriteLine($"[{toolName} eredménye, isError={result?.IsError ?? false}]");
         Console.WriteLine(text);
