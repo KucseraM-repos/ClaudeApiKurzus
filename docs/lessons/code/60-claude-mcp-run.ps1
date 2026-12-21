@@ -1,7 +1,7 @@
 # 60. lecke: a DocumentMcpServer a terminálos Claude Code-ban (print mód, tiszta környezet).
 $names = @(Get-ChildItem env: | Where-Object { $_.Name -match '^(ANTHROPIC|CLAUDE|DISABLE_|MCP_)' } | ForEach-Object Name)
 foreach ($n in $names) { Remove-Item "env:$n" -ErrorAction SilentlyContinue }
-Set-Location "%USERPROFILE%\source\CV\claude-academy\ClaudeApiKurzus"
+Set-Location "$env:USERPROFILE\source\CV\claude-academy\ClaudeApiKurzus"
 $claude = "$env:USERPROFILE\.local\bin\claude.exe"
 $tools = "mcp__documents__read_doc_contents,mcp__documents__edit_document"
 
