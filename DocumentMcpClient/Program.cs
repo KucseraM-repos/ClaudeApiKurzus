@@ -48,6 +48,21 @@ SamplingHandler sampling = new(claude, model, ApproveSampling);
 List<McpDocumentClient> clients = [];
 try
 {
+    // MCP: Advanced topics, 2. lecke: a walkthrough client.py-ja – chat nélkül, közvetlenül hívja a summarize eszközt
+    // (vagy dokumentumazonosítóval a summarize_document-et), a sampling-kérést a SamplingHandler szolgálja ki.
+    if (args is ["--summarize", _] or ["--summarize-document", _])
+    {
+        McpDocumentClient summarizeClient = await ConnectAsync("summarize_client", serverProject);
+        (string toolName, string argumentName) = args[0] == "--summarize" ? ("summarize", "textToSummarize") : ("summarize_document", "docId");
+        ModelContextProtocol.Protocol.CallToolResult? result = await summarizeClient.CallToolAsync(
+            toolName, new Dictionary<string, object?> { [argumentName] = args[1] });
+        string text = string.Concat(result?.Content.OfType<ModelContextProtocol.Protocol.TextContentBlock>().Select(block => block.Text) ?? []);
+        Console.WriteLine($"[{toolName} eredménye, isError={result?.IsError ?? false}]");
+        Console.WriteLine(text);
+        Console.WriteLine($"Tokenek: {claude.InputTokens} input, {claude.OutputTokens} output (benne {sampling.Served} sampling-kérés)");
+        return result?.IsError == true ? 1 : 0;
+    }
+
     McpDocumentClient documentClient = await ConnectAsync("doc_client", serverProject);
     for (int i = 0; i < args.Length; i++)
         await ConnectAsync($"client_{i}_{Path.GetFileNameWithoutExtension(args[i])}", Path.GetFullPath(args[i]));

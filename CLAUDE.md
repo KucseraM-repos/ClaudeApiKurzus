@@ -17,6 +17,8 @@ dotnet build ClaudeApiKurzus.slnx                      # builds all three projec
 dotnet run --project ClaudeApiKurzus                   # runs the current lesson's Program.cs
 dotnet run --project DocumentMcpClient                 # MCP CLI chat (starts the server itself)
 dotnet run --project DocumentMcpClient -- --list-tools # client smoke test without Claude
+dotnet run --project DocumentMcpClient -- --summarize "text"           # MCP Advanced lesson 2: call the summarize tool directly (sampling only, no chat)
+dotnet run --project DocumentMcpClient -- --summarize-document report.pdf
 ```
 
 - There is no test project. You verify a lesson by running it and checking the console output, which goes into the lesson note's "Kimenet" section.

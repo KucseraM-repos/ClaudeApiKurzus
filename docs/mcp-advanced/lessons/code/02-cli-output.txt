@@ -1,0 +1,24 @@
+﻿===== 1) --summarize "lots of text"   (a kurzus client.py-jának bemenete, szó szerint)
+   [sampling-kérés a szervertől: max_tokens=4000, rendszerprompt: „You are a helpful research assistant”]
+   [üzenet (49 karakter): Please summarize the following text: lots of text]
+   Engedélyezed a Claude-hívást a te API-kulcsodon? (i/n) i
+[summarize eredménye, isError=False]
+It looks like your message contains only the placeholder "lots of text" rather than the actual content you meant to share. Could you paste the full text you'd like me to summarize? Once I have it, I'll provide a concise summary.
+Tokenek: 33 input, 70 output (benne 1 sampling-kérés)
+kilépési kód: 0
+
+===== 2) --summarize-document report.pdf
+   [sampling-kérés a szervertől: max_tokens=4000, rendszerprompt: „You are a helpful research assistant”]
+   [üzenet (91 karakter): Please summarize the following text: The report details the state of a 20m condenser tower.]
+   Engedélyezed a Claude-hívást a te API-kulcsodon? (i/n) i
+[summarize_document eredménye, isError=False]
+Summary of report.pdf (54 characters):
+The report describes the current condition of a 20-meter condenser tower.
+Tokenek: 45 input, 78 output (benne 1 sampling-kérés)
+kilépési kód: 0
+
+===== 3) --summarize-document missing.pdf   (nincs ilyen dokumentum)
+[summarize_document eredménye, isError=True]
+An error occurred invoking 'summarize_document': Doc with id missing.pdf not found
+Tokenek: 0 input, 0 output (benne 0 sampling-kérés)
+kilépési kód: 1
