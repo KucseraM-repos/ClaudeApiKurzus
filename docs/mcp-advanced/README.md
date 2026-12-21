@@ -4,7 +4,7 @@
 - **Terjedelem:** 11 lecke, 1 kvíz, kb. 1,5 óra, teljesítési jelvény
 - **Előfeltétel:** MCP szerver és kliens alapjai (a Building with the Claude API 7. fejezete, [jegyzetek](../README.md#7-model-context-protocol)), aszinkron programozás
 - **Kezdés:** 2026-12-21
-- **Befejezés:** 2026-12-21, kvíz (Assessment on MCP concepts): 100%
+- **Befejezés:** 2026-12-21, kvíz (Assessment on MCP concepts): 100%, jelvény: [hitelesítés](https://academy.claude.com/verify/411511de2f6ede00fc7913864228a240)
 
 ## A .NET-es megközelítés
 
