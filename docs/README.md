@@ -14,7 +14,7 @@
 | Nyelv / futtatás | Jupyter notebook | .NET 10 console app |
 | SDK | `anthropic<1` (régi, rögzített verzió) | `Anthropic` NuGet 13.9.0 (hivatalos C# SDK) |
 | Modell | `claude-haiku-4-5` | `claude-haiku-5-5` (olcsó kísérletezéshez; a `claude-opus-5-5` a „komoly” modell) |
-| API-kulcs | `.env` fájl + `python-dotenv` | `ANTHROPIC_API_KEY` felhasználói környezeti változó (`setx`); a 34. leckétől a többi kulcs (VoyageAI) a gitignore-olt `appsettings.Local.json`-ban |
+| API-kulcs | `.env` fájl + `python-dotenv` | 2026-12-21 óta minden kulcs a gitignore-olt `ClaudeApiKurzus/appsettings.Local.json`-ban: `Anthropic:ApiKey` (az MCP-kliens is ezt olvassa) és `VoyageAI:ApiKey` (a 34. leckétől). Előtte az Anthropic-kulcs az `ANTHROPIC_API_KEY` felhasználói környezeti változóban volt, ez már csak tartalék. |
 | Embedding (5. fejezet) | `voyageai` csomag, `voyage-3-large` | VoyageAI REST API `HttpClient`-tel, `voyage-4-large` |
 
 A Microsoft.Extensions.AI-s (`IChatClient`) változat később jöhet. Most a natív SDK-t tanulom, mert az mutatja meg pontosan, mi megy át a dróton.

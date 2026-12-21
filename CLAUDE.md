@@ -26,7 +26,7 @@ dotnet run --project DocumentMcpClient -- --list-tools # client smoke test witho
 
 ## Secrets and configuration
 
-- `ANTHROPIC_API_KEY` is a user environment variable. `AnthropicClient()` reads it implicitly.
+- Since 2026-12-21 the Anthropic key lives in the gitignored `ClaudeApiKurzus/appsettings.Local.json` under `Anthropic:ApiKey`. Both apps create the client with `AppSettings.CreateAnthropicClient(AppSettings.Load())`; `DocumentMcpClient` links `AppSettings.cs` and both appsettings files from the `ClaudeApiKurzus` project, so there is one key file. The old `ANTHROPIC_API_KEY` user environment variable is only a fallback when the setting is empty.
 - Other keys (e.g. VoyageAI) go in the gitignored `ClaudeApiKurzus/appsettings.Local.json`. `AppSettings.Load()` layers `appsettings.json` → `appsettings.Local.json` → environment variables (`VoyageAI__ApiKey`).
 - Default model is `claude-haiku-5-5`, for cheap experiments. The MCP client honors a `CLAUDE_MODEL` override.
 
@@ -59,7 +59,7 @@ A lesson commit (subject `NN. lecke: <English lesson title>`) typically includes
 
 ## Working rules (agreed with the repo owner, not derivable from the code)
 
-- Run anything that calls the API from PowerShell: Git Bash does not see the user-level `ANTHROPIC_API_KEY` (`$env:ANTHROPIC_API_KEY = [Environment]::GetEnvironmentVariable('ANTHROPIC_API_KEY','User')`). Never print key values.
+- Never print key values. Check a key only by length, prefix type (e.g. `sk-ant-usr`) or equality. (Before 2026-12-21 API runs had to go through PowerShell because Git Bash did not see the user-level `ANTHROPIC_API_KEY`; with the appsettings key this no longer matters.)
 - Before every commit, grep the staged diff (`git diff --cached`) for the API key prefix; the count must be 0. The GitHub repo is private.
 - Commit messages are Hungarian and end with a `Co-Authored-By:` trailer for Claude.
 - Downloading course files or running installers needs the owner's explicit yes first. Downloads go into their own scratch folder and are reviewed before anything is copied into the repo.

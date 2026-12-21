@@ -26,13 +26,20 @@ if (args is ["--list-tools"])
 }
 
 string model = Environment.GetEnvironmentVariable("CLAUDE_MODEL") is { Length: > 0 } configured ? configured : "claude-haiku-5-5";
-if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")))
+// A kulcs az appsettings.Local.json Anthropic:ApiKey mezőjéből jön (a ClaudeApiKurzus projektével közös fájl),
+// ha az üres, az ANTHROPIC_API_KEY környezeti változóból.
+AnthropicClient anthropic;
+try
 {
-    Console.Error.WriteLine("Hiba: az ANTHROPIC_API_KEY környezeti változó üres.");
+    anthropic = ClaudeApiKurzus.AppSettings.CreateAnthropicClient(ClaudeApiKurzus.AppSettings.Load());
+}
+catch (InvalidOperationException ex)
+{
+    Console.Error.WriteLine($"Hiba: {ex.Message}");
     return 1;
 }
 
-ClaudeChat claude = new(new AnthropicClient(), model);
+ClaudeChat claude = new(anthropic, model);
 
 // MCP: Advanced topics, 1. lecke: a szerverek sampling-kéréseit (sampling/createMessage) a kliens szolgálja ki
 // a saját Claude-hozzáférésével, de csak a felhasználó jóváhagyásával.

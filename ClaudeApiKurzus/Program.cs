@@ -28,7 +28,7 @@ DateTime now = new(2026, 11, 27, 10, 0, 0);
 FixedTimeProvider clock = new(new DateTimeOffset(now, budapest.GetUtcOffset(now)));
 DateTimeTools dateTimeTools = new(clock, budapest, hu);
 
-AnthropicClient client = new();
+AnthropicClient client = ClaudeApiKurzus.AppSettings.CreateAnthropicClient(ClaudeApiKurzus.AppSettings.Load());
 ClaudeChat workflowChat = new(client), agentChat = new(client);
 ToolUnion[] agentTools = [DateTimeTools.GetCurrentDateTimeSchema, DateTimeTools.AddDurationToDateTimeSchema, ReminderTools.SetReminderSchema];
 const string AgentSystem = "Személyi asszisztens vagy. Röviden, magyarul válaszolj. Ha egy emlékeztetőhöz hiányzik az időpont, kérdezz vissza.";

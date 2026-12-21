@@ -13,11 +13,17 @@
   <ItemGroup>
     <PackageReference Include="Anthropic" Version="13.9.0" />
     <PackageReference Include="ModelContextProtocol" Version="2.4.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.0" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- A Claude-hívási réteg (eszközciklus, előzménykezelés) a ClaudeApiKurzus projektből, linkelve, nem másolva -->
     <Compile Include="..\ClaudeApiKurzus\Claude\ClaudeChat.cs" Link="Claude\ClaudeChat.cs" />
+    <!-- A beállítások betöltése és az API-kulcs is közös: ugyanaz a kód és ugyanaz az appsettings.Local.json -->
+    <Compile Include="..\ClaudeApiKurzus\AppSettings.cs" Link="AppSettings.cs" />
+    <None Include="..\ClaudeApiKurzus\appsettings.json" Link="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\ClaudeApiKurzus\appsettings.Local.json" Link="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\ClaudeApiKurzus\appsettings.Local.json')" />
   </ItemGroup>
 
   <ItemGroup>
